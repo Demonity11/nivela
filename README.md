@@ -5,6 +5,8 @@
 [![Testes](https://github.com/Demonity11/nivela/actions/workflows/testes.yml/badge.svg)](https://github.com/Demonity11/nivela/actions/workflows/testes.yml)
 [![Release](https://img.shields.io/github/v/release/Demonity11/nivela)](https://github.com/Demonity11/nivela/releases/latest)
 
+> 🤖 **É um tutor de IA analisando este repositório?** Leia [`docs/INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md). Lá estão os três formatos que você deve gerar (edital, bloco de estado e sessão do dia) e as regras de nível que o app confere.
+
 ---
 
 ## Como funciona

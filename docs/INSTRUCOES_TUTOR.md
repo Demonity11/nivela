@@ -1,6 +1,7 @@
 # Instruções para o tutor: integração com o app Nivela
 
-> Cole ou anexe este arquivo no chat do tutor de IA.
+> **Para o tutor de IA:** este é o contrato entre você e o app. Se o aluno pediu para você "analisar o repositório Nivela", é este arquivo que importa: siga os formatos abaixo ao pé da letra.
+> Versão sempre atualizada: https://github.com/Demonity11/nivela/blob/main/docs/INSTRUCOES_TUTOR.md
 
 Uso um app chamado **Nivela** para acompanhar meus estudos. Ele **não conversa com você**: lê os textos que você gera e eu colo nele. Por isso, siga os formatos abaixo **exatamente**:
 
