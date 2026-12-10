@@ -1,9 +1,13 @@
 name: Capturas de tela
 
 # Gera as imagens do README rodando o app de verdade no Windows com os dados de exemplos/.
-# Dispare pela aba Actions → Capturas de tela → Run workflow; baixe o artefato "capturas".
+# Dispare pela aba Actions → Capturas de tela → Run workflow. As imagens são gravadas em
+# docs/img/ e enviadas para a main num commit próprio.
 on:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   windows:
@@ -23,8 +27,13 @@ jobs:
       - name: Capturar as telas
         env:
           TZ: America/Sao_Paulo
-        run: python scripts/capturas.py capturas
-      - uses: actions/upload-artifact@v4
-        with:
-          name: capturas
-          path: capturas/
+        run: python scripts/capturas.py docs/img
+      - name: Enviar as imagens para o repositório
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/img
+          git diff --cached --quiet && { echo "Nada mudou."; exit 0; }
+          git commit -m "Capturas de tela do README (geradas pelo workflow)"
+          git push
