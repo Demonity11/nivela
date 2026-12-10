@@ -206,22 +206,68 @@ def proximo(fila: Fila, agora: datetime | None = None) -> CartaoEstudo | None:
     return prontos[0] if prontos else (fila.cartoes[0] if fila.cartoes else None)
 
 
+def chave_cartao(conn, cartao_id: int) -> str:
+    """Identidade do cartão igual em todos os aparelhos: hash da nota + número da lacuna."""
+    r = conn.execute("SELECT n.hash, c.cloze_n FROM cartao c JOIN nota_cartao n ON n.id=c.nota_id WHERE c.id=?",
+                     (cartao_id,)).fetchone()
+    return f"{r[0]}:{r[1]}"
+
+
+def cartao_pela_chave(conn, chave: str) -> int | None:
+    h, _, n = chave.rpartition(":")
+    r = conn.execute("SELECT c.id FROM cartao c JOIN nota_cartao n ON n.id=c.nota_id WHERE n.hash=? AND c.cloze_n=?",
+                     (h, int(n) if n.isdigit() else -1)).fetchone()
+    return r[0] if r else None
+
+
+def _gravar_estado(conn, cartao_id: int, e: srs.Estado) -> None:
+    conn.execute("UPDATE cartao SET estado=?, vence_em=?, estabilidade=?, dificuldade=?, reps=?, lapsos=?, "
+                 "ultima_rev=? WHERE id=?",
+                 (e.estado, _iso(e.vence_em), e.estabilidade, e.dificuldade, e.reps, e.lapsos, _iso(e.ultima_rev),
+                  cartao_id))
+
+
 def avaliar(conn, cartao_id: int, nota: int, agora: datetime | None = None) -> srs.Estado:
+    """Avalia o cartão e registra o evento para a sincronização."""
+    import json
+    import uuid
+
+    from ..repo import config as rcfg_
     agora = agora or _agora()
     r = conn.execute("SELECT * FROM cartao WHERE id=?", (cartao_id,)).fetchone()
     antes = _estado(r)
     depois = srs.avaliar(antes, nota, agora)
     intervalo = (depois.vence_em - agora).total_seconds() / 86400
+    uid = uuid.uuid4().hex
     with transacao(conn):
-        conn.execute("UPDATE cartao SET estado=?, vence_em=?, estabilidade=?, dificuldade=?, reps=?, lapsos=?, "
-                     "ultima_rev=? WHERE id=?",
-                     (depois.estado, _iso(depois.vence_em), depois.estabilidade, depois.dificuldade, depois.reps,
-                      depois.lapsos, _iso(depois.ultima_rev), cartao_id))
+        _gravar_estado(conn, cartao_id, depois)
         conn.execute("INSERT INTO revisao_cartao (cartao_id, momento, avaliacao, estado_antes, intervalo_dias, "
-                     "estabilidade, dificuldade) VALUES (?,?,?,?,?,?,?)",
+                     "estabilidade, dificuldade, uid, dispositivo) VALUES (?,?,?,?,?,?,?,?,?)",
                      (cartao_id, _iso(agora), nota, antes.estado, intervalo, depois.estabilidade,
-                      depois.dificuldade))
+                      depois.dificuldade, uid, rcfg_.ler(conn, "sync_dispositivo", "")))
+        conn.execute("INSERT INTO evento_local (uid, tipo, dados, momento) VALUES (?,?,?,?)",
+                     (uid, "revisao_cartao", json.dumps({"cartao": chave_cartao(conn, cartao_id), "avaliacao": nota}),
+                      _iso(agora)))
     return depois
+
+
+def recalcular_cartao(conn, cartao_id: int) -> srs.Estado:
+    """Refaz o estado do cartão reaplicando todas as revisões em ordem de horário.
+
+    É o que torna a sincronização livre de conflitos: revisões feitas no PC e no celular,
+    mesmo offline, se juntam e o resultado é o mesmo em qualquer aparelho."""
+    e = srs.Estado()
+    revs = conn.execute("SELECT id, momento, avaliacao FROM revisao_cartao WHERE cartao_id=?", (cartao_id,)).fetchall()
+    revs = sorted(revs, key=lambda r: (_dt(r["momento"]), r["id"]))
+    for r in revs:
+        m = _dt(r["momento"])
+        novo = srs.avaliar(e, r["avaliacao"], m)
+        conn.execute("UPDATE revisao_cartao SET estado_antes=?, intervalo_dias=?, estabilidade=?, dificuldade=? "
+                     "WHERE id=?", (e.estado, (novo.vence_em - m).total_seconds() / 86400, novo.estabilidade,
+                                    novo.dificuldade, r["id"]))
+        e = novo
+    _gravar_estado(conn, cartao_id, e)
+    return e
 
 
 def pendentes_hoje(conn, concurso_id: int, agora: datetime | None = None) -> int:

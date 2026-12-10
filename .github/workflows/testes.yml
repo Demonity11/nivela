@@ -17,3 +17,13 @@ jobs:
         run: pip install pytest tzdata
       - name: Rodar testes (regras, formatos e serviços; não precisam de Qt)
         run: python -m pytest -q
+
+  servidor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Testes do servidor de sincronização
+        run: node --test --no-warnings servidor/teste.mjs

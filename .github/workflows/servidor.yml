@@ -1,0 +1,63 @@
+name: Publicar servidor
+
+# Publica o servidor de sincronização (servidor/) na SUA conta da Cloudflare.
+# Precisa dos segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID (ver docs/SINCRONIZACAO.md).
+# Roda sozinho quando a pasta servidor/ muda, ou pela aba Actions → Publicar servidor → Run workflow.
+on:
+  push:
+    branches: [main]
+    paths: ["servidor/**", ".github/workflows/servidor.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: servidor
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    defaults:
+      run:
+        working-directory: servidor
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Testes do servidor
+        run: node --test --no-warnings teste.mjs
+
+      - name: Conferir os segredos
+        id: segredos
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Segredos da Cloudflare não configurados; o servidor não foi publicado. Veja docs/SINCRONIZACAO.md."
+            echo "pular=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Criar o banco D1 (só na primeira vez) e preencher o wrangler.toml
+        if: steps.segredos.outputs.pular != '1'
+        run: |
+          ID=$(npx --yes wrangler@4 d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=JSON.parse(s);const d=l.find(x=>x.name==="nivela");console.log(d?d.uuid:"")})')
+          if [ -z "$ID" ]; then
+            npx --yes wrangler@4 d1 create nivela
+            ID=$(npx --yes wrangler@4 d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=JSON.parse(s);console.log(l.find(x=>x.name==="nivela").uuid)})')
+          fi
+          echo "Banco D1: $ID"
+          sed -i "s/PREENCHIDO_PELO_WORKFLOW/$ID/" wrangler.toml
+
+      - name: Criar ou atualizar as tabelas
+        if: steps.segredos.outputs.pular != '1'
+        run: npx --yes wrangler@4 d1 execute nivela --remote --file schema.sql
+
+      - name: Publicar o Worker
+        if: steps.segredos.outputs.pular != '1'
+        run: |
+          npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
+          URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "### Servidor publicado" >> "$GITHUB_STEP_SUMMARY"
+          echo "Endereço para colocar no Nivela (Configurações → Sincronização): **$URL**" >> "$GITHUB_STEP_SUMMARY"

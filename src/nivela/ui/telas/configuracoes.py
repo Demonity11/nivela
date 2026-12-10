@@ -4,10 +4,10 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QHBoxLayout,
-                               QSpinBox, QVBoxLayout)
+                               QLineEdit, QSpinBox, QVBoxLayout, QWidget)
 
 from ... import REPOSITORIO, __version__, paths
 from ...db import transacao
@@ -77,6 +77,46 @@ class TelaConfiguracoes(TelaBase):
                                    lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(paths.pasta_logs())))))
         card2.corpo.addLayout(form2)
         lay.addWidget(card2)
+        card_s = Card("Sincronização (PC ⇄ celular)")
+        card_s.corpo.addWidget(rotulo(
+            "Guarda uma cópia dos seus dados no seu servidor gratuito (Cloudflare) para o app do celular. "
+            "Como montar o servidor: docs/SINCRONIZACAO.md no GitHub do projeto.", "suave", quebra=True))
+        self.sync_status = rotulo("", None, quebra=True)
+        card_s.corpo.addWidget(self.sync_status)
+        form_s = QFormLayout()
+        self.sync_servidor = QLineEdit()
+        self.sync_servidor.setPlaceholderText("https://nivela-sync.seu-nome.workers.dev")
+        self.sync_email = QLineEdit()
+        self.sync_senha = QLineEdit()
+        self.sync_senha.setEchoMode(QLineEdit.Password)
+        self.sync_senha.setPlaceholderText("mínimo de 8 caracteres")
+        form_s.addRow("Servidor", self.sync_servidor)
+        form_s.addRow("E-mail", self.sync_email)
+        form_s.addRow("Senha", self.sync_senha)
+        self.form_login = QWidget()
+        self.form_login.setLayout(form_s)
+        card_s.corpo.addWidget(self.form_login)
+        linha_s = QHBoxLayout()
+        self.b_entrar = botao("Entrar", "primario", None, lambda: self._conta(False))
+        self.b_criar = botao("Criar conta", None, "Só funciona uma vez: o servidor é seu e aceita uma conta",
+                             lambda: self._conta(True))
+        self.b_sync = botao("Sincronizar agora", "primario", "Ctrl+Shift+S", lambda: ctx.sincronizar(True))
+        self.b_sair = botao("Sair da conta", None, None, self._sair)
+        for b in (self.b_entrar, self.b_criar, self.b_sync, self.b_sair):
+            linha_s.addWidget(b)
+        linha_s.addStretch(1)
+        card_s.corpo.addLayout(linha_s)
+        linha_s2 = QHBoxLayout()
+        self.sync_abrir = QCheckBox("Sincronizar ao abrir")
+        self.sync_fechar = QCheckBox("Sincronizar ao fechar")
+        self.sync_abrir.toggled.connect(lambda v: self._gravar("sync_ao_abrir", "1" if v else "0"))
+        self.sync_fechar.toggled.connect(lambda v: self._gravar("sync_ao_fechar", "1" if v else "0"))
+        linha_s2.addWidget(self.sync_abrir)
+        linha_s2.addWidget(self.sync_fechar)
+        linha_s2.addStretch(1)
+        card_s.corpo.addLayout(linha_s2)
+        lay.addWidget(card_s)
+
         card3 = Card("Atualizações")
         self.auto = QCheckBox("Procurar versão nova ao abrir o app")
         self.auto.setToolTip("Consulta o GitHub em segundo plano. Sem internet, o app segue normalmente.")
@@ -105,7 +145,57 @@ class TelaConfiguracoes(TelaBase):
             cb.setChecked(str(i) in leves)
         self.pasta.setText(str(paths.pasta_dados()))
         self.auto.setChecked(rcfg.ler(conn, "atualizar_ao_abrir") != "0")
+        self._carregar_sync()
         self._carregando = False
+
+    def _carregar_sync(self):
+        from ...services import sincronizacao as sy
+        conn = self.ctx.conn
+        e = sy.estado(conn)
+        ligado = e["conectado"]
+        if ligado:
+            ultima = e["ultima"][:16].replace("T", " ") if e["ultima"] else "ainda não sincronizou"
+            pend = f" · {e['pendentes']} avaliação(ões) esperando envio" if e["pendentes"] else ""
+            self.sync_status.setText(f"✓ Conectado como <b>{e['email']}</b> em {e['servidor']}<br>"
+                                     f"Última sincronização: {ultima}{pend}")
+        else:
+            self.sync_status.setText("Desconectado. Informe o endereço do seu servidor e entre (ou crie a conta, "
+                                     "na primeira vez).")
+        self.sync_status.setTextFormat(Qt.RichText)
+        self.form_login.setVisible(not ligado)
+        for b in (self.b_entrar, self.b_criar):
+            b.setVisible(not ligado)
+        for b in (self.b_sync, self.b_sair):
+            b.setVisible(ligado)
+        if not self.sync_servidor.text():
+            self.sync_servidor.setText(e["servidor"])
+        if not self.sync_email.text():
+            self.sync_email.setText(e["email"])
+        self.sync_abrir.setChecked(sy._cfg(conn, sy.C_AO_ABRIR, "1") != "0")
+        self.sync_fechar.setChecked(sy._cfg(conn, sy.C_AO_FECHAR, "1") != "0")
+
+    def _conta(self, criar: bool):
+        from ...services import sincronizacao as sy
+        args = (self.ctx.conn, self.sync_servidor.text(), self.sync_email.text(), self.sync_senha.text())
+        acao = sy.criar_conta if criar else sy.entrar
+        try:
+            acao(*args)
+        except sy.ErroSync as e:
+            from ..comum import aviso
+            aviso(self, "Sincronização", str(e))
+            return
+        self.sync_senha.clear()
+        self.ctx.avisar_mudanca()
+        info(self, "Conectado", "Conta conectada. Vou sincronizar agora: as próximas sincronizações acontecem ao "
+                                "abrir, ao fechar e no botão ⟳ Sincronizar.")
+        self.ctx.sincronizar(True)
+
+    def _sair(self):
+        from ...services import sincronizacao as sy
+        if confirmar(self, "Sair da conta", "Desconectar este PC do servidor? Seus dados locais continuam aqui.",
+                     "Sair"):
+            sy.sair(self.ctx.conn)
+            self.ctx.avisar_mudanca()
 
     def _gravar(self, chave, valor):
         if self._carregando:

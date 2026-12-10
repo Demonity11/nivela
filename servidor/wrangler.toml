@@ -1,0 +1,12 @@
+# Configuração do Worker. O workflow "Publicar servidor" preenche o database_id sozinho.
+name = "nivela-sync"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+MAX_CONTAS = "1"   # quantas contas este servidor aceita (o seu servidor é só seu)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nivela"
+database_id = "PREENCHIDO_PELO_WORKFLOW"

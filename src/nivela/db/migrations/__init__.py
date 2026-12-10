@@ -3,9 +3,10 @@
 Ficam como módulos Python (e não .sql soltos) para o PyInstaller empacotar sem
 configuração extra.
 """
-from . import m001_inicial, m002_cartoes
+from . import m001_inicial, m002_cartoes, m003_sincronizacao
 
 MIGRACOES: list[tuple[int, str]] = [
     (1, m001_inicial.SQL),
     (2, m002_cartoes.SQL),
+    (3, m003_sincronizacao.SQL),
 ]

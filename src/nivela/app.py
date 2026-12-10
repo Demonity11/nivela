@@ -94,6 +94,10 @@ def main() -> int:
     if rcfg.ler(conn, "atualizar_ao_abrir") != "0":
         from PySide6.QtCore import QTimer
         QTimer.singleShot(2500, lambda: ctx.verificar_atualizacao(False))
+    from .services import sincronizacao as sy
+    if sy.conectado(conn) and sy._cfg(conn, sy.C_AO_ABRIR, "1") != "0":
+        from PySide6.QtCore import QTimer as _T
+        _T.singleShot(1500, lambda: ctx.sincronizar(False))
     codigo = app.exec()
     conn.close()
     return codigo

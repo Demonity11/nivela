@@ -153,7 +153,7 @@ A prévia também mostra os níveis que sobem ou descem, os erros novos e as rev
 | Cartões | Ctrl+5 | Cartões cloze por assunto com revisão espaçada (FSRS): estudar, lista, estatísticas, exportar para o Anki |
 | Importar | Ctrl+I | Qualquer combinação de edital, sessões, cartões e bloco de estado, de um ou vários arquivos |
 | Exportar | Ctrl+E | Bloco de estado para o chat, backups |
-| Configurações | Ctrl+, | Tema claro/escuro, backups, atualizações, pasta de dados, limite de cartões novos |
+| Configurações | Ctrl+, | Tema claro/escuro, backups, atualizações, pasta de dados, limite de cartões novos, sincronização |
 
 <table>
 <tr>
@@ -216,6 +216,12 @@ Detalhes completos em [`docs/INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md). A 
 
 **O tutor deu um nível que eu acho errado.** O app avisa quando o nível não bate com as regras, mas o que vale é o do tutor. Você pode ajustar à mão em **Edital e conteúdo**.
 
+## Sincronização (PC ⇄ celular)
+
+Opcional, no estilo do Anki. Cada aparelho tem todos os dados e funciona offline. O botão **⟳ Sincronizar** (Ctrl+Shift+S) troca as novidades com um servidor **seu e gratuito** na Cloudflare, e o PC também sincroniza **ao abrir e ao fechar**. Estudar cartões no PC e no celular, mesmo sem internet, não gera conflito: as avaliações se juntam na ordem dos horários.
+
+Para montar o servidor (uns 10 minutos, uma vez só) e conectar o app, siga [`docs/SINCRONIZACAO.md`](docs/SINCRONIZACAO.md). O app para Android está em desenvolvimento e vai usar essa mesma sincronização.
+
 ## Seus dados
 
 - Tudo fica em `%APPDATA%\Nivela`: o banco `nivela.db`, a pasta `backups\` e o log em `logs\`.
@@ -268,6 +274,7 @@ src/nivela/
   services/   casos de uso: importar, painel, cartões, backup, atualização
   ui/         telas PySide6
   db/         conexão e migrações numeradas
+servidor/     servidor de sincronização (Cloudflare Worker + D1), com testes em Node
 ```
 
 Documentos para tutores de IA ficam em `docs/`: o contrato de formatos ([`INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md)) e o instrutor base ([`TUTOR_BASE.md`](docs/TUTOR_BASE.md)).

@@ -9,6 +9,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Instrutor base** em `docs/TUTOR_BASE.md`: modelo de tutor por questões, com os trechos de cada concurso marcados com `⟦…⟧` para personalizar, critérios para gerar poucos cartões e a integração com o Nivela.
 - `AGENTS.md` aponta o instrutor base para quem for montar um tutor.
 
+## v0.8.0 — 2026-12-10
+
+### Novidades
+- **Sincronização PC ⇄ celular** (primeira etapa do app Android):
+  - botão **⟳ Sincronizar** (Ctrl+Shift+S), sincronização ao abrir e ao fechar, e conta em **Configurações → Sincronização**;
+  - servidor próprio e gratuito em `servidor/` (Cloudflare Workers + D1), publicado pelo workflow **Publicar servidor** na sua conta;
+  - o PC envia um retrato completo dos dados. As avaliações de cartão viram eventos, que se juntam na ordem dos horários, então estudar em dois aparelhos sem internet não gera conflito.
+- `docs/SINCRONIZACAO.md`: passo a passo da Cloudflare e o protocolo.
+
 ## v0.7.1 — 2026-12-10
 
 ### Documentação

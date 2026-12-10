@@ -31,6 +31,7 @@ class Contexto(QObject):
         self.tema = tema
         self.pasta_backups = pasta_backups
         self.verificar_atualizacao = lambda manual=False: None  # a janela substitui
+        self.sincronizar = lambda manual=True: None
 
     @property
     def concurso(self):

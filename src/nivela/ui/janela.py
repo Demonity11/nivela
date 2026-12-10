@@ -10,6 +10,7 @@ from .. import NOME_APP, SUBTITULO
 from ..repo import concursos as rc
 from ..services.conteudo import ativar_concurso
 from .atualizacao import Verificador
+from .sincronizacao import Sincronizador
 from .comum import Contexto, botao, executar, rotulo
 from .telas.concursos import TelaConcursos
 from .telas.configuracoes import TelaConfiguracoes
@@ -80,6 +81,9 @@ class JanelaPrincipal(QMainWindow):
         self.combo.activated.connect(self._trocar_concurso)
         lt.addWidget(self.combo)
         lt.addStretch(1)
+        self.b_sync = botao("⟳  Sincronizar", None, "Envia e recebe as avaliações dos cartões e os seus dados "
+                            "(Ctrl+Shift+S)", lambda: self.sincronizador.iniciar(True))
+        lt.addWidget(self.b_sync)
         lt.addWidget(botao("Importar sessão", "primario", "Ctrl+I", self.importar_sessao))
         direita.addWidget(topo)
 
@@ -107,10 +111,17 @@ class JanelaPrincipal(QMainWindow):
         s.activated.connect(self.importar_sessao)
 
         self.verificador = Verificador(ctx, self)
+        self.sincronizador = Sincronizador(ctx, self)
+        ctx.sincronizar = self.sincronizador.iniciar
+        self.sincronizador.mudou_estado.connect(self._estado_sync)
+        ctx.dados_mudaram.connect(self._estado_sync)
+        atalho = QShortcut(QKeySequence("Ctrl+Shift+S"), self)
+        atalho.activated.connect(lambda: self.sincronizador.iniciar(True))
         ctx.verificar_atualizacao = self.verificador.verificar
         ctx.navegar.connect(self.navegar)
         ctx.concurso_mudou.connect(self._carregar_combo)
         self._carregar_combo()
+        self._estado_sync()
 
     def _indice(self, chave: str) -> int:
         return [c for c, *_ in SECOES].index(chave)
@@ -140,6 +151,24 @@ class JanelaPrincipal(QMainWindow):
         if self.combo.count() == 0:
             self.combo.addItem("(nenhum concurso)", None)
         self.combo.blockSignals(False)
+
+    def _estado_sync(self):
+        from ..services import sincronizacao as sy
+        ligado = self.sincronizador.disponivel()
+        self.b_sync.setVisible(ligado)
+        if not ligado:
+            return
+        self.b_sync.setEnabled(not self.sincronizador.ocupado)
+        self.b_sync.setText("⟳  Sincronizando…" if self.sincronizador.ocupado else "⟳  Sincronizar")
+        ultima = sy.estado(self.ctx.conn)["ultima"]
+        self.b_sync.setToolTip(f"Última sincronização: {ultima[:16].replace('T', ' ') if ultima else 'nunca'}\n"
+                               "Envia e recebe as avaliações dos cartões e os seus dados (Ctrl+Shift+S)")
+
+    def closeEvent(self, ev):
+        try:
+            self.sincronizador.ao_fechar()
+        finally:
+            super().closeEvent(ev)
 
     def _trocar_concurso(self, i: int):
         cid = self.combo.itemData(i)
