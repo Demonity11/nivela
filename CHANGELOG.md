@@ -2,6 +2,13 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## Não lançado
+
+### Documentação
+- **README para quem está começando:** explica que o Nivela funciona junto com um tutor de IA, como montar o instrutor, o que anexar no chat, o ciclo `iniciar` → lotes → `parar` → importar → `retomar`, e perguntas frequentes.
+- **Instrutor base** em `docs/TUTOR_BASE.md`: modelo de tutor por questões, com os trechos de cada concurso marcados com `⟦…⟧` para personalizar, critérios para gerar poucos cartões e a integração com o Nivela.
+- `AGENTS.md` aponta o instrutor base para quem for montar um tutor.
+
 ## v0.7.0 — 2026-12-10
 
 ### Novidades
