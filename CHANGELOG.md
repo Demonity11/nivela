@@ -9,6 +9,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Instrutor base** em `docs/TUTOR_BASE.md`: modelo de tutor por questões, com os trechos de cada concurso marcados com `⟦…⟧` para personalizar, critérios para gerar poucos cartões e a integração com o Nivela.
 - `AGENTS.md` aponta o instrutor base para quem for montar um tutor.
 
+## Não publicado
+
+### Documentação
+- README com capturas de tela reais de todas as telas principais (claro e escuro), geradas pelo workflow **Capturas de tela** (`scripts/capturas.py`).
+
+### Correções visuais
+- Início: itens longos da fila de revisão e do "Próximo a estudar" quebram linha em vez de criar rolagem horizontal em telas de 1024 px.
+- Desempenho: a coluna Nome por disciplina mostra o nome inteiro. Cartões: títulos dos gráficos alinhados ao topo.
+
 ## v0.7.0 — 2026-12-10
 
 ### Novidades

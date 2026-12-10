@@ -5,6 +5,10 @@
 [![Testes](https://github.com/Demonity11/nivela/actions/workflows/testes.yml/badge.svg)](https://github.com/Demonity11/nivela/actions/workflows/testes.yml)
 [![Release](https://img.shields.io/github/v/release/Demonity11/nivela)](https://github.com/Demonity11/nivela/releases/latest)
 
+![Início do Nivela: mapa de níveis, fila de revisão e próximo a estudar](docs/img/inicio.png)
+
+<p align="center"><sub>Telas com dados reais de um estudo para o PSS Recenseador do IBGE. Todas as imagens são geradas pelo próprio app (workflow <i>Capturas de tela</i>).</sub></p>
+
 > 🤖 **É um tutor de IA analisando este repositório?** Leia [`docs/INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md). Lá estão os formatos que você deve gerar (edital, sessão do dia, cartões e bloco de estado) e as regras de nível que o app confere.
 
 ---
@@ -120,6 +124,8 @@ A prévia mostra primeiro um resumo de cada bloco ("Edital: 35 nomes, 3 discipli
 
 Tudo é gravado de uma vez: se um bloco tiver erro, nada é gravado e a prévia mostra o problema.
 
+![Prévia da importação: edital, três sessões e cartões num arquivo só](docs/img/importar.png)
+
 A prévia também mostra os níveis que sobem ou descem, os erros novos e as revisões agendadas. Se o nível que o tutor deu não bater com as regras, aparece um aviso ⚠. O app **não corrige sozinho**: você decide e pode ajustar em **Edital e conteúdo**.
 
 > Importou só o bloco de estado? Os assuntos ficam só com o código, e o Início mostra um aviso. Importe o edital depois: ele casa com o concurso pela sigla (ex.: `IBGE`), renomeia, preenche os nomes e não mexe nos níveis.
@@ -149,6 +155,20 @@ A prévia também mostra os níveis que sobem ou descem, os erros novos e as rev
 | Exportar | Ctrl+E | Bloco de estado para o chat, backups |
 | Configurações | Ctrl+, | Tema claro/escuro, backups, atualizações, pasta de dados, limite de cartões novos |
 
+<table>
+<tr>
+<td width="50%"><img src="docs/img/edital_conteudo.png" alt="Edital e conteúdo"><br><sub><b>Edital e conteúdo:</b> disciplinas e assuntos com nível, meta, ★, páginas e leitura.</sub></td>
+<td width="50%"><img src="docs/img/desempenho_disciplina.png" alt="Desempenho por disciplina"><br><sub><b>Desempenho:</b> acerto bruto e firme, volume estudado × peso na prova, erros por tipo.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/img/desempenho_assunto.png" alt="Desempenho por assunto"><br><sub><b>Desempenho por assunto:</b> ordenável e filtrável por disciplina.</sub></td>
+<td><img src="docs/img/exportar.png" alt="Exportar bloco de estado"><br><sub><b>Exportar:</b> o bloco de estado pronto para colar num chat novo com <code>retomar:</code>.</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/img/inicio_escuro.png" alt="Início no tema escuro"><br><sub><b>Tema escuro</b>, ou "seguir o Windows". A troca vale na hora.</sub></td>
+</tr>
+</table>
+
 ## Cartões
 
 Na tela **Cartões** (Ctrl+5):
@@ -156,6 +176,16 @@ Na tela **Cartões** (Ctrl+5):
 - **Estudar:** a fila do dia, do concurso inteiro, de uma disciplina ou de um assunto. Aparece a frente com a lacuna escondida. **Espaço** revela a resposta e o verso extra. Depois você avalia com **1 Errei · 2 Difícil · 3 Bom · 4 Fácil**, e cada botão mostra quando o cartão volta.
 - **Lista:** buscar, criar (Ctrl+N), editar, suspender e excluir. Ao criar, selecione um trecho e use **Ctrl+Shift+C** para transformá-lo em lacuna. Cada `{{cN::…}}` vira um cartão. Daqui também sai a exportação para o Anki, do concurso inteiro, de uma disciplina ou de um assunto.
 - **Estatísticas:** cartões novos, em aprendizado, jovens e maduros, retenção dos últimos 30 dias, revisões por dia e previsão dos próximos 7 dias.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/cartoes_frente.png" alt="Cartão: frente"><br><sub>Frente: a lacuna fica escondida. <b>Espaço</b> revela.</sub></td>
+<td width="50%"><img src="docs/img/cartoes_resposta.png" alt="Cartão: resposta"><br><sub>Resposta e verso extra. Cada botão mostra quando o cartão volta.</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/img/cartoes_estatisticas.png" alt="Estatísticas dos cartões"><br><sub>Estatísticas: novos, jovens, maduros, retenção, revisões por dia e previsão.</sub></td>
+</tr>
+</table>
 
 O agendamento usa o **FSRS-4.5** com os parâmetros padrão e retenção desejada de 90%. Cartões novos e errados passam por passos curtos, de minutos, e depois os intervalos crescem conforme a estabilidade de cada cartão. O limite de cartões novos por dia fica em Configurações (padrão: 20).
 
@@ -241,6 +271,10 @@ src/nivela/
 ```
 
 Documentos para tutores de IA ficam em `docs/`: o contrato de formatos ([`INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md)) e o instrutor base ([`TUTOR_BASE.md`](docs/TUTOR_BASE.md)).
+
+### Capturas de tela
+
+As imagens deste README ficam em `docs/img/` e são geradas pelo app de verdade, no Windows, com os arquivos de `exemplos/`, a data fixada em 12/12/2026 e uma semana de cartões simulada (`scripts/capturas.py`). Para refazê-las depois de mudar uma tela, dispare **Actions → Capturas de tela → Run workflow**. O workflow grava as imagens novas na `main`.
 
 ### Publicar uma versão
 
