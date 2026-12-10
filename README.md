@@ -223,7 +223,7 @@ Opcional, no estilo do Anki. Cada aparelho tem todos os dados e funciona offline
 Para começar, abra **Configurações → Sincronização**, informe e-mail e senha e clique em **Criar conta**. O endereço do servidor já vem preenchido. Cada pessoa cria a sua conta, e cada conta tem os seus próprios dados. Quem quiser um servidor próprio pode seguir [`docs/SINCRONIZACAO.md`](docs/SINCRONIZACAO.md). 
 ### No celular (Android)
 
-Baixe o **`Nivela-X.Y.Z.apk`** na [página de releases](https://github.com/Demonity11/nivela/releases), instale e entre com a mesma conta. No celular dá para estudar os cartões e ver as estatísticas, mesmo sem internet, e o app sincroniza ao abrir e ao sair do estudo. O passo a passo da instalação está em [`docs/ANDROID.md`](docs/ANDROID.md).
+Baixe o **`Nivela-X.Y.Z.apk`** na [página de releases](https://github.com/Demonity11/nivela/releases), instale e entre com a mesma conta. No celular há as abas Início, Edital e Desempenho, iguais às do PC mas só para leitura, e a aba Cartões, para estudar sem internet. O app sincroniza ao abrir e ao sair do estudo, e se atualiza sozinho como no Windows. O passo a passo da instalação está em [`docs/ANDROID.md`](docs/ANDROID.md).
 
 ## Seus dados
 

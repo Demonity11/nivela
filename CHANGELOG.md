@@ -9,6 +9,20 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Instrutor base** em `docs/TUTOR_BASE.md`: modelo de tutor por questões, com os trechos de cada concurso marcados com `⟦…⟧` para personalizar, critérios para gerar poucos cartões e a integração com o Nivela.
 - `AGENTS.md` aponta o instrutor base para quem for montar um tutor.
 
+## v0.10.0 — 2026-12-10
+
+### Novidades no Android
+- **Abas Início, Edital e Desempenho**, iguais às do PC e somente leitura:
+  - **Início:** mapa de níveis com detalhes ao tocar, fila de revisão, próximos a estudar e divergências;
+  - **Edital:** árvore com filtro;
+  - **Desempenho:** períodos e as visões por disciplina, por assunto, por semana e revisão/origem.
+- Abas **Cartões** e **Ajustes**. No celular, as abas ficam numa barra embaixo; no tablet deitado, numa barra lateral.
+- **Atualização automática, como no Windows:** o app procura versão nova ao abrir ou pelo botão, com as opções Atualizar / Depois / Pular esta versão. Ele baixa o APK, confere o SHA-256 e abre o instalador do Android.
+- O `latest.json` da release agora inclui o APK.
+
+### Outras mudanças
+- Conexões HTTPS usam os certificados do `certifi` quando ele está disponível, o que é necessário no Android (`nivela/rede.py`).
+
 ## v0.9.0 — 2026-12-10
 
 ### Novidades

@@ -89,7 +89,8 @@ def _pedir(url: str, accept: str = "application/vnd.github+json"):
     req = urllib.request.Request(url, headers={
         "Accept": accept, "User-Agent": f"Nivela/{__version__}",
         "X-GitHub-Api-Version": "2022-11-28"})
-    return urllib.request.urlopen(req, timeout=TIMEOUT)
+    from ..rede import contexto_ssl
+    return urllib.request.urlopen(req, timeout=TIMEOUT, context=contexto_ssl())
 
 
 NOME_MANIFESTO = "latest.json"
@@ -151,7 +152,7 @@ def modo_instalacao() -> str:
 
 
 def asset_para(release: Release, modo: str) -> Asset | None:
-    fim = {"pasta": "-windows.zip", "arquivo": "-portatil.exe"}.get(modo)
+    fim = {"pasta": "-windows.zip", "arquivo": "-portatil.exe", "android": ".apk"}.get(modo)
     if not fim:
         return None
     return next((a for a in release.assets if a.nome.lower().endswith(fim)), None)

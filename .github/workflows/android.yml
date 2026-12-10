@@ -126,3 +126,16 @@ jobs:
             echo "Esperando a release $TAG…"; sleep 30
           done
           gh release upload "$TAG" Nivela-*.apk --clobber
+          # Acrescenta o APK ao latest.json (é por ele que o app do celular sabe da versão nova)
+          gh release download "$TAG" -p latest.json -D manifesto --clobber
+          python - <<'PY'
+          import glob, hashlib, json, os
+          apk = glob.glob("Nivela-*.apk")[0]
+          dados = json.load(open("manifesto/latest.json", encoding="utf-8"))
+          h = hashlib.sha256(open(apk, "rb").read()).hexdigest()
+          dados["assets"] = [a for a in dados["assets"] if not a["nome"].endswith(".apk")]
+          dados["assets"].append({"nome": os.path.basename(apk), "tamanho": os.path.getsize(apk), "sha256": h})
+          json.dump(dados, open("manifesto/latest.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print("latest.json com o APK:", apk)
+          PY
+          gh release upload "$TAG" manifesto/latest.json --clobber

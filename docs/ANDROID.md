@@ -9,25 +9,31 @@ O app do celular serve para **estudar os cartões** e **ver as estatísticas**, 
    - O Play Protect pode avisar que o app é desconhecido, porque ele não vem da Play Store. Toque em **Mais detalhes → Instalar assim mesmo**.
 3. Abra o Nivela e **entre com a mesma conta do PC**. O endereço do servidor já vem preenchido.
 
-**Para atualizar:** baixe o APK novo da página de releases e instale por cima. Seus dados continuam no celular.
+## Atualizações
 
-## O que dá para fazer no celular
+As atualizações funcionam como no Windows. Ao abrir, o app procura uma versão nova; dá para desligar isso em **Ajustes**. O botão **Ajustes → Procurar atualizações** faz a busca na hora. Quando há versão nova, aparecem três opções: **Atualizar**, **Depois** e **Pular esta versão**.
 
-- **Estudar cartões:**
-  - funciona como no PC, com Mostrar resposta e Errei / Difícil / Bom / Fácil;
-  - usa o mesmo algoritmo (FSRS) e o mesmo limite de cartões novos por dia;
-  - funciona offline. As avaliações ficam guardadas e vão para o PC na próxima sincronização.
-- **Ver o resumo e as estatísticas:**
-  - cartões de hoje;
-  - questões feitas e porcentagem de acerto;
-  - níveis por disciplina;
-  - revisões de assunto do dia;
-  - retenção dos cartões e previsão para os próximos dias.
-- **Sincronizar:**
-  - pelo botão **Sincronizar**;
-  - sozinho, ao abrir o app e ao sair de uma sessão de cartões.
-- **Trocar de concurso:** se você tiver mais de um, escolha no topo da tela inicial.
-- **Celular ou tablet:** o app funciona em pé e deitado. Em telas largas, como as de tablet, o conteúdo fica centralizado numa coluna de leitura confortável.
+Ao tocar em **Atualizar**:
+
+1. O app baixa o APK e confere o SHA-256 dele.
+2. O Android mostra a tela de instalação, e você toca em **Atualizar**.
+3. Na primeira vez, o Android pede que você permita que o Nivela **instale apps**. O app abre essa tela; ative a opção, volte e toque em Atualizar de novo.
+
+Seus dados continuam no aparelho. Se o instalador não abrir, o app abre o download no navegador.
+
+> Quem está na 0.9.0 precisa instalar a 0.10.0 à mão uma última vez, porque a 0.9.0 ainda não tinha o atualizador.
+
+## As abas
+
+| Aba | O que mostra |
+|---|---|
+| **Início** | Como no PC: prova em X dias, fase e meta; progresso, revisões, horas na semana e sequência. Também mostra o **mapa de níveis** (toque num assunto para ver os detalhes), a fila de revisão, os cartões de hoje, o próximo assunto a estudar e as divergências. |
+| **Edital** | Disciplinas e assuntos com nível, meta, ★, questões estimadas, páginas e leitura. Tem filtro por código ou nome; toque na disciplina para abrir. |
+| **Desempenho** | Questões, acerto e acerto firme, por período (tudo, 7 ou 30 dias). Tem as mesmas visões do PC: por disciplina (com volume × peso na prova e erros A–D), por assunto (com filtro por disciplina), por semana e revisão/origem. |
+| **Cartões** | Estudo offline, com o mesmo FSRS do PC, e as estatísticas dos cartões. |
+| **Ajustes** | Conta, sincronização e atualizações. |
+
+**Início**, **Edital** e **Desempenho** são **somente leitura**: as edições são feitas no PC. No celular, as abas ficam numa barra embaixo. No tablet deitado, ou em telas largas, viram uma barra lateral, e o conteúdo fica centralizado.
 
 ## O que fica só no PC
 

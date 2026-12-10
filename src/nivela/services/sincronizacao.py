@@ -16,7 +16,6 @@ import gzip
 import json
 import logging
 import platform
-import ssl
 import urllib.error
 import urllib.request
 import uuid
@@ -103,13 +102,7 @@ def _url(servidor: str) -> str:
     return s
 
 
-def _contexto_ssl():
-    """No Android o Python não acha os certificados do sistema: usa os do pacote certifi."""
-    try:
-        import certifi
-        return ssl.create_default_context(cafile=certifi.where())
-    except ImportError:
-        return None
+from ..rede import contexto_ssl as _contexto_ssl  # noqa: E402
 
 
 def _pedir(servidor: str, metodo: str, caminho: str, corpo=None, token: str | None = None) -> dict:

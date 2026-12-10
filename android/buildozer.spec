@@ -17,7 +17,7 @@ android.presplash_color = #1E2533
 # celular e tablet, em pé e deitado (a tela centraliza o conteúdo em telas largas)
 orientation = portrait, landscape, portrait-reverse, landscape-reverse
 fullscreen = 0
-android.permissions = INTERNET,ACCESS_NETWORK_STATE
+android.permissions = INTERNET,ACCESS_NETWORK_STATE,REQUEST_INSTALL_PACKAGES
 android.api = 34
 android.minapi = 24
 # fixa as build-tools: sem isso o buildozer tenta uma versão "rc" que o sdkmanager não acha
