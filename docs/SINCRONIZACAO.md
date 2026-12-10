@@ -29,6 +29,7 @@ No repositório (**github.com/Demonity11/nivela**), vá em **Settings → Secret
 |---|---|
 | `CLOUDFLARE_API_TOKEN` | o token do passo 3 |
 | `CLOUDFLARE_ACCOUNT_ID` | o ID do passo 2 |
+| `NIVELA_CONVITE` (opcional) | um código que você inventa, como `estudos-2027`. Só com ele os amigos conseguem criar conta (veja "Amigos no mesmo servidor"). |
 
 ### 5. Publique
 Vá em **Actions → Publicar servidor → Run workflow**. Em cerca de 1 minuto, o resumo da execução mostra o **endereço do servidor**. O workflow cria o banco na primeira vez e, depois, se publica sozinho sempre que a pasta `servidor/` mudar.
@@ -38,16 +39,29 @@ No Nivela, vá em **Configurações → Sincronização**:
 
 1. cole o endereço do servidor;
 2. informe o seu e-mail e uma senha de pelo menos 8 caracteres;
-3. clique em **Criar conta**. Isso só funciona na primeira vez: o servidor aceita **uma** conta, a sua.
+3. clique em **Criar conta**. Se você configurou o `NIVELA_CONVITE`, preencha também o campo **Convite**.
 
 O app sincroniza na hora. Nos outros aparelhos, e se trocar de PC, use **Entrar** com o mesmo e-mail e senha.
+
+## Amigos no mesmo servidor
+
+Seus amigos podem usar o **mesmo servidor**, cada um com a sua conta e os seus dados, separados dos seus. Ninguém vê os dados de ninguém.
+
+1. Crie o segredo `NIVELA_CONVITE` no GitHub, como no passo 4, com um código que você inventa.
+2. Rode de novo **Actions → Publicar servidor → Run workflow**.
+3. Passe para cada amigo o **endereço do servidor** e o **código de convite**. No Nivela dele, em **Configurações → Sincronização**, ele preenche e-mail, senha e convite e clica em **Criar conta**.
+
+- **Sem convite configurado:** o servidor aceita só **1 conta** (a sua). Isso impede que qualquer pessoa que descubra o endereço crie contas.
+- **Com convite:** o servidor aceita até **30 contas**. Dá para mudar esse limite em `MAX_CONTAS`, no `servidor/wrangler.toml`.
+- **Trocar o código:** se ele vazar, troque o segredo e publique de novo. Quem já tem conta continua entrando normalmente.
+- **Plano grátis:** dezenas de pessoas cabem com folga no limite gratuito da Cloudflare.
 
 ## Como funciona
 
 - **O PC é a fonte principal.** Edital, sessões, níveis e cartões entram pelo PC. A cada sincronização, ele envia um **retrato** completo dos dados, compactado. O celular baixa esse retrato.
 - **Avaliações de cartão são eventos.** Cada "Errei / Difícil / Bom / Fácil", no PC ou no celular, vira um evento com horário, que vai para o servidor. Cada aparelho recebe os eventos dos outros e **refaz o estado do cartão na ordem dos horários**. Por isso, estudar nos dois aparelhos sem internet não gera conflito nem perde nada.
 - **O que fica só no aparelho:** o login (token), o identificador do aparelho e as preferências de sincronização. Nada disso vai no retrato.
-- **Segurança:** a senha é guardada com PBKDF2 e sal, os tokens são guardados só como hash, e a conexão é sempre HTTPS. O servidor aceita **uma conta** (`MAX_CONTAS` em `servidor/wrangler.toml`).
+- **Segurança:** a senha é guardada com PBKDF2 e sal, os tokens são guardados só como hash, e a conexão é sempre HTTPS. Cada conta só enxerga os próprios dados.
 - **Limites do plano grátis:** o banco D1 grátis tem até 500 MB e um limite diário de leituras e escritas. Uma pessoa estudando fica muito abaixo disso. Se um dia o limite estourar, a sincronização falha só até a meia-noite UTC, e os dados locais continuam intactos.
 
 ## Use um PC só como principal
@@ -59,7 +73,7 @@ O retrato tem uma única versão. Se dois PCs enviarem retratos diferentes, vale
 | Rota | Corpo / resposta |
 |---|---|
 | `GET /v1/saude` | `{ok, app: "Nivela", versao}` |
-| `POST /v1/conta` | `{email, senha}` → 201. Só até `MAX_CONTAS` contas. |
+| `POST /v1/conta` | `{email, senha, convite}` → 201. Com o segredo `CONVITE`, exige o código e aceita até `MAX_CONTAS` contas; sem ele, aceita 1. |
 | `POST /v1/entrar` | `{email, senha, dispositivo}` → `{token}` |
 | `POST /v1/sair` | invalida o token |
 | `GET /v1/retrato` | `{versao, conteudo, atualizado_em, dispositivo}` ou `{versao: 0}` |

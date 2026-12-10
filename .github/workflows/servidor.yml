@@ -19,6 +19,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NIVELA_CONVITE: ${{ secrets.NIVELA_CONVITE }}
     defaults:
       run:
         working-directory: servidor
@@ -61,3 +62,7 @@ jobs:
           URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
           echo "### Servidor publicado" >> "$GITHUB_STEP_SUMMARY"
           echo "Endereço para colocar no Nivela (Configurações → Sincronização): **$URL**" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Código de convite (opcional)
+        if: steps.segredos.outputs.pular != '1' && env.NIVELA_CONVITE != ''
+        run: printf '%s' "$NIVELA_CONVITE" | npx --yes wrangler@4 secret put CONVITE

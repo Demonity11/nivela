@@ -8,7 +8,8 @@
  *
  * Rotas (JSON):
  *   GET  /v1/saude                         → {ok, versao}
- *   POST /v1/conta    {email, senha}       → cria a conta (até MAX_CONTAS; padrão 1)
+ *   POST /v1/conta    {email, senha, convite} → cria a conta. Com o segredo CONVITE configurado, exige o
+ *                     código e aceita até MAX_CONTAS contas; sem ele, aceita só 1 conta (a do dono).
  *   POST /v1/entrar   {email, senha, dispositivo} → {token}
  *   POST /v1/sair                          → invalida o token usado
  *   GET  /v1/retrato                       → {versao, conteudo, atualizado_em, dispositivo} | {versao: 0}
@@ -82,7 +83,9 @@ async function criarConta(req, db, env) {
   const senha = b?.senha || "";
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return erro(400, "E-mail inválido.");
   if (senha.length < 8) return erro(400, "A senha precisa ter pelo menos 8 caracteres.");
-  const max = parseInt(env.MAX_CONTAS || "1", 10);
+  const convite = (env.CONVITE || "").trim();
+  if (convite && (b?.convite || "").trim() !== convite) return erro(403, "Código de convite incorreto.");
+  const max = convite ? parseInt(env.MAX_CONTAS || "30", 10) : 1;
   const { n } = await db.prepare("SELECT COUNT(*) AS n FROM usuario").first();
   if (n >= max) return erro(403, "Este servidor não aceita novas contas.");
   const sal = aleatorio(16);

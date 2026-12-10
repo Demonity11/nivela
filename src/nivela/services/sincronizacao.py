@@ -136,9 +136,9 @@ def testar_servidor(servidor: str) -> None:
         raise ErroSync("Esse endereço não é um servidor do Nivela.")
 
 
-def criar_conta(conn, servidor: str, email: str, senha: str) -> None:
+def criar_conta(conn, servidor: str, email: str, senha: str, convite: str = "") -> None:
     testar_servidor(servidor)
-    _pedir(servidor, "POST", "/v1/conta", {"email": email, "senha": senha})
+    _pedir(servidor, "POST", "/v1/conta", {"email": email, "senha": senha, "convite": convite.strip()})
     entrar(conn, servidor, email, senha)
 
 

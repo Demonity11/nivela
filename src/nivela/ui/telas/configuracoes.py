@@ -93,12 +93,15 @@ class TelaConfiguracoes(TelaBase):
         form_s.addRow("Servidor", self.sync_servidor)
         form_s.addRow("E-mail", self.sync_email)
         form_s.addRow("Senha", self.sync_senha)
+        self.sync_convite = QLineEdit()
+        self.sync_convite.setPlaceholderText("só para criar conta, se o dono do servidor passou um código")
+        form_s.addRow("Convite", self.sync_convite)
         self.form_login = QWidget()
         self.form_login.setLayout(form_s)
         card_s.corpo.addWidget(self.form_login)
         linha_s = QHBoxLayout()
         self.b_entrar = botao("Entrar", "primario", None, lambda: self._conta(False))
-        self.b_criar = botao("Criar conta", None, "Só funciona uma vez: o servidor é seu e aceita uma conta",
+        self.b_criar = botao("Criar conta", None, "Cria sua conta no servidor (amigos precisam do código de convite)",
                              lambda: self._conta(True))
         self.b_sync = botao("Sincronizar agora", "primario", "Ctrl+Shift+S", lambda: ctx.sincronizar(True))
         self.b_sair = botao("Sair da conta", None, None, self._sair)
@@ -177,9 +180,11 @@ class TelaConfiguracoes(TelaBase):
     def _conta(self, criar: bool):
         from ...services import sincronizacao as sy
         args = (self.ctx.conn, self.sync_servidor.text(), self.sync_email.text(), self.sync_senha.text())
-        acao = sy.criar_conta if criar else sy.entrar
         try:
-            acao(*args)
+            if criar:
+                sy.criar_conta(*args, convite=self.sync_convite.text())
+            else:
+                sy.entrar(*args)
         except sy.ErroSync as e:
             from ..comum import aviso
             aviso(self, "Sincronização", str(e))

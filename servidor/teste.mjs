@@ -89,6 +89,21 @@ test("eventos: sem duplicar, em ordem, com paginação", async () => {
   assert.equal((await pc("POST", "/v1/eventos", { eventos: [{ tipo: "x" }] })).status, 400);
 });
 
+test("código de convite libera mais contas", async () => {
+  const env = { DB: d1(), CONVITE: "amigos-2027", MAX_CONTAS: "2" };
+  const c = cliente(env);
+  let r = await c("POST", "/v1/conta", { email: "a@x.com", senha: "segredo123" });
+  assert.equal(r.status, 403);
+  r = await c("POST", "/v1/conta", { email: "a@x.com", senha: "segredo123", convite: "errado" });
+  assert.equal(r.status, 403);
+  for (const e of ["a@x.com", "b@x.com"]) {
+    r = await c("POST", "/v1/conta", { email: e, senha: "segredo123", convite: "amigos-2027" });
+    assert.equal(r.status, 201);
+  }
+  r = await c("POST", "/v1/conta", { email: "c@x.com", senha: "segredo123", convite: "amigos-2027" });
+  assert.equal(r.status, 403);
+});
+
 test("sair invalida o token", async () => {
   const env = { DB: d1() };
   const c = cliente(env);
