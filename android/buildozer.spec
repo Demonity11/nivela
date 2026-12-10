@@ -7,7 +7,7 @@ package.name = nivela
 package.domain = io.github.demonity11
 source.dir = .
 source.include_exts = py,png,sql,json
-source.exclude_dirs = bin,.buildozer,__pycache__,nivela/ui
+source.exclude_dirs = bin,.buildozer,__pycache__,nivela/ui,recipes
 version.regex = __version__ = ['"](.*)['"]
 version.filename = %(source.dir)s/nivela/__init__.py
 requirements = python3,kivy==2.3.1,sqlite3,openssl,tzdata,certifi
@@ -27,6 +27,9 @@ android.archs = arm64-v8a
 android.accept_sdk_license = True
 android.allow_backup = True
 android.release_artifact = apk
+
+# receita local do Kivy sem "requests" (ver recipes/kivy/__init__.py)
+p4a.local_recipes = ./recipes
 
 [buildozer]
 log_level = 2

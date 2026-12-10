@@ -63,13 +63,14 @@ jobs:
           V=$(python -c "import re;print(re.search(r'__version__ = \"(.*)\"', open('src/nivela/__init__.py').read()).group(1))")
           echo "versao=$V" >> "$GITHUB_OUTPUT"
 
-      - name: Cache do buildozer
-        uses: actions/cache@v4
+      - name: Restaurar o cache do buildozer
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.buildozer
             android/.buildozer
-          key: buildozer-${{ hashFiles('android/buildozer.spec') }}-v1
+          key: buildozer-v2-${{ github.run_id }}
+          restore-keys: buildozer-v2-
 
       - name: Usar o Android SDK do próprio runner
         # O sdkmanager antigo que o buildozer baixa não acha as build-tools mais novas ("Aidl not found").
@@ -85,9 +86,6 @@ jobs:
 
       - name: Compilar o APK
         working-directory: android
-        env:
-          # O PyPI tem wheels "android" do charset-normalizer que o pip do build rejeita; compila do código.
-          PIP_NO_BINARY: charset-normalizer
         run: |
           if [ -n "$ANDROID_KEYSTORE" ]; then
             echo "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/nivela.keystore"
@@ -102,6 +100,15 @@ jobs:
           fi
           APK=$(ls -t bin/*.apk | head -1)
           cp "$APK" "$GITHUB_WORKSPACE/Nivela-${{ steps.versao.outputs.versao }}.apk"
+
+      - name: Guardar o cache do buildozer (mesmo se o build falhar, para a próxima tentativa ser rápida)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.buildozer
+            android/.buildozer
+          key: buildozer-v2-${{ github.run_id }}
 
       - uses: actions/upload-artifact@v4
         with:
