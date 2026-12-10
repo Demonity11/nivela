@@ -25,6 +25,7 @@ from kivy.clock import Clock  # noqa: E402
 from kivy.core.window import Window  # noqa: E402
 from kivy.graphics import Color, Rectangle  # noqa: E402
 from kivy.metrics import dp, sp  # noqa: E402
+from kivy.uix.behaviors import ButtonBehavior  # noqa: E402
 from kivy.uix.boxlayout import BoxLayout  # noqa: E402
 from kivy.uix.button import Button  # noqa: E402
 from kivy.uix.checkbox import CheckBox  # noqa: E402
@@ -35,6 +36,7 @@ from kivy.uix.scrollview import ScrollView  # noqa: E402
 from kivy.uix.spinner import Spinner  # noqa: E402
 from kivy.uix.stacklayout import StackLayout  # noqa: E402
 from kivy.uix.textinput import TextInput  # noqa: E402
+from kivy.uix.widget import Widget  # noqa: E402
 from kivy.utils import get_color_from_hex  # noqa: E402
 
 import instalador  # noqa: E402
@@ -42,6 +44,9 @@ import instalador  # noqa: E402
 FUNDO = (0.07, 0.09, 0.15, 1)
 CARTAO = (0.12, 0.16, 0.22, 1)
 BARRA = (0.09, 0.12, 0.18, 1)
+ABA_ATIVA = (0.16, 0.25, 0.42, 1)
+TEXTO_ABA = (0.75, 0.78, 0.84, 1)
+TEXTO_ABA_ATIVA = (0.62, 0.79, 1, 1)
 PRIMARIA = (0.15, 0.39, 0.92, 1)
 PERIGO = (0.78, 0.22, 0.22, 1)
 NEUTRO = (0.22, 0.26, 0.33, 1)
@@ -143,6 +148,20 @@ def kpis(lista, colunas):
     return g
 
 
+class LinhaToque(ButtonBehavior, BoxLayout):
+    """Linha inteira tocável (ex.: um assunto no Edital)."""
+
+
+def selo(t, cor_hex, lado=30):
+    """Quadradinho colorido com um número (nível), preso no alto da linha."""
+    s = Label(text=t, bold=True, font_size=sp(13), size_hint=(None, None), size=(dp(lado), dp(lado)))
+    fundo(s, get_color_from_hex(cor_hex))
+    caixa = BoxLayout(orientation="vertical", size_hint_x=None, width=dp(lado))
+    caixa.add_widget(s)
+    caixa.add_widget(Widget())
+    return caixa
+
+
 def mostrar(titulo, corpo):
     g = GridLayout(cols=1, padding=dp(8), size_hint_y=None)
     g.bind(minimum_height=g.setter("height"))
@@ -183,7 +202,9 @@ class NivelaApp(App):
         migrar(self.conn)
         self.ocupado = False
         self.fila = self.atual = None
-        self.aba = "inicio"
+        self.aba = sy._cfg(self.conn, "sync_cel_aba", "inicio")
+        if self.aba not in dict(ABAS):
+            self.aba = "inicio"
         self.estudando = False
         self.lateral = None
         self.edital_abertas: set[str] = set()
@@ -229,12 +250,19 @@ class NivelaApp(App):
         self.botoes_abas = {}
         barra = fundo(BoxLayout(orientation="vertical" if self.lateral else "horizontal",
                                 size_hint=(None, 1) if self.lateral else (1, None),
-                                width=dp(150), height=dp(58), spacing=dp(2), padding=dp(4)), BARRA)
+                                width=dp(150), height=dp(58), spacing=dp(4),
+                                padding=(dp(8), dp(12)) if self.lateral else (dp(2), dp(4))), BARRA)
         if self.lateral:
-            barra.add_widget(texto("[b]Nivela[/b]", 20))
+            marca = Label(text="[b]Nivela[/b]", markup=True, font_size=sp(22), size_hint_y=None, height=dp(56),
+                          halign="center", valign="middle")
+            marca.bind(size=lambda w, v: setattr(w, "text_size", v))
+            barra.add_widget(marca)
+        estreita = Window.width < dp(480)
         for chave, nome in ABAS:
-            b = Button(text=nome, font_size=sp(13 if not self.lateral else 15), background_normal="",
-                       background_color=BARRA, size_hint_y=None if self.lateral else 1, height=dp(52))
+            b = Button(text=nome, font_size=sp(15 if self.lateral else (12 if estreita else 14)),
+                       background_normal="", background_color=BARRA, color=TEXTO_ABA, halign="center",
+                       valign="middle", size_hint_y=None if self.lateral else 1, height=dp(50))
+            b.bind(size=lambda w, v: setattr(w, "text_size", (v[0] - dp(4), v[1])))
             b.bind(on_release=lambda *_, c=chave: self.abrir_aba(c))
             self.botoes_abas[chave] = b
             barra.add_widget(b)
@@ -268,8 +296,12 @@ class NivelaApp(App):
     def abrir_aba(self, chave):
         self.aba = chave
         self.estudando = False
+        self.sy._gravar(self.conn, sync_cel_aba=chave)   # reabre na mesma aba
         for c, b in self.botoes_abas.items():
-            b.background_color = PRIMARIA if c == chave else BARRA
+            ativa = c == chave
+            b.background_color = ABA_ATIVA if ativa else BARRA
+            b.color = TEXTO_ABA_ATIVA if ativa else TEXTO_ABA
+            b.bold = ativa
         self.area.clear_widgets()
         self.area.add_widget(self._cabecalho())
         try:
@@ -311,8 +343,12 @@ class NivelaApp(App):
 
         mapa = bloco(8)
         mapa.add_widget(titulo_secao("Mapa de níveis"))
-        mapa.add_widget(texto("Toque num assunto para ver os detalhes. Cores: cinza = não visto, vermelho = 1, "
-                              "amarelo = 2, verde = 3, azul = 4.", 12, SUAVE))
+        mapa.add_widget(texto("Toque num assunto para ver os detalhes. A cor é o nível (0 = não visto):", 12, SUAVE))
+        legenda = BoxLayout(size_hint_y=None, height=dp(30), spacing=dp(6))
+        for n in range(5):
+            legenda.add_widget(selo(str(n), self.ce.CORES_NIVEL[n], 26))
+        legenda.add_widget(Widget())
+        mapa.add_widget(legenda)
         for disc in d.mapa:
             mapa.add_widget(texto(disc.titulo, 14))
             pilha = StackLayout(size_hint_y=None, spacing=dp(4))
@@ -346,7 +382,9 @@ class NivelaApp(App):
         if not atual:
             return self._sem_dados(c)
         discs, resumo, aviso = self.ce.conteudo(self.conn, atual[0])
-        c.add_widget(texto(f"{resumo} · somente leitura (edite no PC)", 13, SUAVE))
+        c.add_widget(texto(f"{resumo} · somente leitura (edite no PC). Toque num assunto para ver os "
+                           f"detalhes; o quadrado é o nível, e {self.ce.ESTRELA.strip()} marca assunto prioritário.",
+                           13, SUAVE))
         if aviso:
             c.add_widget(texto(f"[color=#F59E0B]{aviso}[/color]", 14))
         filtro = campo("Filtrar por código ou nome", valor=self.edital_filtro)
@@ -371,16 +409,12 @@ class NivelaApp(App):
                 b.add_widget(texto(d.resumo, 12))
                 if aberta:
                     for a in linhas:
-                        linha = BoxLayout(size_hint_y=None, spacing=dp(8))
-                        nivel = Button(text=a.codigo[:6], font_size=sp(11), size_hint=(None, None),
-                                       size=(dp(56), dp(34)), background_normal="",
-                                       background_color=get_color_from_hex(a.cor))
-                        nivel.bind(on_release=lambda *_, a=a: mostrar("Assunto", a.detalhe))
-                        t = texto(a.texto, 13)
-                        linha.add_widget(nivel)
+                        linha = LinhaToque(size_hint_y=None, spacing=dp(10), height=dp(42))
+                        t = texto(a.texto, 14)
+                        linha.add_widget(selo(str(a.nivel), a.cor))
                         linha.add_widget(t)
-                        t.bind(height=lambda w, v, l=linha: setattr(l, "height", max(v, dp(36))))
-                        linha.height = dp(40)
+                        t.bind(height=lambda w, v, l=linha: setattr(l, "height", max(v, dp(30)) + dp(6)))
+                        linha.bind(on_release=lambda *_, a=a: mostrar("Assunto", a.detalhe))
                         b.add_widget(linha)
                 lista.add_widget(b)
 

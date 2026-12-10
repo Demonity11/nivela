@@ -33,16 +33,18 @@ def fonte(nomes: list[str], tamanho: int):
     return ImageFont.load_default()
 
 
-def splash() -> Image.Image:
-    img = Image.new("RGB", (420, 220), FUNDO)
-    ic = icone(100)
-    img.paste(ic, (36, 60), ic)
+def splash(escala: int = 1) -> Image.Image:
+    """escala > 1 gera a mesma arte em alta resolução (o Android estica a imagem de abertura)."""
+    k = escala
+    img = Image.new("RGB", (420 * k, 220 * k), FUNDO)
+    ic = icone(100 * k)
+    img.paste(ic, (36 * k, 60 * k), ic)
     d = ImageDraw.Draw(img)
-    grande = fonte(["segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf"], 38)
-    pequena = fonte(["segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"], 14)
-    d.text((156, 72), "Nivela", fill="white", font=grande)
-    d.text((158, 120), "Painel de estudos para concursos", fill="#C9D1E0", font=pequena)
-    d.text((158, 150), "Abrindo…", fill="#9AA3B5", font=pequena)
+    grande = fonte(["segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf"], 38 * k)
+    pequena = fonte(["segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"], 14 * k)
+    d.text((156 * k, 72 * k), "Nivela", fill="white", font=grande)
+    d.text((158 * k, 120 * k), "Painel de estudos para concursos", fill="#C9D1E0", font=pequena)
+    d.text((158 * k, 150 * k), "Abrindo…", fill="#9AA3B5", font=pequena)
     return img
 
 

@@ -9,6 +9,20 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Instrutor base** em `docs/TUTOR_BASE.md`: modelo de tutor por questões, com os trechos de cada concurso marcados com `⟦…⟧` para personalizar, critérios para gerar poucos cartões e a integração com o Nivela.
 - `AGENTS.md` aponta o instrutor base para quem for montar um tutor.
 
+## v0.10.1 — 2026-12-10
+
+### Android: ajustes de interface
+- A estrela e as setas apareciam como quadradinhos, porque a fonte do Android não tem esses símbolos.
+  - Agora o assunto prioritário aparece com um * amarelo, e as divergências mostram "nível 0 para 2".
+  - Emojis e outros símbolos sem desenho na fonte são trocados ou removidos.
+- **Barra de abas:** fonte que cabe no celular, aba ativa mais discreta e título "Nivela" alinhado na barra lateral do tablet. O app reabre na última aba usada.
+- **Edital:**
+  - cada assunto tem um quadradinho com o nível, preso no alto da linha, e a linha inteira abre os detalhes;
+  - o código não aparece mais duas vezes;
+  - "auto questões" virou "~1,9 questões na prova", com o valor calculado.
+- **Início:** legenda de cores no mapa de níveis.
+- **Tela de abertura** em alta resolução: não fica mais borrada no tablet.
+
 ## v0.10.0 — 2026-12-10
 
 ### Novidades no Android

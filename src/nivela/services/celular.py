@@ -56,10 +56,17 @@ _TAG = re.compile(r"<[^>]+>")
 _QUEBRA = re.compile(r"<\s*(br|/p|/div|/li)\s*/?>", re.IGNORECASE)
 
 
+# A fonte padrão do Kivy (Roboto) não tem estes símbolos: viram um quadradinho na tela.
+_SEM_GLIFO = str.maketrans({"★": "*", "☆": "*", "→": "->", "←": "<-", "⇒": "=>", "✓": "v", "✔": "v",
+                            "✗": "x", "≈": "~", "⚠": "!", "≥": ">=", "≤": "<=", "≠": "!="})
+ESTRELA = " [color=#FBBF24][b]*[/b][/color]"     # assunto com estrela (prioritário)
+
+
 def _texto(trecho: str) -> str:
     """HTML do Anki → texto puro, escapado para o markup do Kivy."""
     t = _QUEBRA.sub("\n", trecho)
-    t = html.unescape(_TAG.sub("", t))
+    t = html.unescape(_TAG.sub("", t)).translate(_SEM_GLIFO)
+    t = "".join(ch for ch in t if ord(ch) < 0x1F000)   # emojis também não existem na fonte
     return t.replace("&", "&amp;").replace("[", "&bl;").replace("]", "&br;")
 
 
@@ -224,7 +231,7 @@ class Inicio:
 
 
 def _detalhe_assunto(a, meta: int) -> str:
-    linhas = [f"[b]{e(a.codigo)}[/b] {e(a.nome)}{' ★' if a.estrela else ''}",
+    linhas = [f"[b]{e(a.codigo)}[/b] {e(a.nome)}{ESTRELA if a.estrela else ''}",
               f"Nível {a.nivel} de meta {meta}: {e(NOMES_NIVEL.get(a.nivel, ''))}",
               f"Questões estimadas: {_n(a.questoes_estimadas)}" + ("  ·  lido" if a.lido else "")]
     if a.ultima_revisao:
@@ -286,10 +293,10 @@ def inicio(conn, concurso_id: int, hoje: date) -> Inicio:
     fc = _sc.fila_do_dia(conn, concurso_id)
     cartoes = (f"[b]{len(fc.cartoes)}[/b] cartões para hoje  "
                + cinza(f"(novos {fc.novos} · aprendendo {fc.aprendendo} · revisão {fc.revisao})"))
-    proximos = [f"{n}. [b]{e(p.codigo)}[/b]{' ★' if p.estrela else ''} {e(p.nome)}  "
+    proximos = [f"{n}. [b]{e(p.codigo)}[/b]{ESTRELA if p.estrela else ''} {e(p.nome)}  "
                 + cinza(f"nível {p.nivel}/{p.meta} · prioridade {p.valor:.1f}".replace(".", ","))
                 for n, p in enumerate(d.proximos, 1)]
-    div = [f"{br(h['data'])} · [b]{e(h['codigo'])}[/b] {e(h['nome'] or '')} · {h['antes']}→{h['depois']}: "
+    div = [f"{br(h['data'])} · [b]{e(h['codigo'])}[/b] {e(h['nome'] or '')} · nível {h['antes']} para {h['depois']}: "
            f"{e(h['divergencia'])}" for h in d.divergencias]
     return Inicio(e(c["nome"]), e(" · ".join(partes)), kpis, aviso, mapa, fila, cartoes, proximos, div)
 
@@ -301,6 +308,7 @@ class LinhaAssunto:
     detalhe: str         # markup ao tocar
     cor: str
     busca: str           # texto em minúsculas para o filtro
+    nivel: int = 0
 
 
 @dataclass
@@ -316,6 +324,7 @@ def conteudo(conn, concurso_id: int) -> tuple[list[DiscConteudo], str, str]:
     por_disc: dict[int, list] = {}
     for a in rt.assuntos(conn, concurso_id):
         por_disc.setdefault(a["disciplina_id"], []).append(a)
+    estimadas = {a.id: a.questoes_estimadas for d in painel.mapa_de_niveis(conn, concurso_id) for a in d.assuntos}
     saida, total = [], 0
     for d in rt.disciplinas(conn, concurso_id):
         lista = por_disc.get(d["id"], [])
@@ -323,17 +332,21 @@ def conteudo(conn, concurso_id: int) -> tuple[list[DiscConteudo], str, str]:
         linhas = []
         for a in lista:
             meta = meta_do_assunto(a["meta_nivel"], bool(a["estrela"]))
-            q = "auto" if a["questoes_estimadas"] is None else f"{a['questoes_estimadas']:g}"
+            if a["questoes_estimadas"] is None:   # calculada pelo app a partir do nº de questões da disciplina
+                q = f"~{_n(estimadas.get(a['id'], 0.0))} questões na prova"
+            else:
+                q = f"{a['questoes_estimadas']:g} questões na prova"
             lido = (f"lido em {br(a['lido_em'])}" if a["lido_em"] else "lido") if a["lido"] else "não lido"
-            texto = (f"[b]{e(a['codigo'])}[/b]{' ★' if a['estrela'] else ''} {e(a['nome'] or '')}\n"
-                     + cinza(f"nível {a['nivel_atual']}/{meta} · {q} questões · {lido}"
+            texto = (f"[b]{e(a['codigo'])}[/b]{ESTRELA if a['estrela'] else ''} {e(a['nome'] or '')}\n"
+                     + cinza(f"nível {a['nivel_atual']}/{meta} · {q} · {lido}"
                              + (f" · págs. {e(a['paginas'])}" if a["paginas"] else "")))
-            detalhe = (f"[b]{e(a['codigo'])}[/b] {e(a['nome'] or '(sem nome)')}{' ★' if a['estrela'] else ''}\n"
+            detalhe = (f"[b]{e(a['codigo'])}[/b] {e(a['nome'] or '(sem nome)')}{ESTRELA if a['estrela'] else ''}\n"
                        f"Nível {a['nivel_atual']}: {e(NOMES_NIVEL.get(a['nivel_atual'], ''))}\nMeta: {meta}\n"
-                       f"Questões estimadas: {q}\nPáginas: {e(a['paginas'] or '—')}\n{lido.capitalize()}")
+                       f"Questões estimadas: {q}\n"
+                       + ("Assunto com estrela (prioritário)\n" if a["estrela"] else "") + f"Páginas: {e(a['paginas'] or '—')}\n{lido.capitalize()}")
             linhas.append(LinhaAssunto(a["codigo"], texto, detalhe,
                                        CORES_NIVEL.get(a["nivel_atual"], CORES_NIVEL[0]),
-                                       f"{a['codigo']} {a['nome'] or ''}".lower()))
+                                       f"{a['codigo']} {a['nome'] or ''}".lower(), a["nivel_atual"]))
         lidos = sum(1 for a in lista if a["lido"])
         saida.append(DiscConteudo(f"[b]{e(d['sigla'])}[/b] {e(d['nome'])}",
                                   cinza(f"{len(lista)} assuntos · {d['n_questoes'] or '—'} questões na prova · "
@@ -391,7 +404,7 @@ def desempenho(conn, concurso_id: int, hoje: date, dias: int | None = None) -> D
                       f"{'—' if prova is None else f'{prova:.0%}'} · erros A {erros.get('A', 0)}, "
                       f"B {erros.get('B', 0)}, C {erros.get('C', 0)}, D {erros.get('D', 0)}")
         disc.append(LinhaDesemp(f"[b]{e(l.chave)}[/b] {e(l.rotulo)}\n{_numeros(l)}\n{extra}", l.chave))
-    ass = [LinhaDesemp(f"[b]{e(l.chave)}[/b]{' ≈' if l.aproximado else ''} {e(l.rotulo)}  "
+    ass = [LinhaDesemp(f"[b]{e(l.chave)}[/b]{' ~' if l.aproximado else ''} {e(l.rotulo)}  "
                        + cinza(f"{e(l.disciplina)} · nível {l.nivel}") + f"\n{_numeros(l)}", l.disciplina)
            for l in ec.por_assunto]
     sem = [LinhaDesemp(f"[b]Semana de {br(l.chave)}[/b] {e(l.rotulo)}\n{_numeros(l)}")
@@ -401,7 +414,7 @@ def desempenho(conn, concurso_id: int, hoje: date, dias: int | None = None) -> D
            + [LinhaDesemp("[b]Questões reais × geradas[/b]\n" + cinza("As geradas podem distorcer a média."))]
            + [LinhaDesemp(f"[b]{e(l.rotulo)}[/b]\n{_numeros(l)}") for l in ec.por_origem])
     nota = cinza("Acerto firme = acertos sem dúvida e sem chute: é o número mais parecido com a prova. "
-                 "≈ = valor aproximado (lote com vários assuntos, questões divididas em partes iguais).")
+                 "~ = valor aproximado (lote com vários assuntos, questões divididas em partes iguais).")
     return Desempenho(kpis, dict(zip(VISOES_DESEMPENHO, [disc, ass, sem, rev])),
                       [(l.chave, l.rotulo) for l in ec.por_disciplina], nota, not g.questoes)
 

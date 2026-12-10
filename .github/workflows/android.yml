@@ -59,7 +59,7 @@ jobs:
           rm -rf android/nivela
           cp -r src/nivela android/nivela
           rm -rf android/nivela/ui android/nivela/app.py android/nivela/__main__.py
-          python -c "import sys; sys.path.insert(0, 'scripts'); import gerar_assets as g; g.icone(512).save('android/icone.png'); g.splash().save('android/splash.png')"
+          python -c "import sys; sys.path.insert(0, 'scripts'); import gerar_assets as g; g.icone(512).save('android/icone.png'); g.splash(4).save('android/splash.png')"
           V=$(python -c "import re;print(re.search(r'__version__ = \"(.*)\"', open('src/nivela/__init__.py').read()).group(1))")
           echo "versao=$V" >> "$GITHUB_OUTPUT"
 
