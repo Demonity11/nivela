@@ -1,0 +1,106 @@
+name: Android
+
+# Gera o APK do Nivela (android/ + src/nivela) e anexa à release da versão.
+# Roda quando a versão em src/nivela/__init__.py muda na main, ou pela aba Actions.
+# Assinatura: segredo ANDROID_KEYSTORE (keystore em base64). Sem ele, gera um APK de teste
+# (que não atualiza por cima do anterior). Ver docs/ANDROID.md.
+on:
+  push:
+    branches: [main]
+    paths: ["src/nivela/__init__.py"]
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Anexar o APK à release da versão atual"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    env:
+      ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Dependências do sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev \
+            libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake
+          pip install --upgrade pip
+          pip install buildozer "cython==0.29.34" setuptools pillow
+
+      - name: Testes do núcleo do celular
+        run: |
+          pip install pytest tzdata
+          python -m pytest -q tests/test_celular.py tests/test_sincronizacao.py
+
+      - name: Montar a pasta do app
+        id: versao
+        run: |
+          rm -rf android/nivela
+          cp -r src/nivela android/nivela
+          rm -rf android/nivela/ui android/nivela/app.py android/nivela/__main__.py
+          python -c "import sys; sys.path.insert(0, 'scripts'); import gerar_assets as g; g.icone(512).save('android/icone.png'); g.splash().save('android/splash.png')"
+          V=$(python -c "import re;print(re.search(r'__version__ = \"(.*)\"', open('src/nivela/__init__.py').read()).group(1))")
+          echo "versao=$V" >> "$GITHUB_OUTPUT"
+
+      - name: Cache do buildozer
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.buildozer
+            android/.buildozer
+          key: buildozer-${{ hashFiles('android/buildozer.spec') }}-v1
+
+      - name: Compilar o APK
+        working-directory: android
+        run: |
+          if [ -n "$ANDROID_KEYSTORE" ]; then
+            echo "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/nivela.keystore"
+            export P4A_RELEASE_KEYSTORE="$RUNNER_TEMP/nivela.keystore"
+            export P4A_RELEASE_KEYSTORE_PASSWD="nivela-android"
+            export P4A_RELEASE_KEYALIAS="nivela"
+            export P4A_RELEASE_KEYALIAS_PASSWD="nivela-android"
+            yes | buildozer -v android release
+          else
+            echo "::warning::Sem o segredo ANDROID_KEYSTORE: gerando APK de teste (assinatura muda a cada build)."
+            yes | buildozer -v android debug
+          fi
+          APK=$(ls -t bin/*.apk | head -1)
+          cp "$APK" "$GITHUB_WORKSPACE/Nivela-${{ steps.versao.outputs.versao }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nivela-android-${{ steps.versao.outputs.versao }}
+          path: Nivela-*.apk
+
+      - name: Anexar à release
+        if: github.event_name == 'push' || inputs.publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ steps.versao.outputs.versao }}"
+          for i in $(seq 1 30); do
+            gh release view "$TAG" >/dev/null 2>&1 && break
+            echo "Esperando a release $TAG…"; sleep 30
+          done
+          gh release upload "$TAG" Nivela-*.apk --clobber

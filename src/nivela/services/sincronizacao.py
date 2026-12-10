@@ -16,6 +16,7 @@ import gzip
 import json
 import logging
 import platform
+import ssl
 import urllib.error
 import urllib.request
 import uuid
@@ -102,13 +103,22 @@ def _url(servidor: str) -> str:
     return s
 
 
+def _contexto_ssl():
+    """No Android o Python não acha os certificados do sistema: usa os do pacote certifi."""
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        return None
+
+
 def _pedir(servidor: str, metodo: str, caminho: str, corpo=None, token: str | None = None) -> dict:
     dados = json.dumps(corpo).encode("utf-8") if corpo is not None else None
     req = urllib.request.Request(_url(servidor) + caminho, data=dados, method=metodo, headers={
         "content-type": "application/json", "user-agent": f"Nivela/{__version__}",
         **({"authorization": f"Bearer {token}"} if token else {})})
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        with urllib.request.urlopen(req, timeout=TIMEOUT, context=_contexto_ssl()) as r:
             return json.loads(r.read().decode("utf-8") or "{}")
     except urllib.error.HTTPError as e:
         try:

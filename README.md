@@ -220,7 +220,10 @@ Detalhes completos em [`docs/INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md). A 
 
 Opcional, no estilo do Anki. Cada aparelho tem todos os dados e funciona offline. O botão **⟳ Sincronizar** (Ctrl+Shift+S) troca as novidades com um servidor **seu e gratuito** na Cloudflare, e o PC também sincroniza **ao abrir e ao fechar**. Estudar cartões no PC e no celular, mesmo sem internet, não gera conflito: as avaliações se juntam na ordem dos horários.
 
-Para começar, abra **Configurações → Sincronização**, informe e-mail e senha e clique em **Criar conta**. O endereço do servidor já vem preenchido. Cada pessoa cria a sua conta, e cada conta tem os seus próprios dados. Quem quiser um servidor próprio pode seguir [`docs/SINCRONIZACAO.md`](docs/SINCRONIZACAO.md). O app para Android está em desenvolvimento e vai usar essa mesma sincronização.
+Para começar, abra **Configurações → Sincronização**, informe e-mail e senha e clique em **Criar conta**. O endereço do servidor já vem preenchido. Cada pessoa cria a sua conta, e cada conta tem os seus próprios dados. Quem quiser um servidor próprio pode seguir [`docs/SINCRONIZACAO.md`](docs/SINCRONIZACAO.md). 
+### No celular (Android)
+
+Baixe o **`Nivela-X.Y.Z.apk`** na [página de releases](https://github.com/Demonity11/nivela/releases), instale e entre com a mesma conta. No celular dá para estudar os cartões e ver as estatísticas, mesmo sem internet, e o app sincroniza ao abrir e ao sair do estudo. O passo a passo da instalação está em [`docs/ANDROID.md`](docs/ANDROID.md).
 
 ## Seus dados
 
@@ -275,6 +278,7 @@ src/nivela/
   ui/         telas PySide6
   db/         conexão e migrações numeradas
 servidor/     servidor de sincronização (Cloudflare Worker + D1), com testes em Node
+android/      app Android (Kivy); a lógica fica em src/nivela/services/celular.py
 ```
 
 Documentos para tutores de IA ficam em `docs/`: o contrato de formatos ([`INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md)) e o instrutor base ([`TUTOR_BASE.md`](docs/TUTOR_BASE.md)).

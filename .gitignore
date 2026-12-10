@@ -7,3 +7,10 @@ dist/
 .pytest_cache/
 # gerados por scripts/gerar_assets.py
 assets/
+# build do Android (gerados pelo workflow android.yml)
+android/nivela/
+android/.buildozer/
+android/bin/
+android/icone.png
+android/splash.png
+*.keystore
