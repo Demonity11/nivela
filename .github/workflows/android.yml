@@ -71,6 +71,18 @@ jobs:
             android/.buildozer
           key: buildozer-${{ hashFiles('android/buildozer.spec') }}-v1
 
+      - name: Usar o Android SDK do próprio runner
+        # O sdkmanager antigo que o buildozer baixa não acha as build-tools mais novas ("Aidl not found").
+        # O runner já tem um SDK com o sdkmanager novo: apontamos o buildozer para ele.
+        run: |
+          sudo chown -R "$USER" "$ANDROID_HOME"
+          mkdir -p "$ANDROID_HOME/tools/bin"
+          ln -sf "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "$ANDROID_HOME/tools/bin/sdkmanager"
+          ln -sf "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" "$ANDROID_HOME/tools/bin/avdmanager"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          sed -i "/^\[app\]/a android.sdk_path = $ANDROID_HOME" android/buildozer.spec
+          ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
+
       - name: Compilar o APK
         working-directory: android
         run: |
