@@ -2,6 +2,12 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## v0.5.0 — 2026-12-10
+
+### Novidades
+- **Tela Desempenho (Ctrl+4):** questões feitas, acerto e acerto firme (sem dúvida e sem chute) no geral, por disciplina e por assunto, com filtro de período (tudo, 7 ou 30 dias), filtro por disciplina e ordenação por coluna. Lotes com vários assuntos são divididos pelas respostas. Quando faltam respostas, a divisão é em partes iguais, marcada com ≈.
+- **Mapa de níveis** mostra o nome do assunto embaixo do código.
+
 ## v0.4.1 — 2026-12-10
 
 ### Correções

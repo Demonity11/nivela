@@ -1,6 +1,6 @@
 """Mapa de níveis: uma linha por disciplina, uma célula por assunto.
 
-Cor = nível (0–4). Pontinhos embaixo = quanto falta para a meta. ★ = alta incidência.
+Cada célula mostra o código e o nome do assunto (cortado se for longo). Cor = nível (0–4). Pontinhos embaixo = quanto falta para a meta. ★ = alta incidência.
 Borda grossa = foco atual (topo da prioridade). Passe o mouse para ver os detalhes.
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QSizePolicy, QToolTip, QWidget
 from ...domain.niveis import NOMES_NIVEL
 from ...tempo import br
 
-CEL_L, CEL_A, ESP = 58, 42, 6
+CEL_L, CEL_A, ESP = 96, 54, 6
 ROT_L = 64
 LEGENDA_A = 28
 
@@ -121,7 +121,11 @@ class MapaNiveis(QWidget):
                 p.drawRoundedRect(r.adjusted(1, 1, -1, -1), 6, 6)
                 p.setPen(txt_nivel)
                 p.setFont(fonte_cod)
-                p.drawText(r.adjusted(0, 3, 0, -12), Qt.AlignCenter, a.codigo)
+                p.drawText(QRectF(r.left(), r.top() + 3, r.width(), 18), Qt.AlignCenter, a.codigo)
+                if a.nome:
+                    p.setFont(fonte_peq)
+                    nome = p.fontMetrics().elidedText(a.nome, Qt.ElideRight, int(r.width() - 8))
+                    p.drawText(QRectF(r.left() + 4, r.top() + 20, r.width() - 8, 16), Qt.AlignCenter, nome)
                 # pontos: nível alcançado / meta
                 p.setPen(Qt.NoPen)
                 total = max(a.meta, 1)

@@ -51,7 +51,8 @@ Se você está começando do zero, sem progresso, pule este passo e importe só 
 Em **Importar → Edital (dados e nomes)**, cole o edital que o tutor gerou. O app completa o que faltava: nome do concurso, banca, data e horário da prova, **nome de cada assunto**, nº de questões por disciplina, assuntos ★ e critérios de desempate. Os níveis não mudam.
 
 ### 3. Confira
-- **Início:** dias para a prova, progresso, mapa de níveis, revisões de hoje e o próximo assunto a estudar.
+- **Início:** dias para a prova, progresso, mapa de níveis (com código e nome de cada assunto), revisões de hoje e o próximo assunto a estudar.
+- **Desempenho:** quantas questões você fez, com acerto geral e "firme" (sem dúvida e sem chute), por disciplina e por assunto.
 - **Edital e conteúdo:** a árvore de disciplinas e assuntos. Dois cliques num item para editar.
 
 ## Dia a dia
@@ -74,6 +75,7 @@ Importar o mesmo dia de novo pergunta se deve substituir. Nada fica duplicado.
 | Início | Ctrl+1 | Painel do concurso ativo |
 | Concursos | Ctrl+2 | Vários concursos ao mesmo tempo: criar, editar, arquivar e escolher o ativo |
 | Edital e conteúdo | Ctrl+3 | Disciplinas e assuntos: nome, ★, meta, páginas, lido, nível manual |
+| Desempenho | Ctrl+4 | Questões feitas e % de acerto no geral, por disciplina e por assunto (tudo, 7 ou 30 dias) |
 | Importar | Ctrl+I | Sessões (uma ou várias, com ou sem edital), bloco de estado e edital |
 | Exportar | Ctrl+E | Bloco de estado para o chat, backups |
 | Configurações | Ctrl+, | Tema claro/escuro, backups, atualizações, pasta de dados |
