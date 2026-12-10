@@ -100,7 +100,9 @@ Detalhes completos em [`docs/INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md). A 
 
 ## Atualizações
 
-Ao abrir, o Nivela procura uma versão nova aqui no GitHub, em segundo plano. Se houver, ele mostra as novidades e oferece **Atualizar agora**. Ao atualizar, ele faz backup, baixa, confere a assinatura SHA-256, fecha e abre de novo já atualizado. Os seus dados não são tocados.
+Ao abrir, o Nivela procura uma versão nova aqui no GitHub, em segundo plano. Se houver, ele mostra as novidades e oferece **Atualizar agora**. Ao atualizar, ele faz backup, baixa, confere a assinatura SHA-256, **fecha e abre sozinho em alguns segundos**, já atualizado, e confirma com "Atualização concluída". Nenhuma janela aparece durante a troca. Se algo der errado, surge uma mensagem e a versão anterior reabre. Os seus dados não são tocados.
+
+> Quem está na **v0.4.0 ou anterior** precisa baixar a v0.4.1 manualmente uma vez, porque o atualizador dessas versões trava numa janela preta. Da v0.4.1 em diante, a atualização funciona pelo próprio app.
 
 Para desligar a busca automática, ou para procurar na hora, vá em **Configurações → Atualizações**.
 
