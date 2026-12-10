@@ -161,6 +161,7 @@ class TelaInicio(TelaBase):
             if i.atrasado:
                 l.setProperty("papel", "aviso")
             l.setTextFormat(Qt.RichText)
+            l.setWordWrap(True)
             self.lista_fila.addWidget(l)
         if len(d.fila) > 12:
             self.lista_fila.addWidget(rotulo(f"… e mais {len(d.fila) - 12}", "suave"))
@@ -180,6 +181,7 @@ class TelaInicio(TelaBase):
             l = QLabel(f"{n}. <b>{p.codigo}</b>{est} {p.nome} &nbsp;<span style='color:gray'>nível {p.nivel}"
                        f"/{p.meta} · prioridade {prio}</span>")
             l.setTextFormat(Qt.RichText)
+            l.setWordWrap(True)
             l.setToolTip("prioridade = (meta − nível) × questões estimadas do assunto")
             self.lista_prox.addWidget(l)
 

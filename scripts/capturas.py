@@ -16,6 +16,15 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "src"))
 os.environ["APPDATA"] = tempfile.mkdtemp(prefix="nivela-capturas-")  # nunca toca nos dados reais
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")  # janela do tamanho que quisermos, sem depender da tela
+
+# Relógio fixo em 12/12/2026 10h: dia com revisões na fila (o plano que o tutor fez em 10/12).
+from datetime import datetime  # noqa: E402
+
+from nivela import tempo  # noqa: E402
+
+AGORA = datetime(2026, 12, 12, 10, 0, tzinfo=tempo.TZ)
+tempo.agora = lambda: AGORA
 
 from PySide6.QtCore import QEventLoop, QTimer  # noqa: E402
 from PySide6.QtGui import QFont  # noqa: E402
@@ -28,6 +37,8 @@ from nivela.services import importacao_multipla as im  # noqa: E402
 from nivela.ui.comum import Contexto  # noqa: E402
 from nivela.ui.janela import JanelaPrincipal  # noqa: E402
 from nivela.ui.tema import GerenciadorTema  # noqa: E402
+
+sc._agora = lambda: AGORA
 
 LARG, ALT = 1366, 820
 
