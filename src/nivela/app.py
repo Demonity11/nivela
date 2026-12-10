@@ -89,6 +89,8 @@ def main() -> int:
         pyi_splash.close()
     except ImportError:
         pass
+    from .ui.atualizacao import avisar_se_atualizou
+    avisar_se_atualizou(ctx, janela)
     if rcfg.ler(conn, "atualizar_ao_abrir") != "0":
         from PySide6.QtCore import QTimer
         QTimer.singleShot(2500, lambda: ctx.verificar_atualizacao(False))

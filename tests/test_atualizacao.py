@@ -74,12 +74,14 @@ def test_extrair_zip(tmp_path):
 
 
 def test_scripts(tmp_path):
-    s = A.script_troca("pasta", 123, tmp_path / "novo", tmp_path / "app", tmp_path / "app" / "Nivela.exe",
-                       tmp_path / "log.txt")
-    assert 'PID eq 123' in s and "robocopy" in s and "/MIR" in s and s.endswith("\r\n")
-    assert s.index("robocopy") < s.index(":ok") < s.index(":falha")
+    pasta = tmp_path / "O'Brien app"   # aspas simples no caminho não podem quebrar o script
+    s = A.script_troca("pasta", 123, tmp_path / "novo", pasta, pasta / "Nivela.exe", tmp_path / "log.txt")
+    assert "Wait-Process -Id 123" in s and "robocopy.exe" in s and "/MIR" in s
+    assert "O''Brien app" in s and "O'Brien" not in s.replace("O''Brien", "")
+    assert s.index("Wait-Process") < s.index("robocopy") < s.index("Copy-Item") < s.index("Start-Process -FilePath $Exe")
+    assert "MessageBox" in s and "tasklist" not in s
     s2 = A.script_troca("arquivo", 9, tmp_path / "n.exe", tmp_path / "v.exe", tmp_path / "v.exe", tmp_path / "l")
-    assert "move /Y" in s2 and "robocopy" not in s2
+    assert "Move-Item" in s2 and "robocopy" not in s2
 
 
 def test_manifesto():

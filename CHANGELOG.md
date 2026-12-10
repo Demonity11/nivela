@@ -2,6 +2,12 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## v0.4.1 — 2026-12-10
+
+### Correções
+- **Atualização automática travava** numa janela preta ("find …") e não concluía. A troca de arquivos agora usa um script PowerShell que roda sem janela, registra cada passo e, se algo falhar, mostra uma mensagem e reabre a versão instalada.
+- Ao abrir depois de atualizar, o app confirma: "Atualização concluída: versão X → Y".
+
 ## v0.4.0 — 2026-12-10
 
 ### Novidades

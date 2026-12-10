@@ -3,7 +3,7 @@
 Fluxo: lê o manifesto da última release (latest.json, baixado pelo site do GitHub,
 sem a API e sem o limite de 60 consultas por hora da API) → se não houver manifesto,
 consulta a API → compara versões → compara versões → baixa o arquivo certo para o modo
-de instalação → confere tamanho e SHA-256 → grava um .bat que espera o app fechar,
+de instalação → confere tamanho e SHA-256 → grava um script PowerShell que espera o app fechar,
 troca os arquivos e abre a versão nova. Os dados (em %APPDATA%) não são tocados.
 
 Modos de instalação:
@@ -198,56 +198,64 @@ def extrair_zip(arquivo: Path, pasta: Path) -> Path:
     return achados[0].parent
 
 
+def _ps(texto) -> str:
+    """Literal de texto para PowerShell (aspas simples, com ' dobrado)."""
+    return "'" + str(texto).replace("'", "''") + "'"
+
+
 def script_troca(modo: str, pid: int, origem: Path, destino: Path, exe_final: Path, log_path: Path) -> str:
-    """Texto do .bat que espera o app fechar, troca os arquivos e reabre.
+    """Script PowerShell que espera o app fechar, troca os arquivos e reabre.
 
     modo "pasta":   origem = pasta nova extraída; destino = pasta instalada
     modo "arquivo": origem = .exe novo;            destino = .exe atual
+
+    Roda sem janela. Registra cada passo no log; se falhar, mostra uma caixa de
+    mensagem e reabre a versão que já estava instalada.
     """
-    linhas = [
-        "@echo off",
-        "chcp 65001 >nul",
-        f'set "LOG={log_path}"',
-        'echo Atualizando o Nivela... > "%LOG%"',
-        ":espera",
-        f'tasklist /FI "PID eq {pid}" 2>nul | find "{pid}" >nul',
-        "if not errorlevel 1 (timeout /t 1 /nobreak >nul & goto espera)",
-        "timeout /t 1 /nobreak >nul",
-    ]
     if modo == "pasta":
-        linhas += [
-            f'robocopy "{origem / "_internal"}" "{destino / "_internal"}" /MIR /R:5 /W:1 /NFL /NDL /NJH /NJS >> "%LOG%"',
-            "if errorlevel 8 goto falha",
-            f'copy /Y "{origem / NOME_EXE}" "{destino / NOME_EXE}" >> "%LOG%"',
-            "if errorlevel 1 goto falha",
-        ]
+        troca = f"""
+    Log 'Copiando _internal'
+    $r = Start-Process -FilePath 'robocopy.exe' -Wait -PassThru -WindowStyle Hidden -ArgumentList @(
+        ('"' + {_ps(origem / "_internal")} + '"'), ('"' + {_ps(destino / "_internal")} + '"'),
+        '/MIR', '/R:5', '/W:1', '/NFL', '/NDL', '/NJH', '/NJS', '/NP')
+    if ($r.ExitCode -ge 8) {{ throw "robocopy terminou com código $($r.ExitCode)" }}
+    Log 'Copiando o executável'
+    Repetir {{ Copy-Item -LiteralPath {_ps(origem / NOME_EXE)} -Destination {_ps(destino / NOME_EXE)} -Force }}"""
     else:
-        linhas += [
-            "set /a TENT=0",
-            ":troca",
-            f'move /Y "{origem}" "{destino}" >> "%LOG%" 2>&1',
-            "if not errorlevel 1 goto ok",
-            "set /a TENT+=1",
-            "if %TENT% LSS 10 (timeout /t 1 /nobreak >nul & goto troca)",
-            "goto falha",
-        ]
-    linhas += [
-        ":ok",
-        'echo OK >> "%LOG%"',
-        f'start "" "{exe_final}"',
-        "exit /b 0",
-        ":falha",
-        'echo FALHOU >> "%LOG%"',
-        'msg "%USERNAME%" "A atualização do Nivela falhou. Seus dados não foram alterados. '
-        'Baixe a versão nova manualmente na página de releases." 2>nul',
-        f'start "" "{exe_final}"',
-        "exit /b 1",
-    ]
-    return "\r\n".join(linhas) + "\r\n"
+        troca = f"""
+    Log 'Trocando o executável'
+    Repetir {{ Move-Item -LiteralPath {_ps(origem)} -Destination {_ps(destino)} -Force }}"""
+    return f"""$ErrorActionPreference = 'Stop'
+$Log = {_ps(log_path)}
+$Exe = {_ps(exe_final)}
+function Log($m) {{ Add-Content -LiteralPath $Log -Value ((Get-Date -Format 'HH:mm:ss') + ' ' + $m) -Encoding UTF8 }}
+function Repetir([scriptblock]$acao) {{
+    for ($i = 1; $i -le 20; $i++) {{
+        try {{ & $acao; return }} catch {{ if ($i -eq 20) {{ throw }}; Start-Sleep -Milliseconds 500 }}
+    }}
+}}
+try {{
+    Log 'Esperando o Nivela fechar (PID {pid})'
+    try {{ Wait-Process -Id {pid} -Timeout 60 -ErrorAction Stop }} catch {{ Log 'Processo já fechado ou demorou' }}
+    Start-Sleep -Milliseconds 500{troca}
+    Log 'OK'
+    Start-Process -FilePath $Exe
+    exit 0
+}} catch {{
+    Log ('FALHOU: ' + $_.Exception.Message)
+    Add-Type -AssemblyName PresentationFramework
+    [System.Windows.MessageBox]::Show(
+        "A atualização do Nivela não foi concluída. Seus dados não foram alterados.`n`n" +
+        "Detalhe: $($_.Exception.Message)`n`nBaixe a versão nova na página do projeto no GitHub.",
+        'Nivela', 'OK', 'Warning') | Out-Null
+    if (Test-Path -LiteralPath $Exe) {{ Start-Process -FilePath $Exe }}
+    exit 1
+}}
+"""
 
 
 def preparar_troca(baixado: Path, modo: str, pasta_temp: Path) -> Path:
-    """Gera o .bat da troca e devolve o caminho. O chamador executa e fecha o app."""
+    """Gera o script da troca e devolve o caminho. O chamador executa e fecha o app."""
     import os
     exe_atual = Path(sys.executable).resolve()
     if modo == "pasta":
@@ -262,16 +270,21 @@ def preparar_troca(baixado: Path, modo: str, pasta_temp: Path) -> Path:
     if not os.access(teste, os.W_OK):
         raise ErroAtualizacao(f"Sem permissão para escrever em {teste}. Mova o app para uma pasta sua "
                               "(ex.: Documentos) ou baixe a versão nova manualmente.")
-    script = pasta_temp / "atualizar.bat"
+    script = pasta_temp / "atualizar.ps1"
+    # BOM: o PowerShell 5.1 do Windows só lê acentos de arquivos UTF-8 com BOM
     script.write_text(script_troca(modo, os.getpid(), origem, destino, exe_final,
-                                   pasta_temp / "atualizacao.log"), encoding="utf-8")
+                                   pasta_temp / "atualizacao.log"), encoding="utf-8-sig")
+    log.info("Script de atualização em %s", script)
     return script
 
 
 def executar_troca(script: Path) -> None:
-    """Dispara o .bat desacoplado do app (o app deve fechar logo em seguida)."""
+    """Dispara o PowerShell sem janela (o app deve fechar logo em seguida)."""
     import subprocess
     flags = 0
     if sys.platform == "win32":
-        flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS | subprocess.CREATE_NO_WINDOW
-    subprocess.Popen(["cmd", "/c", str(script)], creationflags=flags, close_fds=True)
+        # Sem DETACHED_PROCESS: ele fazia cada comando abrir um console próprio e travar.
+        flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
+    subprocess.Popen(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                      "-WindowStyle", "Hidden", "-File", str(script)],
+                     creationflags=flags, close_fds=True, cwd=str(script.parent))

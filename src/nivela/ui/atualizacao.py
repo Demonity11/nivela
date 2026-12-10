@@ -137,7 +137,8 @@ class Verificador(QObject):
                 aviso(self.janela, "Atualização", f"Não consegui preparar a atualização: {e}")
                 return
             info(self.janela, "Atualização pronta",
-                 f"O Nivela vai fechar e abrir de novo já na versão {release.tag}.\nSeus dados não mudam.")
+                 f"O Nivela vai fechar agora e abrir sozinho em alguns segundos, já na versão {release.tag}.\n"
+                 "Seus dados não mudam.")
             A.executar_troca(script)
             self.ctx.conn.close()
             QApplication.quit()
@@ -157,6 +158,18 @@ class Verificador(QObject):
     def pular(self, release) -> None:
         with transacao(self.ctx.conn):
             rcfg.gravar(self.ctx.conn, "versao_pulada", release.tag)
+
+
+def avisar_se_atualizou(ctx, janela) -> None:
+    """Na primeira abertura depois de uma atualização, confirma que deu certo."""
+    anterior = rcfg.ler(ctx.conn, "versao_aberta", "")
+    if anterior != __version__:
+        with transacao(ctx.conn):
+            rcfg.gravar(ctx.conn, "versao_aberta", __version__)
+        if anterior:
+            log.info("Atualizado de %s para %s", anterior, __version__)
+            info(janela, "Nivela atualizado", f"Atualização concluída: versão {anterior} → {__version__}.\n"
+                                              "As novidades estão na página do projeto, em Releases.")
 
 
 class DialogoAtualizacao(QDialog):
