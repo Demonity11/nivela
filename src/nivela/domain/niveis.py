@@ -7,7 +7,9 @@
     uma delas de revisão
 4 = ≥ 85% em 2 lotes com pegadinhas
 
-Sobe um degrau por vez; acerto no chute não conta; falha em revisão baixa 1 nível.
+Sobe um degrau por vez a partir do nível 1. Saindo do 0, o primeiro lote posiciona
+o assunto direto em 1 ou 2 (como um diagnóstico). Um lote bom isolado fica em 2.
+Acerto no chute não conta; falha em revisão baixa 1 nível.
 
 No modo normal o tutor decide o nível. Este módulo só calcula o que os dados
 justificam e aponta divergências; quem corrige é o usuário.
@@ -18,6 +20,7 @@ from dataclasses import dataclass
 from datetime import date
 
 NIVEL_MIN, NIVEL_MAX = 0, 4
+TETO_PRIMEIRA_CLASSIFICACAO = 2
 
 NOMES_NIVEL = {
     0: "Não visto",
@@ -101,7 +104,8 @@ def nivel_sugerido(antes: int, historico: list[DesempenhoLote], da_sessao: list[
         return max(antes - 1, NIVEL_MIN)
     if not da_sessao:
         return antes
-    alvo = min(nivel_justificado(historico), antes + 1)
+    passo = TETO_PRIMEIRA_CLASSIFICACAO if antes == 0 else antes + 1
+    alvo = min(nivel_justificado(historico), passo)
     return max(antes, alvo)
 
 
@@ -115,7 +119,9 @@ def divergencias(
     msgs: list[str] = []
     if not NIVEL_MIN <= depois <= NIVEL_MAX:
         return [f"nível {depois} fora da escala 0–4"]
-    if depois > antes + 1:
+    if antes == 0 and depois > TETO_PRIMEIRA_CLASSIFICACAO:
+        msgs.append(f"a primeira classificação vai no máximo ao nível {TETO_PRIMEIRA_CLASSIFICACAO}")
+    elif antes > 0 and depois > antes + 1:
         msgs.append(f"subiu {depois - antes} degraus de uma vez (a regra é um por vez)")
     falha = any(falhou_revisao(l, antes) for l in da_sessao)
     if falha and depois >= antes:

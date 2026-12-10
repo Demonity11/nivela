@@ -2,6 +2,16 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## v0.3.0 — 2026-12-10
+
+### Novidades
+- **Importar edital** (Importar → Edital): traz nome do concurso, banca, data e horário da prova, nº de questões por disciplina, **nomes dos assuntos**, ★, páginas, critérios de desempate e cronograma. Completa o que já existe sem mexer em níveis nem histórico.
+- O README virou um guia de uso completo, e as instruções para o tutor estão em `docs/INSTRUCOES_TUTOR.md`.
+
+### Regras
+- **Primeira classificação:** um assunto que sai do nível 0 pode ir direto para 1 ou 2 no primeiro lote, sem gerar aviso de divergência. Daí em diante vale "um degrau por vez".
+- Simulados no bloco de estado agora usam `total=NN` (ex.: `[2027-01-10: total=41 LP=12 MAT=10 CT=19]`). O formato antigo continua sendo lido.
+
 ## v0.2.0 — 2026-12-10
 
 Primeira versão publicada.

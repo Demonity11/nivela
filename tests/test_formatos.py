@@ -83,6 +83,12 @@ linha dois
         assert e.erros_recorrentes[0].assunto == "LP1"
         assert e.observacoes == "linha um\nlinha dois"
 
+    def test_simulados_formatos(self):
+        base = "=== ESTADO TUTOR T ===\nniveis: LP1=2\nsimulados: {}\n=== FIM ==="
+        for linha in ("[2027-01-10: total=41 LP=12 MAT=10 CT=19]", "[2027-01-10: 41 LP=12 MAT=10 CT=19]"):
+            s = E.ler(base.format(linha)).simulados[0]
+            assert s.total == 41 and s.por_disciplina == {"LP": 12, "MAT": 10, "CT": 19}
+
     def test_sem_cabecalho(self):
         with pytest.raises(ErroFormato):
             E.ler("niveis: LP1=2")

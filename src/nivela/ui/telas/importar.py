@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QCheckBox, QFileDialog, QHBoxLayout, QPlainTextEd
                                QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
 
 from ...domain.niveis import NOMES_NIVEL
+from ...services import edital as sed
 from ...services import estado as se
 from ...services import importar_sessao as si
 from ...services.backup import backup_automatico
@@ -333,6 +334,97 @@ class ImportarEstado(PainelImportacao):
         self.ctx.navegar.emit("inicio")
 
 
+class ImportarEdital(PainelImportacao):
+    def __init__(self, ctx, parent=None):
+        super().__init__(ctx, "Edital estruturado (=== EDITAL TUTOR v1 === … === FIM ===): dados do concurso, "
+                              "disciplinas e assuntos com nome. Completa o que já existe e cria o que falta; "
+                              "níveis e histórico não mudam.",
+                         "Edital (*.txt *.json);;Todos os arquivos (*)", parent)
+        self.usar_ativo: QCheckBox | None = None
+
+    def analisar(self):
+        from ...formats.sessao import ErroFormato
+        self.limpar()
+        texto = self.entrada.toPlainText()
+        if not texto.strip():
+            return
+        try:
+            p = sed.preparar(self.ctx.conn, texto)
+        except ErroFormato as e:
+            self.mostrar_erros(e.mensagens)
+            return
+        except sed.ErroRegra as e:
+            self.mostrar_erros([str(e)])
+            return
+        self._mostrar(p)
+        ativo = self.ctx.concurso
+        if p.concurso_id is None and ativo is not None:
+            self.usar_ativo = QCheckBox(f"Aplicar no concurso ativo “{ativo['nome']}” em vez de criar outro")
+            self.usar_ativo.toggled.connect(self._trocar_destino)
+            self.opcoes.addWidget(self.usar_ativo)
+
+    def _trocar_destino(self, usar: bool):
+        cid = self.ctx.concurso_id if usar else None
+        p = executar(self, sed.preparar, self.ctx.conn, self.entrada.toPlainText(), cid)
+        if p:
+            self._mostrar(p)
+
+    def _mostrar(self, p):
+        self.previa = p
+        e = p.edital
+        h = [f"<h3>{escape(p.concurso_nome)}</h3>"]
+        for a in p.avisos:
+            h.append(f"<p style='color:#B45309'>⚠ {escape(a)}</p>")
+        if p.sem_mudancas:
+            h.append("<p>Nada muda: o app já tem esses dados.</p>")
+        if p.campos:
+            h.append("<h4>Dados do concurso</h4><table cellspacing=0 cellpadding=3>")
+            for campo, antes, depois in p.campos:
+                antes_txt = "—" if antes in (None, "") else escape(str(antes))
+                h.append(f"<tr><td><b>{sed.NOMES_CAMPO.get(campo, campo)}</b></td>"
+                         f"<td style='color:gray'>{antes_txt}</td><td>→ {escape(str(depois))}</td></tr>")
+            h.append("</table>")
+        if e.criterios is not None:
+            h.append("<p><b>Desempate:</b> " + "; ".join(
+                escape(d) + (f" ({s})" if s else "") for d, s in e.criterios) + "</p>")
+        if e.datas:
+            h.append("<p><b>Cronograma:</b> " + ", ".join(f"{escape(t)} {br(d)}" for t, d, _ in e.datas) + "</p>")
+        h.append("<h4>Conteúdo</h4><ul>")
+        for d in e.disciplinas:
+            marca = " <i>(nova)</i>" if d.sigla in p.disciplinas_novas else (
+                " <i>(atualizada)</i>" if d.sigla in p.disciplinas_alteradas else "")
+            q = f" · {d.questoes} questões" if d.questoes is not None else ""
+            h.append(f"<li><b>{d.sigla}</b> {escape(d.nome or '')}{q}{marca} · {len(d.assuntos)} assuntos</li>")
+        h.append("</ul>")
+        if p.assuntos_novos:
+            h.append(f"<p><b>Assuntos novos ({len(p.assuntos_novos)}):</b> {' '.join(p.assuntos_novos)}</p>")
+        if p.assuntos_alterados:
+            h.append(f"<p><b>Assuntos atualizados ({len(p.assuntos_alterados)}):</b> "
+                     f"{' '.join(p.assuntos_alterados)}</p>")
+        if p.nomes_novos:
+            h.append(f"<p style='color:gray'>{p.nomes_novos} assunto(s) passam a ter nome.</p>")
+        self.previa_html.setHtml("".join(h))
+        self.b_importar.setEnabled(not p.sem_mudancas)
+
+    def importar(self):
+        p = self.previa
+        if p is None:
+            return
+        conn = self.ctx.conn
+        executar(self, backup_automatico, conn, self.ctx.pasta_backups, "importacao-edital")
+        cid = executar(self, sed.aplicar, conn, p)
+        if cid is None:
+            return
+        if self.ctx.concurso_id != cid:
+            from ...services.conteudo import ativar_concurso
+            executar(self, ativar_concurso, conn, cid)
+        info(self, "Edital importado", "Pronto. Confira em Edital e conteúdo.")
+        self.entrada.clear()
+        self.limpar()
+        self.ctx.avisar_mudanca(concurso_trocou=True)
+        self.ctx.navegar.emit("conteudo")
+
+
 class TelaImportar(TelaBase):
     titulo_tela = "Importar"
 
@@ -345,9 +437,11 @@ class TelaImportar(TelaBase):
         self.abas = QTabWidget()
         self.sessao = ImportarSessao(ctx)
         self.estado = ImportarEstado(ctx)
+        self.edital = ImportarEdital(ctx)
         self.abas.addTab(self.sessao, "Sessão do dia")
         self.abas.addTab(self.estado, "Bloco de estado")
+        self.abas.addTab(self.edital, "Edital (dados e nomes)")
         lay.addWidget(self.abas, 1)
 
     def mostrar_aba(self, nome: str):
-        self.abas.setCurrentWidget(self.estado if nome == "estado" else self.sessao)
+        self.abas.setCurrentWidget({"estado": self.estado, "edital": self.edital}.get(nome, self.sessao))

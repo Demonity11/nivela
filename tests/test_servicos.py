@@ -151,7 +151,7 @@ class TestEstadoEPainel:
         assert "dias_restantes: 52" in txt and "meta: 48/60" in txt
         assert "CT12=2" in txt and "CT12=2026-12-08" in txt
         assert "Porcentagem de porcentagem" in txt
-        assert "[2026-12-06: 38 LP=13 MAT=8 CT=17]" in txt
+        assert "[2026-12-06: total=38 LP=13 MAT=8 CT=17]" in txt
         from nivela.formats.estado import ler
         assert ler(txt).niveis["LP5"] == 3
 

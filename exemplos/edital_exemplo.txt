@@ -1,0 +1,56 @@
+=== EDITAL TUTOR v1 ===
+{
+  "versao": 1,
+  "concurso": {
+    "nome": "Concurso Exemplo 2027",
+    "sigla": "EXEMPLO",
+    "orgao": "Órgão de Exemplo",
+    "cargo": "Agente de Exemplo",
+    "banca": "Banca Exemplo",
+    "escolaridade": "Fundamental",
+    "data_prova": "2027-03-14",
+    "hora_prova": "13:00",
+    "duracao_min": 240,
+    "total_questoes": 60,
+    "alternativas": 5,
+    "nota_minima": 30,
+    "meta_nota": 45,
+    "desconto_erro": false,
+    "link_edital": "https://exemplo.org/edital.pdf",
+    "criterios_desempate": [
+      {"descricao": "Maior nota em Conhecimentos Técnicos", "disciplina": "CT"},
+      {"descricao": "Maior nota em Língua Portuguesa", "disciplina": "LP"},
+      "Maior idade"
+    ],
+    "datas": [
+      {"tipo": "gabarito", "data": "2027-03-15"},
+      {"tipo": "recursos", "data": "2027-03-16", "descricao": "até 17/03"},
+      {"tipo": "resultado", "data": "2027-04-10"}
+    ]
+  },
+  "disciplinas": [
+    {
+      "sigla": "LP", "nome": "Língua Portuguesa", "questoes": 15, "minimo": 5,
+      "assuntos": [
+        {"codigo": "LP1", "nome": "Compreensão e interpretação de textos", "paginas": "3-12", "estrela": true},
+        {"codigo": "LP2", "nome": "Ortografia e acentuação", "paginas": "13-20"},
+        {"codigo": "LP3", "nome": "Crase", "paginas": "21-24"}
+      ]
+    },
+    {
+      "sigla": "MAT", "nome": "Matemática", "questoes": 15,
+      "assuntos": [
+        {"codigo": "MAT1", "nome": "MMC e MDC", "paginas": "30-34"},
+        {"codigo": "MAT2", "nome": "Porcentagem", "paginas": "35-40", "estrela": true}
+      ]
+    },
+    {
+      "sigla": "CT", "nome": "Conhecimentos Técnicos", "questoes": 30,
+      "assuntos": [
+        {"codigo": "CT1", "nome": "História do órgão", "paginas": "50-55", "estrela": true, "questoes_estimadas": 4},
+        {"codigo": "CT2", "nome": "Conceitos básicos da área", "paginas": "56-62"}
+      ]
+    }
+  ]
+}
+=== FIM ===

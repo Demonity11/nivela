@@ -7,12 +7,12 @@
     ultima_revisao: CT12=2026-12-08
     revisar_hoje: CT12 LP3
     erros_recorrentes: [CT12: data de referência é 31/12/2026] [LP5: crase antes de verbo]
-    simulados: [2026-12-06: 41 LP=12 MAT=10 CT=19]
+    simulados: [2026-12-06: total=41 LP=12 MAT=10 CT=19]
     foco_atual: CT7
     observacoes: texto livre
     === FIM ===
 
-A leitura é tolerante: aceita a linha de simulados também como "41 12/10/19"
+A leitura é tolerante: aceita a linha de simulados também como "41 LP=12…" ou "41 12/10/19"
 (ordem das disciplinas), datas em DD/MM/AAAA e observações em várias linhas.
 """
 from __future__ import annotations
@@ -88,7 +88,7 @@ def gerar(e: EstadoTutor) -> str:
         f"[{x.assunto}: {_limpar(x.texto)}]" for x in e.erros_recorrentes))
     sims = []
     for s in e.simulados:
-        partes = [f"{s.data.isoformat()}: {_num(s.total)}"]
+        partes = [f"{s.data.isoformat()}: total={_num(s.total)}"]
         partes += [f"{sig}={_num(v)}" for sig, v in s.por_disciplina.items()]
         sims.append("[" + " ".join(partes) + "]")
     linhas.append("simulados: " + " ".join(sims))
@@ -198,12 +198,18 @@ def ler(texto: str) -> EstadoTutor:
             e.avisos.append(f"Simulado sem data válida: {it!r}")
             continue
         resto = mm.group(2).split()
-        sim = SimuladoEstado(data=dt, total=_float(resto[0]) if resto else None)
-        for tok in resto[1:]:
+        sim = SimuladoEstado(data=dt, total=None)
+        if resto and "=" not in resto[0] and "/" not in resto[0]:  # formato antigo: "41 LP=12 ..."
+            sim.total = _float(resto.pop(0))
+        for tok in resto:
             if "=" in tok:
                 sig, val = tok.split("=", 1)
                 v = _float(val)
-                if v is not None:
+                if v is None:
+                    continue
+                if sig.lower() == "total":
+                    sim.total = v
+                else:
                     sim.por_disciplina[sig.upper()] = v
             elif "/" in tok:
                 sim.posicional = [x for x in (_float(p) for p in tok.split("/")) if x is not None]

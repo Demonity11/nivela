@@ -1,59 +1,142 @@
 # Nivela
 
-**Painel de estudos para concursos públicos.** App desktop para Windows que transforma as sessões de estudo com um tutor de IA em níveis por assunto, fila de revisão espaçada e prioridade do que estudar. Funciona offline e não precisa de instalação.
+**Painel de estudos para concursos públicos.** App para Windows que acompanha a sua preparação com um tutor de IA (ChatGPT, Claude ou outro). Ele transforma cada dia de estudo em **níveis por assunto**, **fila de revisão espaçada** e **prioridade do que estudar**. Funciona offline, não precisa de instalação nem de conta, e os dados ficam no seu computador.
 
 [![Testes](https://github.com/Demonity11/nivela/actions/workflows/testes.yml/badge.svg)](https://github.com/Demonity11/nivela/actions/workflows/testes.yml)
 [![Release](https://img.shields.io/github/v/release/Demonity11/nivela)](https://github.com/Demonity11/nivela/releases/latest)
 
-## Baixar
-
-Pegue a versão mais recente em **[Releases](https://github.com/Demonity11/nivela/releases/latest)**:
-
-- `Nivela-vX.Y.Z-windows.zip`: extraia numa pasta sua (ex.: Documentos) e abra o `Nivela.exe`. É a versão recomendada, porque abre rápido.
-- `Nivela-vX.Y.Z-portatil.exe`: um arquivo só, que abre mais devagar.
-
-Depois de instalado, o app avisa quando sai uma versão nova e se atualiza sozinho. Os dados ficam em `%APPDATA%\Nivela` e não são tocados pela atualização.
-
-> O Windows SmartScreen pode avisar na primeira vez, porque o executável não tem assinatura digital. Clique em **Mais informações → Executar assim mesmo**.
+---
 
 ## Como funciona
 
-O Nivela não fala com a IA. A ponte é feita por arquivos de texto:
+Você estuda **por questões** com um tutor de IA num chat. Ao fim do dia, o tutor gera um texto com tudo o que foi feito, e você cola esse texto no Nivela. O app atualiza os níveis, as revisões e os erros, e gera um **bloco de estado** para você colar num chat novo e o tutor continuar de onde parou.
 
-| Direção | Arquivo | Quando |
+```
+ tutor de IA ──(sessão do dia)──▶ Nivela ──(bloco de estado)──▶ chat novo do tutor
+```
+
+O Nivela não se conecta à IA: a ponte são esses textos. Por isso ele funciona com qualquer tutor que siga os formatos de [`docs/INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md).
+
+## Instalar
+
+1. Abra a página de **[Releases](https://github.com/Demonity11/nivela/releases/latest)** e baixe o `Nivela-vX.Y.Z-windows.zip`.
+2. Extraia numa pasta sua, por exemplo `Documentos\Nivela`. Evite `C:\Arquivos de Programas`, porque lá o app não consegue se atualizar.
+3. Abra o `Nivela.exe`.
+
+> **O Windows avisou "O Windows protegeu o computador"?** Isso acontece porque o executável não tem assinatura digital paga. Clique em **Mais informações → Executar assim mesmo**. O aviso só aparece na primeira vez.
+
+Se preferir um arquivo só, use o `Nivela-vX.Y.Z-portatil.exe`. Ele abre mais devagar, porque se descompacta a cada abertura.
+
+## Primeiros passos (uns 10 minutos)
+
+### 1. Ensine o formato ao tutor
+Anexe ou cole o arquivo [`docs/INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md) no chat do seu tutor e peça:
+
+> *Leia estas instruções. Gere agora o edital (seção 1) e o bloco de estado (seção 2). Daqui em diante, a cada `parar`, gere o bloco de estado e a sessão do dia.*
+
+### 2. Importe o bloco de estado
+No Nivela, vá em **Importar → Bloco de estado**, cole o bloco, clique em **Analisar**, confira a prévia e clique em **Importar**. O app cria o concurso, as disciplinas e os assuntos a partir dos códigos (LP1 vai para a disciplina LP) e já define níveis, lidos e revisões.
+
+Se você está começando do zero, sem progresso, pule este passo e importe só o edital.
+
+### 3. Importe o edital
+Em **Importar → Edital (dados e nomes)**, cole o edital que o tutor gerou. O app completa o que faltava: nome do concurso, banca, data e horário da prova, **nome de cada assunto**, nº de questões por disciplina, assuntos ★ e critérios de desempate. Os níveis não mudam.
+
+### 4. Confira
+- **Início:** dias para a prova, progresso, mapa de níveis, revisões de hoje e o próximo assunto a estudar.
+- **Edital e conteúdo:** a árvore de disciplinas e assuntos. Dois cliques num item para editar.
+
+## Dia a dia
+
+| Quando | O que fazer |
+|---|---|
+| Ao começar | Veja no **Início** a fila de revisão e o "Próximo a estudar". |
+| Ao terminar | Mande `parar 5h 9p` ao tutor (horas e pomodoros do dia). |
+| Depois | Copie a sessão gerada e, no Nivela, use **Ctrl+I** (Importar sessão): cole, analise e importe. |
+| No dia seguinte | Use **Ctrl+E** (Exportar), clique em **Copiar bloco** e cole num chat novo com `retomar:`. |
+
+A prévia da importação mostra os níveis que sobem ou descem, os erros novos e as revisões agendadas. Se o nível que o tutor deu não bater com as regras, aparece um aviso ⚠. O app **não corrige sozinho**: você decide e pode ajustar em **Edital e conteúdo**.
+
+Importar o mesmo dia de novo pergunta se deve substituir. Nada fica duplicado.
+
+## Telas
+
+| Tela | Atalho | Para quê |
 |---|---|---|
-| tutor → app | `=== SESSAO TUTOR v1 ===` (JSON) | ao fim de cada dia (`parar`) |
-| tutor → app | `=== ESTADO TUTOR … ===` | uma vez, para trazer o progresso que já existe |
-| app → tutor | `=== ESTADO TUTOR … ===` | ao abrir um chat novo (`retomar:`) |
+| Início | Ctrl+1 | Painel do concurso ativo |
+| Concursos | Ctrl+2 | Vários concursos ao mesmo tempo: criar, editar, arquivar e escolher o ativo |
+| Edital e conteúdo | Ctrl+3 | Disciplinas e assuntos: nome, ★, meta, páginas, lido, nível manual |
+| Importar | Ctrl+I | Sessão do dia, bloco de estado e edital |
+| Exportar | Ctrl+E | Bloco de estado para o chat, backups |
+| Configurações | Ctrl+, | Tema claro/escuro, backups, atualizações, pasta de dados |
 
-Exemplos em [`exemplos/`](exemplos/). Uso detalhado e regras de nível, revisão e prioridade em [LEIAME.md](LEIAME.md).
+## Regras usadas
+
+- **Níveis de 0 a 4 por assunto:** 0 não visto, 1 erra, 2 acerta com dúvida, 3 domina, 4 domina com pegadinhas.
+- **Primeira classificação:** o primeiro lote de um assunto pode posicioná-lo direto em 1 ou 2. Depois disso, o nível sobe um degrau por vez.
+- **Nível 3:** exige ≥ 80% em 2 sessões, sendo uma delas de revisão.
+- **Nível 4:** exige 2 lotes com pegadinhas e ≥ 85%.
+- **Falha em revisão** baixa 1 nível.
+- **Revisão espaçada:** 5 dias nos níveis 1 e 2, e 7 dias nos níveis 3 e 4. A data que o tutor agendou tem prioridade.
+- **Prioridade:** `(meta − nível) × questões estimadas do assunto`. Nos empates, vence a disciplina do critério de desempate do edital e, depois, o assunto há mais tempo sem revisão.
+- **Progresso geral:** média de nível ÷ meta, ponderada pelas questões estimadas.
+
+Detalhes completos em [`docs/INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md). A pasta [`exemplos/`](exemplos/) tem um edital, um bloco de estado e uma sessão para testar.
+
+## Seus dados
+
+- Tudo fica em `%APPDATA%\Nivela`: o banco `nivela.db`, a pasta `backups\` e o log em `logs\`.
+- **Backup automático** ao abrir o app, antes de cada importação e antes de cada atualização. Os mais recentes ficam guardados, e a quantidade se ajusta em Configurações.
+- **Exportar → Exportar backup JSON** leva tudo, todos os concursos, para outro computador. Lá, use **Restaurar backup**.
+- Para sincronizar pela nuvem, vá em **Configurações → Mudar pasta** e aponte para uma pasta do OneDrive ou do Google Drive.
+
+## Atualizações
+
+Ao abrir, o Nivela procura uma versão nova aqui no GitHub, em segundo plano. Se houver, ele mostra as novidades e oferece **Atualizar agora**. Ao atualizar, ele faz backup, baixa, confere a assinatura SHA-256, fecha e abre de novo já atualizado. Os seus dados não são tocados.
+
+Para desligar a busca automática, ou para procurar na hora, vá em **Configurações → Atualizações**.
+
+## Problemas comuns
+
+| Problema | Solução |
+|---|---|
+| "Arquivo com problemas" ao importar | A prévia lista cada erro com o campo. Peça ao tutor para gerar de novo seguindo o `docs/INSTRUCOES_TUTOR.md`. |
+| A atualização diz "sem permissão para escrever" | Mova a pasta do app para Documentos ou para outra pasta sua. |
+| O app fechou com erro | Mande o arquivo `%APPDATA%\Nivela\logs\nivela.log` numa [issue](https://github.com/Demonity11/nivela/issues). |
+
+---
 
 ## Desenvolvimento
+
+Requer Python 3.12 ou mais novo.
 
 ```bat
 python -m venv .venv
 .venv\Scripts\activate
 pip install -e .[dev]
 python -m pytest
+python scripts\gerar_assets.py
 python -m nivela
 ```
 
-O código é organizado em camadas, e as regras ficam fora das telas:
+Para gerar o `.exe` localmente, rode `gerar_exe.bat`, que cria o ambiente, testa e monta tudo em `dist\`.
+
+O código é organizado em camadas, e as regras de negócio ficam fora das telas:
 
 ```
 src/nivela/
-  domain/     regras puras (níveis, revisão, prioridade, progresso)
-  formats/    leitura e escrita dos arquivos (sessão, estado, backup)
+  domain/     regras puras: níveis, revisão, prioridade, progresso
+  formats/    leitura e escrita: sessão, estado, edital, backup
   repo/       SQL (sqlite3, sem ORM)
-  services/   casos de uso (importar, painel, backup, atualização)
+  services/   casos de uso: importar, painel, backup, atualização
   ui/         telas PySide6
   db/         conexão e migrações numeradas
 ```
 
-## Publicar uma versão
+### Publicar uma versão
 
-1. Escreva a seção da versão nova no `CHANGELOG.md` (ex.: `## v0.3.0 — 2026-12-20`).
+1. Escreva a seção da versão no `CHANGELOG.md` (ex.: `## v0.4.0 — 2026-12-20`).
 2. Mude `__version__` em `src/nivela/__init__.py` e envie para a `main`.
-3. O workflow **Release** percebe a versão nova, roda os testes, gera o ícone e os executáveis no Windows e publica a release com a tag `v0.3.0`. Os apps instalados recebem a atualização na próxima vez que abrirem.
+3. O workflow **Release** percebe a versão nova, roda os testes, gera o ícone e os executáveis no Windows e publica a release com a tag. Os apps instalados recebem a atualização na próxima vez que abrirem.
 
-Também dá para disparar o workflow manualmente, na aba **Actions → Release → Run workflow**.
+Também dá para disparar o workflow manualmente, em **Actions → Release → Run workflow**.

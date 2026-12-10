@@ -75,9 +75,25 @@ class TestSugeridoEDivergencias:
         assert N.divergencias(1, 2, [l], [l]) == []
 
     def test_pulo_de_degraus(self):
-        l = lote()
-        msgs = N.divergencias(0, 2, [l], [l])
+        l = lote("s1")
+        msgs = N.divergencias(1, 3, [l, lote("s2", tipo="revisao")], [l])
         assert any("degraus" in m for m in msgs)
+
+    def test_primeira_classificacao_vai_direto_a_2(self):
+        l = lote(q=8, a=7)  # 87% num lote isolado
+        assert N.divergencias(0, 2, [l], [l]) == []
+        assert N.nivel_sugerido(0, [l], [l]) == 2
+        fraco = lote(q=8, a=2)
+        assert N.nivel_sugerido(0, [fraco], [fraco]) == 1
+
+    def test_primeira_classificacao_nao_passa_de_2(self):
+        hist = [lote("s1"), lote("s2", tipo="revisao")]
+        assert any("primeira classificação" in m for m in N.divergencias(0, 3, hist, hist[1:]))
+
+    def test_lote_bom_isolado_fica_em_2(self):
+        l = lote(q=8, a=7)
+        assert N.nivel_sugerido(1, [l], [l]) == 2
+        assert any("no máximo o nível 2" in m for m in N.divergencias(2, 3, [l], [l]))
 
     def test_subida_sem_base(self):
         l = lote(q=10, a=10)

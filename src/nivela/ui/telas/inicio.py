@@ -20,9 +20,10 @@ class TelaInicio(TelaBase):
 
         self.vazio = EstadoVazio(
             "Bem-vindo ao Nivela",
-            "Comece cadastrando um concurso ou importe o bloco de estado que o tutor gerou "
-            "(o app cria o concurso, as disciplinas e os assuntos pelos códigos).",
+            "Importe o bloco de estado que o tutor gerou (cria o concurso e os assuntos pelos códigos) "
+            "e depois o edital (nomes, nº de questões e dados da prova). Ou cadastre tudo à mão.",
             [("Importar bloco de estado", lambda: ctx.navegar.emit("importar:estado")),
+             ("Importar edital", lambda: ctx.navegar.emit("importar:edital")),
              ("Cadastrar concurso", lambda: ctx.navegar.emit("concursos:novo"))])
         self.pilha.addWidget(self.vazio)
 
