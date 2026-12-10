@@ -2,6 +2,18 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## v0.7.0 — 2026-12-10
+
+### Novidades
+- **Cartões cloze por assunto** (tela Cartões, Ctrl+5), com revisão espaçada **FSRS-4.5**:
+  - Estudar: fila do dia por concurso, disciplina ou assunto, com espaço para revelar e 1–4 para avaliar (cada botão mostra o próximo intervalo);
+  - Lista: busca, criar e editar (com atalho para transformar seleção em lacuna), suspender, excluir e exportar para o Anki;
+  - Estatísticas: novos, em aprendizado, jovens, maduros, retenção, revisões por dia e previsão de 7 dias;
+  - limite de novos por dia nas Configurações, e "cartões para hoje" no Início.
+- Cloze igual ao Anki: `{{c1::…}}`, várias lacunas por nota (um cartão por número) e dica `{{c1::resposta::dica}}`.
+- **Cartões na importação única:** bloco `=== CARTOES TUTOR v1 ===` ou `.txt` do Anki. O assunto vem do baralho (`…::CT12`). Vários baralhos, disciplinas e assuntos no mesmo arquivo. Reimportar não duplica: atualiza verso e tags e mantém o histórico. A prévia mostra notas novas, atualizadas e por assunto.
+- `docs/INSTRUCOES_TUTOR.md`: a seção 5 virou o formato oficial do bloco de cartões.
+
 ## v0.6.0 — 2026-12-10
 
 ### Mudou

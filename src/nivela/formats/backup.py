@@ -12,7 +12,7 @@ ORDEM_TABELAS = [
     "concurso", "concurso_data", "disciplina", "criterio_desempate", "assunto", "material",
     "sessao", "lote", "lote_assunto", "resposta", "historico_nivel", "revisao_agendada",
     "erro", "simulado", "simulado_disciplina", "prova", "prova_questao", "questao_usada",
-    "config",
+    "nota_cartao", "cartao", "revisao_cartao", "config",
 ]
 ASSINATURA = "Nivela"
 

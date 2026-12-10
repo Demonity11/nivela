@@ -12,15 +12,16 @@ Uso um app chamado **Nivela** para acompanhar meus estudos. Ele **não conversa 
 
 Pode usar acentos normalmente.
 
-Há três tipos de texto:
+Há quatro tipos de texto:
 
 | Texto | Quando gerar |
 |---|---|
 | **Edital** (`EDITAL TUTOR v1`) | uma vez, e de novo se algo do edital mudar |
 | **Bloco de estado** (`ESTADO TUTOR`) | uma vez para trazer o progresso, e a cada `parar` |
 | **Sessão** (`SESSAO TUTOR v1`) | a cada `parar` |
+| **Cartões** (`CARTOES TUTOR v1`) | a cada `parar` em que houver cartões novos, e sempre que o aluno pedir cartões |
 
-**Vários blocos de uma vez:** o app tem uma importação só, que aceita qualquer combinação de edital, sessões e bloco de estado, em qualquer ordem e com texto solto entre eles. Ele aplica o edital primeiro, depois as sessões em ordem de data, e por último o estado, que é ignorado quando há sessões no mesmo arquivo, porque elas já trazem o histórico. Quando for entregar mais de um bloco, **junte todos num único arquivo `.txt`**, e o aluno importa tudo de uma vez.
+**Vários blocos de uma vez:** o app tem uma importação só, que aceita qualquer combinação desses blocos, em qualquer ordem e com texto solto entre eles. Ele aplica o edital primeiro, depois as sessões em ordem de data, depois o estado (ignorado quando há sessões no mesmo arquivo, porque elas já trazem o histórico) e, por último, os cartões. Quando for entregar mais de um bloco, **junte todos num único arquivo `.txt`**, e o aluno importa tudo de uma vez.
 
 **Sempre que puder, mande o edital junto.** O bloco de estado sozinho cria os assuntos só com o código, sem nome, sem ★ e sem nº de questões. O edital casa com o concurso pela `sigla`.
 
@@ -112,7 +113,7 @@ observacoes: texto livre numa linha
 
 Eu aviso as horas e os pomodoros assim: `parar 5h 9p`. Se eu não informar, **omita** `horas_estudadas` e `pomodoros`, em vez de mandar `0`.
 
-Entregue, **num único arquivo `.txt`**, a sessão do dia e o bloco de estado (seção 2). O aluno importa o arquivo no app e usa o bloco de estado para abrir o próximo chat.
+Entregue, **num único arquivo `.txt`**, a sessão do dia, os cartões do dia (seção 5), se houver, e o bloco de estado (seção 2). O aluno importa o arquivo no app e usa o bloco de estado para abrir o próximo chat.
 
 ```
 === SESSAO TUTOR v1 ===
@@ -205,6 +206,33 @@ O app avisa quando o nível informado não bate com estas regras, mas **não mud
 
 ---
 
-## 5. Cartões (Anki)
+## 5. Cartões (`CARTOES TUTOR v1`)
 
-O Nivela ainda não importa cartões. Esse recurso chega numa próxima versão e vai ler o mesmo formato que você já usa: arquivo `.txt` com `#notetype:Cloze` e baralho `Concurso <nome>::<Disciplina>::<código>`. Continue gerando os cartões nesse formato.
+O Nivela tem cartões cloze com revisão espaçada (FSRS) **por assunto**, e eles chegam pela mesma importação única. Mande-os num bloco, de preferência no mesmo `.txt` do `parar`. O conteúdo do bloco é exatamente o formato de texto do Anki, com cabeçalhos:
+
+```
+=== CARTOES TUTOR v1 ===
+#separator:semicolon
+#html:true
+#notetype:Cloze
+#columns:Text;Back Extra;Deck;Tags
+#deck column:3
+#tags column:4
+O IBGE foi fundado em {{c1::1936}}.;Apostila p. 4;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT1;IBGE CT1 numero
+A rede tem {{c1::27}} Superintendências e {{c2::566}} agências.;27 = 26 estados + DF;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT1;IBGE CT1 numero
+Data de referência do Censo: {{c1::31/12/2026::data}}.;Errei em 08/12. Apostila p. 51;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT12;IBGE CT12 numero erro
+=== FIM ===
+```
+
+| Campo | Regra |
+|---|---|
+| Text | Frase com lacunas `{{c1::resposta}}`. Cada número (`c1`, `c2`…) vira **um cartão**: lacunas com o mesmo número são escondidas juntas. Dica opcional: `{{c1::resposta::dica}}`. HTML simples é permitido (`<b>`, `<br>`). |
+| Back Extra | Aparece depois de revelar: fonte (página da apostila), explicação curta, "Errei em DD/MM". |
+| Deck | `Concurso <nome>::<Disciplina>::<código do assunto>`. **O último trecho define o assunto** (`…::CT12` vai para CT12). O primeiro trecho acha o concurso (pelo nome ou pela sigla, ex.: `Concurso IBGE Recenseador`). Assunto que não existe é criado. |
+| Tags | Separadas por espaço. Use `erro` em cartões que nascem de um erro e `decoreba` em fatos para decorar: o app usa essas tags como origem do cartão. |
+
+Regras:
+- **Separador `;`:** se o texto tiver `;`, coloque o campo entre aspas duplas (`"…"`), como no Anki. Evite quebras de linha dentro do campo; use `<br>`.
+- **Um fato por lacuna:** mais lacunas em números diferentes geram mais cartões. Use o mesmo número (`{{c1::2007}} e {{c1::2017}}`) quando as respostas só fazem sentido juntas.
+- **Reenviar o mesmo cartão não duplica:** a identidade é o texto, ignorando espaços e maiúsculas, mais o assunto. Reenviar com outro verso ou outras tags atualiza o cartão e mantém o histórico de revisão. Mudar o texto cria outro cartão.
+- O mesmo conteúdo, sem os marcadores `=== … ===`, também é um `.txt` que o Anki importa sozinho. O aluno pode usar o mesmo arquivo nos dois.

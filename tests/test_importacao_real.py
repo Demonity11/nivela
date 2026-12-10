@@ -101,3 +101,19 @@ def test_desempate_editado_preserva_outros_criterios(conn, arquivo):
     assert [s for _, s in crit] == [None, "MAT", "CT", None, None]
     assert crit[0][0].startswith("Idade") and crit[4][0] == "Maior idade"
     assert crit[1][0] == "Maior nota em Matemática"
+
+
+def test_importacao_unica_com_cartoes(conn, arquivo):
+    cartoes = (EXEMPLOS / "cartoes_anki_ibge_ct1-ct3.txt").read_text(encoding="utf-8")
+    tudo = arquivo + "\n=== CARTOES TUTOR v1 ===\n" + cartoes + "=== FIM ===\n"
+    lote = im.previa(conn, tudo, hoje=HOJE)
+    assert [i.tipo for i in lote.itens] == ["edital", "sessao", "sessao", "sessao", "cartoes"]
+    assert lote.itens[-1].resumo.startswith("12 nota(s) nova(s) (22 cartões)")
+    im.gravar(conn, tudo, hoje=HOJE)
+    cid = rc.por_nome(conn, NOME)["id"]
+    assert conn.execute("SELECT COUNT(*) FROM nota_cartao WHERE concurso_id=? AND assunto_id IS NOT NULL",
+                        (cid,)).fetchone()[0] == 12
+    im.gravar(conn, tudo, hoje=HOJE)  # de novo: nada duplica
+    assert conn.execute("SELECT COUNT(*) FROM cartao").fetchone()[0] == 22
+    # o .txt do Anki sozinho, sem marcadores, também entra pela importação única
+    assert [t for t, _ in im.separar(cartoes)] == ["cartoes"]

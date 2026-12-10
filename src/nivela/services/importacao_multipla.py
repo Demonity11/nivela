@@ -6,7 +6,9 @@ Blocos reconhecidos: === EDITAL TUTOR v1 ===, === SESSAO TUTOR v1 ===, === ESTAD
 1. edital(is): cria ou completa o concurso, disciplinas e assuntos com nome;
 2. sessões, em ordem de data (a mesma sessão de novo substitui a anterior);
 3. bloco de estado: só quando NÃO há sessões no mesmo texto. Com sessões, ele é
-   ignorado, porque as sessões já reconstroem o histórico com mais detalhe.
+   ignorado, porque as sessões já reconstroem o histórico com mais detalhe;
+4. cartões (=== CARTOES TUTOR v1 === ou um .txt do Anki): por último, para cair nos
+   assuntos já com nome. Reimportar atualiza verso e tags e mantém o histórico.
 
 A prévia roda tudo de verdade dentro de uma transação e desfaz no fim: assim a prévia
 de cada bloco já enxerga os anteriores (níveis "antes" corretos, concurso criado pelo
@@ -21,17 +23,20 @@ from dataclasses import dataclass, field
 from ..db import transacao
 from ..formats.edital import ler_edital
 from ..formats.estado import ler as ler_estado
+from ..formats.anki import ler_cartoes, parece_anki
 from ..formats.sessao import ErroFormato, ler_sessao
 from ..tempo import hoje as _hoje
+from . import cartoes as scart
 from . import edital as sed
 from . import estado as se
 from . import importar_sessao as si
 
 _RE_BLOCO = re.compile(
-    r"===\s*(?P<tipo>EDITAL\s+TUTOR\s+v\d+|SESS[AÃ]O\s+TUTOR\s+v\d+|ESTADO\s+TUTOR[^=]*?)\s*===.*?===\s*FIM\s*===",
+    r"===\s*(?P<tipo>EDITAL\s+TUTOR\s+v\d+|SESS[AÃ]O\s+TUTOR\s+v\d+|CART[OÕ]ES\s+TUTOR\s+v\d+|"
+    r"ESTADO\s+TUTOR[^=]*?)\s*===.*?===\s*FIM\s*===",
     re.IGNORECASE | re.DOTALL)
-ORDEM = {"edital": 0, "sessao": 1, "estado": 2}
-ROTULOS = {"edital": "Edital", "sessao": "Sessão", "estado": "Bloco de estado"}
+ORDEM = {"edital": 0, "sessao": 1, "estado": 2, "cartoes": 3}
+ROTULOS = {"edital": "Edital", "sessao": "Sessão", "estado": "Bloco de estado", "cartoes": "Cartões"}
 
 
 @dataclass
@@ -78,8 +83,11 @@ def separar(texto: str) -> list[tuple[str, str]]:
     blocos = []
     for m in _RE_BLOCO.finditer(texto):
         t = m.group("tipo").upper()
-        tipo = "edital" if t.startswith("EDITAL") else "estado" if t.startswith("ESTADO") else "sessao"
+        tipo = ("edital" if t.startswith("EDITAL") else "estado" if t.startswith("ESTADO")
+                else "cartoes" if t.startswith("CART") else "sessao")
         blocos.append((tipo, m.group(0)))
+    if not blocos and parece_anki(texto):  # .txt exportado para o Anki, sem marcadores
+        return [("cartoes", texto)]
     if not blocos and texto.strip():
         corpo = re.sub(r"^```(?:json)?\s*|\s*```$", "", texto.strip().lstrip("﻿"))
         try:
@@ -134,6 +142,18 @@ def _resumo_estado(p) -> str:
     return ", ".join(partes)
 
 
+def _resumo_cartoes(p) -> str:
+    partes = [f"{p.novas} nota(s) nova(s) ({p.cartoes_novos} cartões)"]
+    if p.atualizadas:
+        partes.append(f"{p.atualizadas} atualizada(s)")
+    if p.iguais:
+        partes.append(f"{p.iguais} já existente(s)")
+    partes.append(" ".join(f"{k} {v}" for k, v in p.por_assunto.items()))
+    if p.assuntos_novos:
+        partes.append(f"cria {', '.join(p.assuntos_novos)}")
+    return ", ".join(partes)
+
+
 def _rodar(conn, blocos, concurso_padrao, gravar: bool, hoje) -> Lote:
     lote = Lote([])
     lidos: list[tuple[str, str, tuple]] = []   # (tipo, trecho, chave de ordem)
@@ -145,6 +165,9 @@ def _rodar(conn, blocos, concurso_padrao, gravar: bool, hoje) -> Lote:
             elif tipo == "sessao":
                 s = ler_sessao(trecho)
                 lidos.append((tipo, trecho, (s.data, s.id_sessao)))
+            elif tipo == "cartoes":
+                ler_cartoes(trecho)
+                lidos.append((tipo, trecho, ()))
             else:
                 e = ler_estado(trecho)
                 lidos.append((tipo, trecho, (e.data,) if e.data else ()))
@@ -156,6 +179,7 @@ def _rodar(conn, blocos, concurso_padrao, gravar: bool, hoje) -> Lote:
         lidos = [x for x in lidos if x[0] != "estado"]
     lidos.sort(key=lambda x: (ORDEM[x[0]], x[2]))
 
+    destino = concurso_padrao
     for tipo, trecho, _ in lidos:
         try:
             if tipo == "edital":
@@ -164,17 +188,23 @@ def _rodar(conn, blocos, concurso_padrao, gravar: bool, hoje) -> Lote:
                 nome = c.get("nome") or p.concurso_nome
                 rot = f"Edital · {nome}" if nome == p.concurso_nome else f"Edital · {p.concurso_nome} → {nome}"
                 lote.itens.append(Item("edital", rot, p, resumo=_resumo_edital(p)))
-                sed.aplicar(conn, p)
+                destino = sed.aplicar(conn, p)
             elif tipo == "sessao":
                 p = si.preparar(conn, trecho, concurso_padrao)
                 rot = f"Sessão {p.sessao.data.strftime('%d/%m')} ({p.sessao.id_sessao})"
                 lote.itens.append(Item("sessao", rot, p, resumo=_resumo_sessao(p)))
                 si.aplicar(conn, p, criar_assuntos=True, substituir=p.ja_importada)
+                destino = conn.execute("SELECT concurso_id FROM sessao WHERE id_externo=?",
+                                       (p.sessao.id_sessao,)).fetchone()[0]
+            elif tipo == "cartoes":
+                p = scart.preparar_importacao(conn, trecho, destino)
+                lote.itens.append(Item("cartoes", f"Cartões · {p.concurso_nome}", p, resumo=_resumo_cartoes(p)))
+                scart.aplicar_importacao(conn, p)
             else:
                 p = se.preparar_importacao(conn, trecho)
                 data = p.estado.data.strftime("%d/%m") if p.estado.data else "sem data"
                 lote.itens.append(Item("estado", f"Bloco de estado · {data}", p, resumo=_resumo_estado(p)))
-                se.aplicar_importacao(conn, p, hoje)
+                destino = se.aplicar_importacao(conn, p, hoje)
         except (ErroFormato, si.ErroRegra) as e:
             lote.itens.append(Item(tipo, ROTULOS[tipo], None, getattr(e, "mensagens", None) or [str(e)]))
     if gravar and lote.tem_erros:
@@ -191,8 +221,9 @@ def previa(conn, texto: str, concurso_padrao: int | None = None, hoje=None) -> L
     blocos = separar(texto)
     if not blocos:
         raise ErroFormato(["Não encontrei nenhum bloco do tutor. Os blocos começam com "
-                           "=== EDITAL TUTOR v1 ===, === SESSAO TUTOR v1 === ou === ESTADO TUTOR … === "
-                           "e terminam com === FIM ===."])
+                           "=== EDITAL TUTOR v1 ===, === SESSAO TUTOR v1 ===, === CARTOES TUTOR v1 === ou "
+                           "=== ESTADO TUTOR … === e terminam com === FIM ===. Um .txt exportado para o Anki "
+                           "também é aceito."])
     resultado: list[Lote] = []
     try:
         with transacao(conn):

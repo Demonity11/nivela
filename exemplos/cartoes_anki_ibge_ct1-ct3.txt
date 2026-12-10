@@ -1,0 +1,18 @@
+#separator:semicolon
+#html:true
+#notetype:Cloze
+#columns:Text;Back Extra;Deck;Tags
+#deck column:3
+#tags column:4
+O IBGE foi fundado em {{c1::1936}}.;Apostila p. 4 e 8;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT1;IBGE CT1 numero
+A rede do IBGE tem {{c1::27}} Superintendências Estaduais ({{c2::26 nas capitais e 1 no Distrito Federal}}) e {{c3::566}} agências municipais.;27 = 26 estados + DF, uma por unidade da federação. Apostila p. 5;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT1;IBGE CT1 numero
+As Superintendências Estaduais e as agências do IBGE são vinculadas à {{c1::Presidência do Instituto}}.;Apostila p. 5;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT1;IBGE CT1
+Uma pesquisa censitária coleta dados de {{c1::toda a população}} do universo investigado. Pesquisa que coleta só uma parte é {{c2::amostral}}.;Censo = todos. Amostra = parte. Errei em 10/12. Apostila p. 6 e 9;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT2;IBGE CT2 erro
+No Censo Agropecuário, Florestal e Aquícola, o universo investigado é o dos {{c1::estabelecimentos agropecuários}}.;Apostila p. 6;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT2;IBGE CT2
+O primeiro Censo Agropecuário do Brasil foi em {{c1::1920}}. O IBGE foi fundado depois, em {{c2::1936}}, e passou a ser o responsável pelos censos.;O censo já existia antes do IBGE. Errei em 10/12. Apostila p. 8;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT3;IBGE CT3 numero erro
+De {{c1::1940 a 1970}} os Censos Agropecuários foram feitos a cada {{c2::dez}} anos. Depois passaram a ser a cada {{c3::cinco}} anos (1975, 1980, 1985).;Apostila p. 8;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT3;IBGE CT3 numero
+Em {{c1::1990}} o Censo Agropecuário não foi realizado. Ele só foi feito em {{c2::1996}}.;Apostila p. 8;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT3;IBGE CT3 numero
+No século XXI foram realizados dois Censos Agropecuários: {{c1::2007}} e {{c1::2017}}.;Apostila p. 8;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT3;IBGE CT3 numero
+No Censo Agro 2017, o questionário foi preenchido em mais de {{c1::5 milhões}} de estabelecimentos. O 12º Censo prevê resultados sobre cerca de {{c2::5,1 milhões}}.;Apostila p. 8 e 9;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT3;IBGE CT3 numero
+A coleta do 12º Censo Agro será em {{c1::2027}}, com dados de referência do ano de {{c2::2026}}.;Coleta em 2027, informação de 2026. Apostila p. 9;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT3;IBGE CT3 numero
+Data de referência do 12º Censo Agro: {{c1::31/12/2026}}. Período de referência: {{c2::01/01/2026 a 31/12/2026}}.;Não confundir com o ano da coleta (2027). Errei em 08/12. Apostila p. 51;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT12;IBGE CT12 numero erro

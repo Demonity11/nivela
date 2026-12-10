@@ -8,6 +8,7 @@ PADROES = {
     "dias_leves": "",             # dias da semana: "6" = domingo (0 = segunda)
     "atualizar_ao_abrir": "1",    # procurar versão nova no GitHub ao abrir
     "versao_pulada": "",
+    "cartoes_novos_dia": "20",   # limite de cartões novos por dia
 }
 
 

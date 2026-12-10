@@ -38,13 +38,14 @@ Anexe ou cole o arquivo [`docs/INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md) n
 
 ### 2. Importe o que o tutor gerou
 
-Vá em **Importar** (Ctrl+I). Clique em **Abrir arquivo(s)** e selecione o arquivo do tutor, ou vários de uma vez, ou cole o texto no campo, ou arraste os arquivos para a tela. Não importa a combinação: **edital, sessões e bloco de estado** podem vir juntos, em qualquer ordem e com texto solto entre eles.
+Vá em **Importar** (Ctrl+I). Clique em **Abrir arquivo(s)** e selecione o arquivo do tutor, ou vários de uma vez, ou cole o texto no campo, ou arraste os arquivos para a tela. Não importa a combinação: **edital, sessões, cartões e bloco de estado** podem vir juntos, em qualquer ordem e com texto solto entre eles. Um `.txt` de cartões no formato do Anki também é aceito.
 
 A prévia mostra primeiro um resumo de cada bloco ("Edital: 35 nomes, 3 disciplinas, 32 assuntos"; "Sessão 08/12: 8 lotes, 52 questões…") e, embaixo, os detalhes. Clique em **Importar tudo**. O app aplica:
 
 1. o **edital**, que cria ou completa o concurso: banca, data e horário, nota mínima, **nome de cada assunto**, nº de questões por disciplina, ★ e critérios de desempate;
 2. as **sessões**, em ordem de data. Reimportar uma sessão substitui a anterior;
-3. o **bloco de estado**, mas só se não houver sessões no mesmo arquivo. Com sessões, ele é ignorado, porque elas já reconstroem o histórico com mais detalhe.
+3. o **bloco de estado**, mas só se não houver sessões no mesmo arquivo. Com sessões, ele é ignorado, porque elas já reconstroem o histórico com mais detalhe;
+4. os **cartões**, cada um no assunto indicado pelo baralho (`…::CT12`). Reimportar não duplica: atualiza o verso e as tags e mantém o histórico de revisão.
 
 Tudo é gravado de uma vez: se um bloco tiver erro, nada é gravado e a prévia mostra o problema.
 
@@ -76,9 +77,20 @@ Importar o mesmo dia de novo pergunta se deve substituir. Nada fica duplicado.
 | Concursos | Ctrl+2 | Vários concursos ao mesmo tempo: criar, editar, arquivar e escolher o ativo |
 | Edital e conteúdo | Ctrl+3 | Disciplinas e assuntos: nome, ★, meta, páginas, lido, nível manual |
 | Desempenho | Ctrl+4 | Questões feitas, acerto e acerto firme: geral, por disciplina (com volume × peso na prova e erros A–D), por assunto, por semana, primeiro contato × revisão e reais × geradas |
+| Cartões | Ctrl+5 | Cartões cloze por assunto com revisão espaçada (FSRS): estudar, lista, estatísticas, exportar para o Anki |
 | Importar | Ctrl+I | Qualquer combinação de edital, sessões e bloco de estado, de um ou vários arquivos |
 | Exportar | Ctrl+E | Bloco de estado para o chat, backups |
 | Configurações | Ctrl+, | Tema claro/escuro, backups, atualizações, pasta de dados |
+
+## Cartões
+
+Na tela **Cartões** (Ctrl+5):
+
+- **Estudar:** a fila do dia, do concurso inteiro, de uma disciplina ou de um assunto. Aparece a frente com a lacuna escondida. **Espaço** revela a resposta e o verso extra. Depois você avalia com **1 Errei · 2 Difícil · 3 Bom · 4 Fácil**, e cada botão mostra quando o cartão volta.
+- **Lista:** buscar, criar (Ctrl+N), editar, suspender e excluir. Ao criar, selecione um trecho e use **Ctrl+Shift+C** para transformá-lo em lacuna. Cada `{{cN::…}}` vira um cartão. Daqui também sai a exportação para o Anki, do concurso inteiro, de uma disciplina ou de um assunto.
+- **Estatísticas:** cartões novos, em aprendizado, jovens e maduros, retenção dos últimos 30 dias, revisões por dia e previsão dos próximos 7 dias.
+
+O agendamento usa o **FSRS-4.5** com os parâmetros padrão e retenção desejada de 90%. Cartões novos e errados passam por passos curtos, de minutos, e depois os intervalos crescem conforme a estabilidade de cada cartão. O limite de cartões novos por dia fica em Configurações (padrão: 20). O Início mostra quantos cartões vencem hoje.
 
 ## Regras usadas
 

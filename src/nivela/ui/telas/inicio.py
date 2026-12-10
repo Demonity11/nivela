@@ -78,6 +78,11 @@ class TelaInicio(TelaBase):
         self.lista_fila = QVBoxLayout()
         self.card_fila.corpo.addLayout(self.lista_fila)
         self.card_fila.corpo.addStretch(1)
+        linha_cart = QHBoxLayout()
+        self.txt_cartoes = rotulo("", None)
+        linha_cart.addWidget(self.txt_cartoes, 1)
+        linha_cart.addWidget(botao("Estudar cartões", None, "Ctrl+5", lambda: ctx.navegar.emit("cartoes")))
+        self.card_fila.corpo.addLayout(linha_cart)
         self.card_prox = Card("Próximo a estudar")
         self.lista_prox = QVBoxLayout()
         self.card_prox.corpo.addLayout(self.lista_prox)
@@ -160,6 +165,12 @@ class TelaInicio(TelaBase):
         if len(d.fila) > 12:
             self.lista_fila.addWidget(rotulo(f"… e mais {len(d.fila) - 12}", "suave"))
 
+        from ...services.cartoes import fila_do_dia
+        fc = fila_do_dia(self.ctx.conn, cid)
+        self.txt_cartoes.setText(f"🃏 <b>{len(fc.cartoes)}</b> cartões para hoje "
+                                 f"<span style='color:gray'>(novos {fc.novos} · aprendendo {fc.aprendendo} · "
+                                 f"revisão {fc.revisao})</span>")
+        self.txt_cartoes.setTextFormat(Qt.RichText)
         self._limpar(self.lista_prox)
         if not d.proximos:
             self.lista_prox.addWidget(rotulo("Todos os assuntos estão na meta. 🎉", "suave"))

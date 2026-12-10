@@ -304,6 +304,20 @@ def html_estado(p, cab: str = "h3") -> str:
     return "".join(h)
 
 
+def html_cartoes(p, cab: str = "h3") -> str:
+    h = [f"<{cab}>Cartões · {escape(p.concurso_nome)}</{cab}>"]
+    h.append(f"<p>{p.novas} nota(s) nova(s), que viram <b>{p.cartoes_novos} cartões</b> (um por lacuna); "
+             f"{p.atualizadas} atualizada(s) (verso e tags; o histórico de revisão fica); {p.iguais} sem mudança.</p>")
+    h.append("<table cellspacing=0 cellpadding=3>" + "".join(
+        f"<tr><td><b>{escape(k)}</b></td><td>{v} nota(s)</td></tr>" for k, v in p.por_assunto.items()) + "</table>")
+    if p.assuntos_novos:
+        h.append(f"<p style='color:#B45309'>Assuntos que não existiam e serão criados: "
+                 f"{escape(', '.join(p.assuntos_novos))}</p>")
+    for a in p.avisos:
+        h.append(f"<p style='color:#B45309'>⚠ {escape(a)}</p>")
+    return "".join(h)
+
+
 def html_lote(lote) -> str:
     """Resumo de todos os blocos no topo; detalhes de cada um embaixo."""
     h = ["<h3>O que vai entrar</h3><table cellspacing=0 cellpadding=4>"]
@@ -316,7 +330,7 @@ def html_lote(lote) -> str:
                      f"<td>{escape(i.resumo)}</td></tr>")
     h.append("</table>")
     if len(lote.itens) > 1:
-        h.append("<p style='color:gray'>Ordem: edital, depois as sessões por data, depois o estado. Tudo é "
+        h.append("<p style='color:gray'>Ordem: edital, sessões por data, estado e, por último, cartões. Tudo é "
                  "gravado de uma vez; se um bloco tiver erro, nada é gravado.</p>")
     for msg in lote.ignorados:
         h.append(f"<p style='color:gray'>ℹ {escape(msg)}</p>")
@@ -334,6 +348,8 @@ def html_lote(lote) -> str:
             h.append(html_edital(item.previa, "h4"))
         elif item.tipo == "sessao":
             h.append(html_sessao(item.previa, "h4"))
+        elif item.tipo == "cartoes":
+            h.append(html_cartoes(item.previa, "h4"))
         else:
             h.append(html_estado(item.previa, "h4"))
     return "".join(h)
@@ -349,7 +365,7 @@ class TelaImportar(TelaBase):
         lay.setSpacing(12)
         lay.addWidget(rotulo("Importar", "titulo"))
         self.painel = PainelImportacao(
-            ctx, "Abra, arraste ou cole o que o tutor gerou: edital, sessões e/ou bloco de estado, em qualquer "
+            ctx, "Abra, arraste ou cole o que o tutor gerou: edital, sessões, cartões e/ou bloco de estado, em qualquer "
                  "combinação, num arquivo ou em vários. O app reconhece cada bloco, mostra a prévia e grava tudo "
                  "de uma vez. Reimportar a mesma sessão substitui a anterior.",
             "Arquivos do tutor (*.txt *.json *.md);;Todos os arquivos (*)")

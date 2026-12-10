@@ -13,6 +13,7 @@ from .atualizacao import Verificador
 from .comum import Contexto, botao, executar, rotulo
 from .telas.concursos import TelaConcursos
 from .telas.configuracoes import TelaConfiguracoes
+from .telas.cartoes import TelaCartoes
 from .telas.conteudo import TelaConteudo
 from .telas.desempenho import TelaDesempenho
 from .telas.exportar import TelaExportar
@@ -25,6 +26,7 @@ SECOES = [
     ("concursos", "🏆  Concursos", "Ctrl+2"),
     ("conteudo", "📚  Edital e conteúdo", "Ctrl+3"),
     ("desempenho", "📊  Desempenho", "Ctrl+4"),
+    ("cartoes", "🃏  Cartões", "Ctrl+5"),
     ("importar", "⬇️  Importar", "Ctrl+I"),
     ("exportar", "⬆️  Exportar", "Ctrl+E"),
     ("config", "⚙️  Configurações", "Ctrl+,"),
@@ -84,7 +86,7 @@ class JanelaPrincipal(QMainWindow):
         self.pilha = QStackedWidget()
         self.telas = {
             "inicio": TelaInicio(ctx), "concursos": TelaConcursos(ctx), "conteudo": TelaConteudo(ctx),
-            "desempenho": TelaDesempenho(ctx),
+            "desempenho": TelaDesempenho(ctx), "cartoes": TelaCartoes(ctx),
             "importar": TelaImportar(ctx), "exportar": TelaExportar(ctx), "config": TelaConfiguracoes(ctx),
         }
         for chave, *_ in SECOES:

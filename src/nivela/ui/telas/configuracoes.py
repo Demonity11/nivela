@@ -51,6 +51,11 @@ class TelaConfiguracoes(TelaBase):
         form.addRow("Tema", self.tema)
         form.addRow("Horas planejadas por dia", self.horas)
         form.addRow("Dias leves", dias_box)
+        self.novos_dia = QSpinBox()
+        self.novos_dia.setRange(0, 500)
+        self.novos_dia.setToolTip("Quantos cartões novos entram na fila por dia (os vencidos entram sempre).")
+        self.novos_dia.valueChanged.connect(lambda v: self._gravar("cartoes_novos_dia", str(v)))
+        form.addRow("Cartões novos por dia", self.novos_dia)
         card.corpo.addLayout(form)
         lay.addWidget(card)
 
@@ -94,6 +99,7 @@ class TelaConfiguracoes(TelaBase):
         self.tema.setCurrentIndex(max(self.tema.findData(self.ctx.tema.modo), 0))
         self.horas.setValue(rcfg.ler_float(conn, "horas_planejadas"))
         self.manter.setValue(rcfg.ler_int(conn, "backups_manter") or 10)
+        self.novos_dia.setValue(rcfg.ler_int(conn, "cartoes_novos_dia"))
         leves = set((rcfg.ler(conn, "dias_leves") or "").split(","))
         for i, cb in enumerate(self.dias):
             cb.setChecked(str(i) in leves)
