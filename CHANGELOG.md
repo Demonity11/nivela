@@ -2,6 +2,18 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## v0.6.0 — 2026-12-10
+
+### Mudou
+- **Importação única:** a tela Importar não tem mais abas. Qualquer combinação de edital, sessões e bloco de estado, num arquivo, em vários ou colados, entra pelo mesmo lugar. Antes, importar o arquivo completo pela aba "Bloco de estado" ou "Edital" aplicava só aquele bloco e ignorava o resto sem avisar.
+- A prévia abre com um **resumo de cada bloco** ("Edital: 35 nomes, 3 disciplinas, 32 assuntos"; "Sessão 08/12: 8 lotes, 52 questões…") antes dos detalhes.
+
+### Correções
+- **Aviso de assuntos sem nome** (ou disciplinas sem nº de questões) no Início e em Edital e conteúdo, com botão para importar o edital.
+- **Editar concurso:** mostra quantos dias faltam ao lado da data da prova, lista todos os critérios de desempate importados do edital e, ao salvar, mantém os critérios que não são de disciplina (idade, jurado…) nas posições originais.
+- **Revisão:** assunto que mudou de nível numa sessão, mesmo sem lote próprio (ex.: questão de diagnóstico registrada em outro assunto), conta aquele dia como último contato. Antes ele ficava fora da fila de revisão.
+- Testes com o arquivo real do tutor (`exemplos/importar_tudo_ibge_2026-12-10.txt`): banco vazio, concurso já criado pelo bloco de estado e reimportação sem duplicar nada. O bloco que o app exporta bate com o do tutor.
+
 ## v0.5.1 — 2026-12-10
 
 ### Novidades

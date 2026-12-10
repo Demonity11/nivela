@@ -118,7 +118,7 @@ class JanelaPrincipal(QMainWindow):
         self.menu.setCurrentRow(self._indice(chave))
         tela = self.telas[chave]
         if chave == "importar":
-            tela.mostrar_aba(extra or "sessao")
+            tela.mostrar_aba(extra)
         elif chave == "concursos" and extra == "novo":
             tela.novo()
         elif chave == "conteudo" and extra.isdigit():
@@ -126,7 +126,7 @@ class JanelaPrincipal(QMainWindow):
 
     def importar_sessao(self):
         self.navegar("importar:sessao")
-        self.telas["importar"].sessao.abrir_dialogo()
+        self.telas["importar"].painel.abrir_dialogo()
 
     def _carregar_combo(self):
         self.combo.blockSignals(True)

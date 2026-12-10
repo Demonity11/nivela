@@ -1,31 +1,46 @@
-"""Importar vários blocos de uma vez (edital + várias sessões) numa colagem só.
+"""Importação única: aceita qualquer combinação de blocos numa colagem ou arquivo(s).
+
+Blocos reconhecidos: === EDITAL TUTOR v1 ===, === SESSAO TUTOR v1 ===, === ESTADO TUTOR … ===
+(cada um até === FIM ===), com qualquer texto entre eles. Ordem de aplicação:
+
+1. edital(is): cria ou completa o concurso, disciplinas e assuntos com nome;
+2. sessões, em ordem de data (a mesma sessão de novo substitui a anterior);
+3. bloco de estado: só quando NÃO há sessões no mesmo texto. Com sessões, ele é
+   ignorado, porque as sessões já reconstroem o histórico com mais detalhe.
 
 A prévia roda tudo de verdade dentro de uma transação e desfaz no fim: assim a prévia
-de cada sessão já enxerga o edital e as sessões anteriores (níveis "antes" corretos).
-A gravação repete os mesmos passos e confirma, tudo ou nada.
+de cada bloco já enxerga os anteriores (níveis "antes" corretos, concurso criado pelo
+edital etc.). A gravação repete os mesmos passos e confirma, tudo ou nada.
 """
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 
 from ..db import transacao
 from ..formats.edital import ler_edital
+from ..formats.estado import ler as ler_estado
 from ..formats.sessao import ErroFormato, ler_sessao
+from ..tempo import hoje as _hoje
 from . import edital as sed
+from . import estado as se
 from . import importar_sessao as si
 
 _RE_BLOCO = re.compile(
     r"===\s*(?P<tipo>EDITAL\s+TUTOR\s+v\d+|SESS[AÃ]O\s+TUTOR\s+v\d+|ESTADO\s+TUTOR[^=]*?)\s*===.*?===\s*FIM\s*===",
     re.IGNORECASE | re.DOTALL)
+ORDEM = {"edital": 0, "sessao": 1, "estado": 2}
+ROTULOS = {"edital": "Edital", "sessao": "Sessão", "estado": "Bloco de estado"}
 
 
 @dataclass
 class Item:
-    tipo: str                 # "edital" | "sessao"
+    tipo: str                 # "edital" | "sessao" | "estado"
     rotulo: str
-    previa: object = None     # PreviaEdital | Previa
+    previa: object = None     # PreviaEdital | Previa | PreviaEstado
     erros: list[str] = field(default_factory=list)
+    resumo: str = ""
 
 
 @dataclass
@@ -46,90 +61,149 @@ class Lote:
     def sessoes(self) -> int:
         return sum(1 for i in self.itens if i.tipo == "sessao")
 
+    @property
+    def concurso_nome(self) -> str | None:
+        """Nome final do concurso de destino (o edital pode renomear)."""
+        for i in self.itens:
+            if i.tipo == "edital" and i.previa is not None:
+                return i.previa.edital.concurso.get("nome") or i.previa.concurso_nome
+        return next((i.previa.concurso_nome for i in self.itens if i.previa is not None), None)
+
 
 def separar(texto: str) -> list[tuple[str, str]]:
-    """Devolve [(tipo, trecho)] na ordem em que aparecem no texto."""
+    """Devolve [(tipo, trecho)] na ordem em que aparecem no texto.
+
+    Sem marcadores, tenta reconhecer um JSON solto de sessão ou de edital.
+    """
     blocos = []
     for m in _RE_BLOCO.finditer(texto):
         t = m.group("tipo").upper()
         tipo = "edital" if t.startswith("EDITAL") else "estado" if t.startswith("ESTADO") else "sessao"
         blocos.append((tipo, m.group(0)))
+    if not blocos and texto.strip():
+        corpo = re.sub(r"^```(?:json)?\s*|\s*```$", "", texto.strip().lstrip("﻿"))
+        try:
+            dados = json.loads(corpo)
+        except ValueError:
+            return []
+        if isinstance(dados, dict):
+            if "id_sessao" in dados:
+                blocos.append(("sessao", corpo))
+            elif "disciplinas" in dados or "concurso" in dados:
+                blocos.append(("edital", corpo))
     return blocos
 
 
-def eh_multiplo(texto: str) -> bool:
-    """Há mais de um bloco, ou um edital junto de sessão: usar a importação múltipla."""
-    tipos = [t for t, _ in separar(texto)]
-    return len(tipos) > 1 or any(t != "sessao" for t in tipos)
+def _pct(a, q) -> str:
+    return f"{a / q:.0%}" if q else "—"
 
 
-def _tem_nome(trecho: str) -> bool:
-    e = ler_edital(trecho)
-    return bool(e.concurso.get("nome") or e.concurso.get("sigla"))
+def _resumo_edital(p) -> str:
+    e = p.edital
+    nomes = sum(1 for d in e.disciplinas for a in d.assuntos if a.nome) + sum(1 for d in e.disciplinas if d.nome)
+    partes = [f"{nomes} nomes", f"{len(e.disciplinas)} disciplinas", f"{e.total_assuntos} assuntos"]
+    if p.assuntos_novos:
+        partes.append(f"{len(p.assuntos_novos)} novos")
+    if p.campos:
+        partes.append(f"{len(p.campos)} dados do concurso")
+    if e.criterios:
+        partes.append(f"{len(e.criterios)} critérios de desempate")
+    return ", ".join(partes)
+
+
+def _resumo_sessao(p) -> str:
+    s = p.sessao
+    partes = [f"{len(s.lotes)} lote(s)", f"{p.total_questoes} questões",
+              f"{p.total_acertos} acertos ({_pct(p.total_acertos, p.total_questoes)})"]
+    if p.mudancas:
+        partes.append(f"{len(p.mudancas)} nível(is)")
+    if s.erros:
+        partes.append(f"{len(s.erros)} erro(s)")
+    if p.tem_divergencias:
+        partes.append(f"{sum(1 for m in p.mudancas if m.divergencias)} aviso(s)")
+    if p.ja_importada:
+        partes.append("substitui a já importada")
+    return ", ".join(partes)
+
+
+def _resumo_estado(p) -> str:
+    e = p.estado
+    partes = [f"{len(e.niveis)} assuntos", f"{len(p.mudancas)} nível(is) alterado(s)", f"{len(e.lidos)} lidos"]
+    if p.assuntos_novos:
+        partes.append(f"{len(p.assuntos_novos)} assuntos novos sem nome")
+    return ", ".join(partes)
+
+
+def _rodar(conn, blocos, concurso_padrao, gravar: bool, hoje) -> Lote:
+    lote = Lote([])
+    lidos: list[tuple[str, str, tuple]] = []   # (tipo, trecho, chave de ordem)
+    for tipo, trecho in blocos:
+        try:
+            if tipo == "edital":
+                ler_edital(trecho)
+                lidos.append((tipo, trecho, ()))
+            elif tipo == "sessao":
+                s = ler_sessao(trecho)
+                lidos.append((tipo, trecho, (s.data, s.id_sessao)))
+            else:
+                e = ler_estado(trecho)
+                lidos.append((tipo, trecho, (e.data,) if e.data else ()))
+        except ErroFormato as e:
+            lote.itens.append(Item(tipo, f"{ROTULOS[tipo]} (não lido)", None, e.mensagens))
+    if any(t == "sessao" for t, _, _ in lidos) and any(t == "estado" for t, _, _ in lidos):
+        lote.ignorados.append("O bloco de estado foi ignorado: as sessões do mesmo arquivo já reconstroem o "
+                              "histórico com mais detalhe. Use-o só para conferir o que o app exporta.")
+        lidos = [x for x in lidos if x[0] != "estado"]
+    lidos.sort(key=lambda x: (ORDEM[x[0]], x[2]))
+
+    for tipo, trecho, _ in lidos:
+        try:
+            if tipo == "edital":
+                c = ler_edital(trecho).concurso
+                p = sed.preparar(conn, trecho, None if (c.get("nome") or c.get("sigla")) else concurso_padrao)
+                nome = c.get("nome") or p.concurso_nome
+                rot = f"Edital · {nome}" if nome == p.concurso_nome else f"Edital · {p.concurso_nome} → {nome}"
+                lote.itens.append(Item("edital", rot, p, resumo=_resumo_edital(p)))
+                sed.aplicar(conn, p)
+            elif tipo == "sessao":
+                p = si.preparar(conn, trecho, concurso_padrao)
+                rot = f"Sessão {p.sessao.data.strftime('%d/%m')} ({p.sessao.id_sessao})"
+                lote.itens.append(Item("sessao", rot, p, resumo=_resumo_sessao(p)))
+                si.aplicar(conn, p, criar_assuntos=True, substituir=p.ja_importada)
+            else:
+                p = se.preparar_importacao(conn, trecho)
+                data = p.estado.data.strftime("%d/%m") if p.estado.data else "sem data"
+                lote.itens.append(Item("estado", f"Bloco de estado · {data}", p, resumo=_resumo_estado(p)))
+                se.aplicar_importacao(conn, p, hoje)
+        except (ErroFormato, si.ErroRegra) as e:
+            lote.itens.append(Item(tipo, ROTULOS[tipo], None, getattr(e, "mensagens", None) or [str(e)]))
+    if gravar and lote.tem_erros:
+        raise ErroFormato(["Há blocos com erro; nada foi gravado."])
+    return lote
 
 
 class _Desfazer(Exception):
     pass
 
 
-def _rodar(conn, blocos, concurso_padrao, gravar: bool) -> Lote:
-    lote = Lote([])
-    editais, sessoes = [], []
-    for tipo, trecho in blocos:
-        if tipo == "estado":
-            lote.ignorados.append("Bloco de estado ignorado: as sessões já trazem o histórico. "
-                                  "Se precisar dele, use a aba Bloco de estado.")
-            continue
-        try:
-            if tipo == "edital":
-                ler_edital(trecho)
-                editais.append(trecho)
-            else:
-                s = ler_sessao(trecho)
-                sessoes.append((s.data, s.id_sessao, trecho))
-        except ErroFormato as e:
-            rotulo = "Edital" if tipo == "edital" else "Sessão (não lida)"
-            lote.itens.append(Item(tipo, rotulo, None, e.mensagens))
-    sessoes.sort(key=lambda x: (x[0], x[1]))
-
-    for trecho in editais:
-        try:
-            p = sed.preparar(conn, trecho, concurso_padrao if len(editais) == 1 and not _tem_nome(trecho) else None)
-        except (ErroFormato, sed.ErroRegra) as e:
-            lote.itens.append(Item("edital", "Edital", None, getattr(e, "mensagens", None) or [str(e)]))
-            continue
-        lote.itens.append(Item("edital", f"Edital · {p.concurso_nome}", p))
-        sed.aplicar(conn, p)
-    for data, ident, trecho in sessoes:
-        try:
-            p = si.preparar(conn, trecho, concurso_padrao)
-        except (ErroFormato, si.ErroRegra) as e:
-            lote.itens.append(Item("sessao", f"Sessão {data.strftime('%d/%m/%Y')} ({ident})", None,
-                                   getattr(e, "mensagens", None) or [str(e)]))
-            continue
-        lote.itens.append(Item("sessao", f"Sessão {data.strftime('%d/%m/%Y')} ({ident})", p))
-        si.aplicar(conn, p, criar_assuntos=True, substituir=p.ja_importada)
-    if gravar and lote.tem_erros:
-        raise ErroFormato(["Há blocos com erro; nada foi gravado."])
-    return lote
-
-
-def previa(conn, texto: str, concurso_padrao: int | None = None) -> Lote:
+def previa(conn, texto: str, concurso_padrao: int | None = None, hoje=None) -> Lote:
     """Simula a importação completa e desfaz. Não grava nada."""
     blocos = separar(texto)
     if not blocos:
-        raise ErroFormato(["Não encontrei nenhum bloco (=== EDITAL TUTOR v1 ===, === SESSAO TUTOR v1 === …)."])
+        raise ErroFormato(["Não encontrei nenhum bloco do tutor. Os blocos começam com "
+                           "=== EDITAL TUTOR v1 ===, === SESSAO TUTOR v1 === ou === ESTADO TUTOR … === "
+                           "e terminam com === FIM ===."])
     resultado: list[Lote] = []
     try:
         with transacao(conn):
-            resultado.append(_rodar(conn, blocos, concurso_padrao, gravar=False))
+            resultado.append(_rodar(conn, blocos, concurso_padrao, False, hoje or _hoje()))
             raise _Desfazer
     except _Desfazer:
         pass
     return resultado[0]
 
 
-def gravar(conn, texto: str, concurso_padrao: int | None = None) -> Lote:
+def gravar(conn, texto: str, concurso_padrao: int | None = None, hoje=None) -> Lote:
     """Grava tudo numa transação só."""
     with transacao(conn):
-        return _rodar(conn, separar(texto), concurso_padrao, gravar=True)
+        return _rodar(conn, separar(texto), concurso_padrao, True, hoje or _hoje())

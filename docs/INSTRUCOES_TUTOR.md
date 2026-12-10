@@ -20,7 +20,9 @@ Há três tipos de texto:
 | **Bloco de estado** (`ESTADO TUTOR`) | uma vez para trazer o progresso, e a cada `parar` |
 | **Sessão** (`SESSAO TUTOR v1`) | a cada `parar` |
 
-**Vários blocos de uma vez:** o app aceita, numa colagem ou arquivo só, um edital e várias sessões, em qualquer ordem e com texto solto entre eles. Ele importa o edital primeiro e as sessões em ordem de data. Quando for entregar mais de um bloco (por exemplo, para reconstruir dias anteriores), **junte todos num único arquivo `.txt`**, e o aluno importa tudo de uma vez. Um bloco de estado no meio é ignorado pelo app nessa importação, porque as sessões já trazem o histórico.
+**Vários blocos de uma vez:** o app tem uma importação só, que aceita qualquer combinação de edital, sessões e bloco de estado, em qualquer ordem e com texto solto entre eles. Ele aplica o edital primeiro, depois as sessões em ordem de data, e por último o estado, que é ignorado quando há sessões no mesmo arquivo, porque elas já trazem o histórico. Quando for entregar mais de um bloco, **junte todos num único arquivo `.txt`**, e o aluno importa tudo de uma vez.
+
+**Sempre que puder, mande o edital junto.** O bloco de estado sozinho cria os assuntos só com o código, sem nome, sem ★ e sem nº de questões. O edital casa com o concurso pela `sigla`.
 
 ---
 

@@ -38,17 +38,17 @@ Anexe ou cole o arquivo [`docs/INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md) n
 
 ### 2. Importe o que o tutor gerou
 
-**Tudo de uma vez (recomendado):** em **Importar → Sessões**, clique em **Abrir arquivo(s)** e selecione todos os arquivos do tutor de uma vez (edital e sessões). Também dá para colar tudo junto no campo. O app importa o edital primeiro e depois as sessões em ordem de data, mostra uma prévia única e grava tudo num clique.
+Vá em **Importar** (Ctrl+I). Clique em **Abrir arquivo(s)** e selecione o arquivo do tutor, ou vários de uma vez, ou cole o texto no campo, ou arraste os arquivos para a tela. Não importa a combinação: **edital, sessões e bloco de estado** podem vir juntos, em qualquer ordem e com texto solto entre eles.
 
-**Ou só o estado atual:** se o tutor não tiver as sessões dos dias anteriores, importe o edital e, depois, o bloco de estado, como nos passos abaixo.
+A prévia mostra primeiro um resumo de cada bloco ("Edital: 35 nomes, 3 disciplinas, 32 assuntos"; "Sessão 08/12: 8 lotes, 52 questões…") e, embaixo, os detalhes. Clique em **Importar tudo**. O app aplica:
 
-#### Bloco de estado
-No Nivela, vá em **Importar → Bloco de estado**, cole o bloco, clique em **Analisar**, confira a prévia e clique em **Importar**. O app cria o concurso, as disciplinas e os assuntos a partir dos códigos (LP1 vai para a disciplina LP) e já define níveis, lidos e revisões.
+1. o **edital**, que cria ou completa o concurso: banca, data e horário, nota mínima, **nome de cada assunto**, nº de questões por disciplina, ★ e critérios de desempate;
+2. as **sessões**, em ordem de data. Reimportar uma sessão substitui a anterior;
+3. o **bloco de estado**, mas só se não houver sessões no mesmo arquivo. Com sessões, ele é ignorado, porque elas já reconstroem o histórico com mais detalhe.
 
-Se você está começando do zero, sem progresso, pule este passo e importe só o edital.
+Tudo é gravado de uma vez: se um bloco tiver erro, nada é gravado e a prévia mostra o problema.
 
-#### Edital
-Em **Importar → Edital (dados e nomes)**, cole o edital que o tutor gerou. O app completa o que faltava: nome do concurso, banca, data e horário da prova, **nome de cada assunto**, nº de questões por disciplina, assuntos ★ e critérios de desempate. Os níveis não mudam.
+> Importou só o bloco de estado? Os assuntos ficam só com o código, e o Início mostra um aviso. Importe o edital depois: ele casa com o concurso pela sigla (ex.: `IBGE`), renomeia, preenche os nomes e não mexe nos níveis.
 
 ### 3. Confira
 - **Início:** dias para a prova, progresso, mapa de níveis (com código e nome de cada assunto), revisões de hoje e o próximo assunto a estudar.
@@ -76,7 +76,7 @@ Importar o mesmo dia de novo pergunta se deve substituir. Nada fica duplicado.
 | Concursos | Ctrl+2 | Vários concursos ao mesmo tempo: criar, editar, arquivar e escolher o ativo |
 | Edital e conteúdo | Ctrl+3 | Disciplinas e assuntos: nome, ★, meta, páginas, lido, nível manual |
 | Desempenho | Ctrl+4 | Questões feitas, acerto e acerto firme: geral, por disciplina (com volume × peso na prova e erros A–D), por assunto, por semana, primeiro contato × revisão e reais × geradas |
-| Importar | Ctrl+I | Sessões (uma ou várias, com ou sem edital), bloco de estado e edital |
+| Importar | Ctrl+I | Qualquer combinação de edital, sessões e bloco de estado, de um ou vários arquivos |
 | Exportar | Ctrl+E | Bloco de estado para o chat, backups |
 | Configurações | Ctrl+, | Tema claro/escuro, backups, atualizações, pasta de dados |
 

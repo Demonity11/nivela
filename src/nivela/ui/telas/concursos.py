@@ -51,7 +51,11 @@ class DialogoConcurso(QDialog):
         for k in STATUS:
             self.status.addItem(NOMES_STATUS[k], k)
         self.desempate = QLineEdit()
-        self.desempate.setPlaceholderText("Siglas na ordem do edital, ex.: CT, LP")
+        self.desempate.setPlaceholderText("Siglas na ordem do edital, ex.: CT, MAT")
+        self.criterios = rotulo("", "suave", quebra=True)
+        self.dias = rotulo("", "suave")
+        self.data_prova.edit.dateChanged.connect(lambda _: self._mostrar_dias())
+        self.data_prova.check.toggled.connect(lambda _: self._mostrar_dias())
         self.desempate.setToolTip("Disciplinas cujo 'maior nota em…' é critério de desempate.\n"
                                   "Elas vencem os empates na prioridade do que estudar.")
         self.obs = QPlainTextEdit()
@@ -64,6 +68,7 @@ class DialogoConcurso(QDialog):
         form.addRow("Banca", self.banca)
         form.addRow("Escolaridade", self.escolaridade)
         form.addRow("Data da prova", self.data_prova)
+        form.addRow("", self.dias)
         form.addRow("Horário", self.hora)
         form.addRow("Duração", self.duracao)
         form.addRow("Total de questões", self.total)
@@ -72,6 +77,7 @@ class DialogoConcurso(QDialog):
         form.addRow("Meta de nota", self.meta)
         form.addRow("", self.desconto)
         form.addRow("Desempate por disciplina", self.desempate)
+        form.addRow("", self.criterios)
         form.addRow("Link do edital", self.link)
         form.addRow("Situação", self.status)
         form.addRow("Observações", self.obs)
@@ -108,7 +114,21 @@ class DialogoConcurso(QDialog):
         i = self.status.findData(c["status"])
         self.status.setCurrentIndex(max(i, 0))
         self.obs.setPlainText(c["observacoes"] or "")
-        self.desempate.setText(", ".join(sc.siglas_desempate(self.ctx.conn, c["id"])))
+        self._desempate_inicial = ", ".join(sc.siglas_desempate(self.ctx.conn, c["id"]))
+        self.desempate.setText(self._desempate_inicial)
+        crit = sc.criterios_desempate(self.ctx.conn, c["id"])
+        self.criterios.setText("Critérios do edital, na ordem: " + "; ".join(
+            f"{i}. {d}" for i, (d, _) in enumerate(crit, 1)) if crit else "Nenhum critério cadastrado ainda.")
+        self._mostrar_dias()
+
+    def _mostrar_dias(self):
+        from ...tempo import de_iso, hoje
+        v = self.data_prova.valor()
+        if not v:
+            self.dias.setText("")
+            return
+        n = (de_iso(v) - hoje()).days
+        self.dias.setText(f"faltam {n} dias" if n > 0 else "é hoje" if n == 0 else f"foi há {-n} dias")
 
     def campos(self) -> dict:
         t = lambda w: w.text().strip() or None
@@ -133,6 +153,10 @@ class DialogoConcurso(QDialog):
             cid = executar(self, sc.criar_concurso, conn, campos)
             ok = cid is not None
         if not ok:
+            return
+        texto_desempate = ", ".join(x.strip().upper() for x in self.desempate.text().split(",") if x.strip())
+        if texto_desempate == getattr(self, "_desempate_inicial", ""):
+            self.accept()
             return
         desc = executar(self, sc.definir_desempate, conn, cid, self.desempate.text().split(","))
         if desc:

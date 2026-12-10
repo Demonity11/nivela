@@ -176,19 +176,39 @@ def siglas_desempate(conn, concurso_id: int) -> list[str]:
         "WHERE c.concurso_id=? ORDER BY c.ordem", (concurso_id,))]
 
 
+def criterios_desempate(conn, concurso_id: int) -> list[tuple[str, str | None]]:
+    """Todos os critérios, na ordem: (descrição, sigla da disciplina ou None)."""
+    return [(r[0], r[1]) for r in conn.execute(
+        "SELECT c.descricao, d.sigla FROM criterio_desempate c LEFT JOIN disciplina d ON d.id=c.disciplina_id "
+        "WHERE c.concurso_id=? ORDER BY c.ordem, c.id", (concurso_id,))]
+
+
 def definir_desempate(conn, concurso_id: int, siglas: list[str]) -> list[str]:
-    """Grava 'maior nota em <disciplina>' na ordem dada. Devolve siglas desconhecidas."""
+    """Troca os critérios 'maior nota em <disciplina>' pela lista dada, mantendo os outros critérios
+    (idade, jurado…) e as posições originais. Devolve siglas desconhecidas."""
     desconhecidas = []
+    novas = []
+    for s in (x.strip().upper() for x in siglas if x.strip()):
+        d = rt.disciplina_por_sigla(conn, concurso_id, s)
+        if d is None:
+            desconhecidas.append(s)
+        else:
+            novas.append(d)
     with transacao(conn):
+        antigas = conn.execute("SELECT id, ordem, descricao, disciplina_id FROM criterio_desempate "
+                               "WHERE concurso_id=? AND disciplina_id IS NOT NULL ORDER BY ordem, id",
+                               (concurso_id,)).fetchall()
+        desc_antiga = {r["disciplina_id"]: r["descricao"] for r in antigas}
+        vagas = [r["ordem"] for r in antigas]
+        maior = conn.execute("SELECT COALESCE(MAX(ordem), -1) FROM criterio_desempate WHERE concurso_id=?",
+                             (concurso_id,)).fetchone()[0]
         conn.execute("DELETE FROM criterio_desempate WHERE concurso_id=? AND disciplina_id IS NOT NULL",
                      (concurso_id,))
-        for i, s in enumerate(x.strip().upper() for x in siglas if x.strip()):
-            d = rt.disciplina_por_sigla(conn, concurso_id, s)
-            if d is None:
-                desconhecidas.append(s)
-                continue
+        for i, d in enumerate(novas):
+            ordem = vagas[i] if i < len(vagas) else maior + 1 + i
             conn.execute("INSERT INTO criterio_desempate (concurso_id, ordem, descricao, disciplina_id) "
-                         "VALUES (?,?,?,?)", (concurso_id, i, f"Maior nota em {d['nome']}", d["id"]))
+                         "VALUES (?,?,?,?)", (concurso_id, ordem,
+                                              desc_antiga.get(d["id"], f"Maior nota em {d['nome']}"), d["id"]))
     return desconhecidas
 
 

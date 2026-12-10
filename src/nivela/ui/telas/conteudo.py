@@ -204,6 +204,13 @@ class TelaConteudo(TelaBase):
         lay.addLayout(barra)
         self._barra_widgets = [barra.itemAt(i).widget() for i in range(barra.count()) if barra.itemAt(i).widget()]
 
+        self.aviso = QHBoxLayout()
+        self.txt_aviso = rotulo("", "aviso", quebra=True)
+        self.b_aviso = botao("Importar edital", None, "Traz nomes, nº de questões, ★ e dados da prova",
+                             lambda: ctx.navegar.emit("importar"))
+        self.aviso.addWidget(self.txt_aviso, 1)
+        self.aviso.addWidget(self.b_aviso)
+        lay.addLayout(self.aviso)
         self.arvore = QTreeWidget()
         self.arvore.setColumnCount(8)
         self.arvore.setHeaderLabels(["Código", "Nome", "Nível", "Meta", "★", "Questões", "Páginas", "Lido"])
@@ -233,6 +240,8 @@ class TelaConteudo(TelaBase):
         for w in self._barra_widgets:
             w.setVisible(tem)
         if not tem:
+            self.txt_aviso.setVisible(False)
+            self.b_aviso.setVisible(False)
             return
         c = self.ctx.concurso
         self.titulo.setText(f"Edital e conteúdo · {c['nome']}")
@@ -285,6 +294,12 @@ class TelaConteudo(TelaBase):
             self._selecionar_depois = None
         self.resumo.setText(f"{self.arvore.topLevelItemCount()} disciplinas · {total} assuntos. "
                             "Dê dois cliques para editar.")
+        sem_nome = sum(1 for lst in por_disc.values() for a in lst if not a["nome"])
+        mostrar = bool(total) and sem_nome * 2 >= total
+        self.txt_aviso.setText(f"⚠ {sem_nome} de {total} assuntos estão só com o código. Importe o edital do "
+                               "tutor para preencher nomes, nº de questões e ★ de uma vez.")
+        self.txt_aviso.setVisible(mostrar)
+        self.b_aviso.setVisible(mostrar)
         self._filtrar(self.filtro.text())
         self._botoes()
 

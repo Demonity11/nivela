@@ -31,8 +31,9 @@ def colagem():
 
 def test_separar(colagem):
     assert [t for t, _ in im.separar(colagem)] == ["edital", "sessao", "sessao", "estado"]
-    assert im.eh_multiplo(colagem)
-    assert not im.eh_multiplo(sessao("a", "2026-12-07"))
+    assert [t for t, _ in im.separar(sessao("a", "2026-12-07"))] == ["sessao"]
+    corpo = sessao("a", "2026-12-07").split("\n")[1]   # JSON solto, sem marcadores
+    assert [t for t, _ in im.separar(corpo)] == ["sessao"]
 
 
 def test_previa_nao_grava(conn, colagem):

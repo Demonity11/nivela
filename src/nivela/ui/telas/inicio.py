@@ -20,10 +20,9 @@ class TelaInicio(TelaBase):
 
         self.vazio = EstadoVazio(
             "Bem-vindo ao Nivela",
-            "Importe o bloco de estado que o tutor gerou (cria o concurso e os assuntos pelos códigos) "
-            "e depois o edital (nomes, nº de questões e dados da prova). Ou cadastre tudo à mão.",
-            [("Importar bloco de estado", lambda: ctx.navegar.emit("importar:estado")),
-             ("Importar edital", lambda: ctx.navegar.emit("importar:edital")),
+            "Importe o que o tutor gerou: o edital (dados da prova e nomes dos assuntos) e as sessões ou o "
+            "bloco de estado. Pode ser tudo num arquivo só. Ou cadastre o concurso à mão.",
+            [("Importar arquivos do tutor", lambda: ctx.navegar.emit("importar")),
              ("Cadastrar concurso", lambda: ctx.navegar.emit("concursos:novo"))])
         self.pilha.addWidget(self.vazio)
 
@@ -47,6 +46,15 @@ class TelaInicio(TelaBase):
         cab.addWidget(botao("⬆  Bloco de estado", None, "Ctrl+E",
                             lambda: ctx.navegar.emit("exportar")), 0, Qt.AlignTop)
         lay.addLayout(cab)
+
+        self.aviso_nomes = Card()
+        self.aviso_nomes.setToolTip("O bloco de estado só traz códigos. O edital traz nomes, nº de questões e ★.")
+        linha_av = QHBoxLayout()
+        self.txt_aviso = rotulo("", "aviso", quebra=True)
+        linha_av.addWidget(self.txt_aviso, 1)
+        linha_av.addWidget(botao("Importar edital", "primario", None, lambda: ctx.navegar.emit("importar")))
+        self.aviso_nomes.corpo.addLayout(linha_av)
+        lay.addWidget(self.aviso_nomes)
 
         kpis = QGridLayout()
         kpis.setSpacing(12)
@@ -124,6 +132,18 @@ class TelaInicio(TelaBase):
         self.k_horas.definir(f"{d.horas_semana:g} h".replace(".", ","))
         self.k_seq.definir(f"{d.sequencia} dia{'s' if d.sequencia != 1 else ''}")
 
+        todos = [a for disc in d.mapa for a in disc.assuntos]
+        sem_nome = sum(1 for a in todos if not a.nome)
+        sem_questoes = [disc.sigla for disc in d.mapa if not disc.n_questoes]
+        self.aviso_nomes.setVisible(bool(todos) and (sem_nome * 2 >= len(todos) or bool(sem_questoes)))
+        partes = []
+        if sem_nome:
+            partes.append(f"{sem_nome} de {len(todos)} assuntos estão sem nome")
+        if sem_questoes:
+            partes.append(f"sem nº de questões em {', '.join(sem_questoes)} (a prioridade fica imprecisa)")
+        frase = "; ".join(partes)
+        self.txt_aviso.setText("⚠ " + frase[:1].upper() + frase[1:] + ". Importe o edital (EDITAL TUTOR v1) "
+                               "para completar.")
         self.mapa.definir(d.mapa)
 
         self._limpar(self.lista_fila)

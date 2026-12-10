@@ -1,0 +1,1225 @@
+=== EDITAL TUTOR v1 ===
+{
+  "versao": 1,
+  "concurso": {
+    "nome": "IBGE Recenseador 2027",
+    "sigla": "IBGE",
+    "orgao": "IBGE",
+    "cargo": "Recenseador",
+    "banca": "Cesgranrio",
+    "escolaridade": "Fundamental",
+    "data_prova": "2027-01-31",
+    "hora_prova": "13:00",
+    "duracao_min": 240,
+    "total_questoes": 60,
+    "alternativas": 5,
+    "nota_minima": 18,
+    "meta_nota": 48,
+    "observacoes": "PSS Recenseador, Censo Agropecuário, Florestal e Aquícola. Edital 03/2026. Mínimo de 18 pontos no total e de 1 ponto em cada disciplina. Desconto por erro não encontrado nos itens 10 e 11 (conferir no edital). Meta provisória de 48.",
+    "criterios_desempate": [
+      "Idade igual ou superior a 60 anos",
+      {
+        "descricao": "Maior nota em Conhecimentos Técnicos",
+        "disciplina": "CT"
+      },
+      {
+        "descricao": "Maior nota em Matemática",
+        "disciplina": "MAT"
+      },
+      "Ter exercido a função de jurado",
+      "Maior idade"
+    ],
+    "datas": [
+      {
+        "tipo": "prova",
+        "data": "2027-01-31",
+        "descricao": "13h às 17h"
+      },
+      {
+        "tipo": "gabarito",
+        "data": "2027-02-01",
+        "descricao": "Gabarito preliminar"
+      },
+      {
+        "tipo": "recursos",
+        "data": "2027-02-02",
+        "descricao": "Recursos de 02 a 03/02/2027"
+      },
+      {
+        "tipo": "resultado preliminar",
+        "data": "2027-03-05"
+      },
+      {
+        "tipo": "resultado",
+        "data": "2027-04-30",
+        "descricao": "Resultado final"
+      }
+    ]
+  },
+  "disciplinas": [
+    {
+      "sigla": "LP",
+      "nome": "Língua Portuguesa",
+      "questoes": 15,
+      "minimo": 1,
+      "assuntos": [
+        {
+          "codigo": "LP1",
+          "nome": "Compreensão de texto"
+        },
+        {
+          "codigo": "LP2",
+          "nome": "Significação das palavras"
+        },
+        {
+          "codigo": "LP3",
+          "nome": "Pontuação e estrutura de frases"
+        },
+        {
+          "codigo": "LP4",
+          "nome": "Ortografia e acentuação"
+        },
+        {
+          "codigo": "LP5",
+          "nome": "Classes das palavras"
+        },
+        {
+          "codigo": "LP6",
+          "nome": "Concordância nominal e verbal"
+        },
+        {
+          "codigo": "LP7",
+          "nome": "Regência nominal e verbal"
+        },
+        {
+          "codigo": "LP8",
+          "nome": "Verbos e vozes verbais"
+        },
+        {
+          "codigo": "LP9",
+          "nome": "Emprego dos pronomes"
+        }
+      ]
+    },
+    {
+      "sigla": "MAT",
+      "nome": "Matemática",
+      "questoes": 15,
+      "minimo": 1,
+      "assuntos": [
+        {
+          "codigo": "MAT1",
+          "nome": "Números naturais, múltiplos e divisores"
+        },
+        {
+          "codigo": "MAT2",
+          "nome": "Inteiros e racionais"
+        },
+        {
+          "codigo": "MAT3",
+          "nome": "Razão, proporção, regra de três e porcentagem"
+        },
+        {
+          "codigo": "MAT4",
+          "nome": "Equações do 1º grau"
+        },
+        {
+          "codigo": "MAT5",
+          "nome": "Medidas e conversões"
+        },
+        {
+          "codigo": "MAT6",
+          "nome": "Áreas, perímetros e volumes"
+        },
+        {
+          "codigo": "MAT7",
+          "nome": "Tabelas, gráficos e quadros"
+        },
+        {
+          "codigo": "MAT8",
+          "nome": "Mapas, croquis e esquemas"
+        }
+      ]
+    },
+    {
+      "sigla": "CT",
+      "nome": "Conhecimentos Técnicos",
+      "questoes": 30,
+      "minimo": 1,
+      "assuntos": [
+        {
+          "codigo": "CT1",
+          "nome": "O IBGE",
+          "paginas": "4-5"
+        },
+        {
+          "codigo": "CT2",
+          "nome": "O Censo Agropecuário, Florestal e Aquícola",
+          "paginas": "6-7"
+        },
+        {
+          "codigo": "CT3",
+          "nome": "O 12º Censo Agropecuário",
+          "paginas": "8-10"
+        },
+        {
+          "codigo": "CT4",
+          "nome": "Estrutura organizacional censitária",
+          "paginas": "11-19"
+        },
+        {
+          "codigo": "CT5",
+          "nome": "Instrumentos de trabalho",
+          "paginas": "20-22"
+        },
+        {
+          "codigo": "CT6",
+          "nome": "Navegação para o trabalho em campo",
+          "paginas": "23-31"
+        },
+        {
+          "codigo": "CT7",
+          "nome": "Divisão político-administrativa",
+          "paginas": "32-34"
+        },
+        {
+          "codigo": "CT8",
+          "nome": "Estruturas territoriais",
+          "paginas": "35-38"
+        },
+        {
+          "codigo": "CT9",
+          "nome": "Estruturas territoriais de PCTs",
+          "paginas": "39-42"
+        },
+        {
+          "codigo": "CT10",
+          "nome": "Endereço",
+          "paginas": "43-47"
+        },
+        {
+          "codigo": "CT11",
+          "nome": "Coordenadas geográficas",
+          "paginas": "48-50"
+        },
+        {
+          "codigo": "CT12",
+          "nome": "Estabelecimento agropecuário",
+          "paginas": "51-56",
+          "estrela": true
+        },
+        {
+          "codigo": "CT13",
+          "nome": "Produtores sem área",
+          "paginas": "57-58",
+          "estrela": true
+        },
+        {
+          "codigo": "CT14",
+          "nome": "Situações especiais",
+          "paginas": "59-66",
+          "estrela": true
+        },
+        {
+          "codigo": "CT15",
+          "nome": "Encerramento",
+          "paginas": "67-68"
+        }
+      ]
+    }
+  ]
+}
+=== FIM ===
+
+=== SESSAO TUTOR v1 ===
+{
+  "versao": 1,
+  "id_sessao": "ibge-recenseador-2026-12-07",
+  "concurso": "IBGE Recenseador 2027",
+  "data": "2026-12-07",
+  "tipo_dia": "normal",
+  "lidos": [],
+  "lotes": [
+    {
+      "tipo": "diagnostico",
+      "assuntos": [
+        "LP1",
+        "LP2",
+        "LP4",
+        "LP6",
+        "LP9",
+        "MAT6",
+        "MAT3",
+        "MAT8",
+        "MAT4",
+        "MAT7"
+      ],
+      "questoes": 10,
+      "acertos": 7,
+      "acertos_duvida": 0,
+      "acertos_chute": 0,
+      "pegadinhas": false,
+      "origem": {
+        "reais": 0,
+        "geradas": 10,
+        "provas": []
+      },
+      "respostas": [
+        {
+          "n": 1,
+          "assunto": "LP1",
+          "resposta": "B",
+          "gabarito": "B",
+          "confianca": "certo"
+        },
+        {
+          "n": 2,
+          "assunto": "LP2",
+          "resposta": "E",
+          "gabarito": "A",
+          "confianca": "duvida",
+          "tipo_erro": "A"
+        },
+        {
+          "n": 3,
+          "assunto": "LP4",
+          "resposta": "E",
+          "gabarito": "C",
+          "confianca": "duvida",
+          "tipo_erro": "A"
+        },
+        {
+          "n": 4,
+          "assunto": "LP6",
+          "resposta": "E",
+          "gabarito": "E",
+          "confianca": "certo"
+        },
+        {
+          "n": 5,
+          "assunto": "LP9",
+          "resposta": "A",
+          "gabarito": "D",
+          "confianca": "duvida",
+          "tipo_erro": "A"
+        },
+        {
+          "n": 6,
+          "assunto": "MAT6",
+          "resposta": "B",
+          "gabarito": "B",
+          "confianca": "certo"
+        },
+        {
+          "n": 7,
+          "assunto": "MAT3",
+          "resposta": "D",
+          "gabarito": "D",
+          "confianca": "certo"
+        },
+        {
+          "n": 8,
+          "assunto": "MAT8",
+          "resposta": "C",
+          "gabarito": "C",
+          "confianca": "certo"
+        },
+        {
+          "n": 9,
+          "assunto": "MAT4",
+          "resposta": "C",
+          "gabarito": "C",
+          "confianca": "certo"
+        },
+        {
+          "n": 10,
+          "assunto": "MAT7",
+          "resposta": "C",
+          "gabarito": "C",
+          "confianca": "certo"
+        }
+      ]
+    }
+  ],
+  "erros": [
+    {
+      "assunto": "LP2",
+      "tipo": "A",
+      "regra": "Subsistência = sustento do produtor e da família",
+      "fonte": "diagnóstico Q2",
+      "recorrente": false
+    },
+    {
+      "assunto": "LP4",
+      "tipo": "A",
+      "regra": "Paroxítonas com ditongo aberto ei/oi não têm acento (ideia, jiboia); oxítonas mantêm (herói)",
+      "fonte": "diagnóstico Q3",
+      "recorrente": false
+    },
+    {
+      "assunto": "LP9",
+      "tipo": "A",
+      "regra": "Não se inicia frase com pronome átono; palavras negativas e 'que' atraem o pronome (próclise)",
+      "fonte": "diagnóstico Q5",
+      "recorrente": false
+    }
+  ],
+  "niveis": [
+    {
+      "assunto": "LP1",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "diagnóstico: acertou"
+    },
+    {
+      "assunto": "LP6",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "diagnóstico: acertou"
+    },
+    {
+      "assunto": "LP2",
+      "antes": 0,
+      "depois": 1,
+      "motivo": "diagnóstico: errou"
+    },
+    {
+      "assunto": "LP4",
+      "antes": 0,
+      "depois": 1,
+      "motivo": "diagnóstico: errou"
+    },
+    {
+      "assunto": "LP9",
+      "antes": 0,
+      "depois": 1,
+      "motivo": "diagnóstico: errou"
+    },
+    {
+      "assunto": "MAT3",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "diagnóstico: acertou"
+    },
+    {
+      "assunto": "MAT4",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "diagnóstico: acertou"
+    },
+    {
+      "assunto": "MAT5",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "diagnóstico: Q6 (conversão m² → hectare), registrada em MAT6"
+    },
+    {
+      "assunto": "MAT6",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "diagnóstico: acertou"
+    },
+    {
+      "assunto": "MAT7",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "diagnóstico: acertou"
+    },
+    {
+      "assunto": "MAT8",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "diagnóstico: acertou"
+    }
+  ],
+  "revisoes_agendadas": [
+    {
+      "assunto": "LP2",
+      "data": "2026-12-12"
+    },
+    {
+      "assunto": "LP4",
+      "data": "2026-12-12"
+    },
+    {
+      "assunto": "LP6",
+      "data": "2026-12-12"
+    },
+    {
+      "assunto": "LP9",
+      "data": "2026-12-12"
+    },
+    {
+      "assunto": "MAT3",
+      "data": "2026-12-12"
+    },
+    {
+      "assunto": "MAT4",
+      "data": "2026-12-12"
+    },
+    {
+      "assunto": "MAT5",
+      "data": "2026-12-12"
+    },
+    {
+      "assunto": "MAT6",
+      "data": "2026-12-12"
+    },
+    {
+      "assunto": "MAT7",
+      "data": "2026-12-12"
+    },
+    {
+      "assunto": "MAT8",
+      "data": "2026-12-12"
+    }
+  ],
+  "simulados": [],
+  "questoes_banco_usadas": [],
+  "observacoes": "Diagnóstico de LP e MAT com 10 questões geradas: LP 2/5, MAT 5/5."
+}
+=== FIM ===
+
+=== SESSAO TUTOR v1 ===
+{
+  "versao": 1,
+  "id_sessao": "ibge-recenseador-2026-12-08",
+  "concurso": "IBGE Recenseador 2027",
+  "data": "2026-12-08",
+  "tipo_dia": "normal",
+  "lidos": [
+    "CT12",
+    "CT13",
+    "CT14",
+    "CT4"
+  ],
+  "lotes": [
+    {
+      "tipo": "lote",
+      "assuntos": [
+        "CT12"
+      ],
+      "questoes": 8,
+      "acertos": 7,
+      "acertos_duvida": 0,
+      "acertos_chute": 0,
+      "pegadinhas": true,
+      "origem": {
+        "reais": 0,
+        "geradas": 8,
+        "provas": []
+      },
+      "respostas": [
+        {
+          "n": 1,
+          "assunto": "CT12",
+          "resposta": "A",
+          "gabarito": "B",
+          "confianca": "duvida",
+          "tipo_erro": "A"
+        }
+      ]
+    },
+    {
+      "tipo": "lote",
+      "assuntos": [
+        "CT13"
+      ],
+      "questoes": 4,
+      "acertos": 4,
+      "acertos_duvida": 0,
+      "acertos_chute": 0,
+      "pegadinhas": false,
+      "origem": {
+        "reais": 0,
+        "geradas": 4,
+        "provas": []
+      },
+      "respostas": []
+    },
+    {
+      "tipo": "lote",
+      "assuntos": [
+        "CT14"
+      ],
+      "questoes": 6,
+      "acertos": 5,
+      "acertos_duvida": 0,
+      "acertos_chute": 0,
+      "pegadinhas": true,
+      "origem": {
+        "reais": 0,
+        "geradas": 6,
+        "provas": []
+      },
+      "respostas": [
+        {
+          "n": 2,
+          "assunto": "CT14",
+          "resposta": "D",
+          "gabarito": "A",
+          "confianca": "duvida",
+          "tipo_erro": "A"
+        }
+      ]
+    },
+    {
+      "tipo": "lote",
+      "assuntos": [
+        "CT14"
+      ],
+      "questoes": 6,
+      "acertos": 5,
+      "acertos_duvida": 0,
+      "acertos_chute": 0,
+      "pegadinhas": true,
+      "origem": {
+        "reais": 0,
+        "geradas": 6,
+        "provas": []
+      },
+      "respostas": [
+        {
+          "n": 5,
+          "assunto": "CT14",
+          "resposta": "E",
+          "gabarito": "C",
+          "confianca": "certo",
+          "tipo_erro": "B"
+        }
+      ]
+    },
+    {
+      "tipo": "lote",
+      "assuntos": [
+        "LP1"
+      ],
+      "questoes": 6,
+      "acertos": 4,
+      "acertos_duvida": 0,
+      "acertos_chute": 0,
+      "pegadinhas": false,
+      "origem": {
+        "reais": 6,
+        "geradas": 0,
+        "provas": [
+          "FGV 2021 Tipo1"
+        ]
+      },
+      "respostas": [
+        {
+          "n": 1,
+          "assunto": "LP1",
+          "resposta": "A",
+          "gabarito": "B",
+          "confianca": "certo",
+          "tipo_erro": "C"
+        },
+        {
+          "n": 2,
+          "assunto": "LP1",
+          "resposta": "C",
+          "gabarito": "A",
+          "confianca": "certo",
+          "tipo_erro": "C"
+        }
+      ]
+    },
+    {
+      "tipo": "lote",
+      "assuntos": [
+        "MAT1"
+      ],
+      "questoes": 5,
+      "acertos": 4,
+      "acertos_duvida": 1,
+      "acertos_chute": 0,
+      "pegadinhas": true,
+      "origem": {
+        "reais": 5,
+        "geradas": 0,
+        "provas": [
+          "FGV 2017 Tipo1",
+          "IBADE 2019 X",
+          "FGV 2021 Tipo1"
+        ]
+      },
+      "respostas": [
+        {
+          "n": 2,
+          "assunto": "MAT1",
+          "resposta": "A",
+          "gabarito": "B",
+          "confianca": "certo",
+          "tipo_erro": "C"
+        }
+      ]
+    },
+    {
+      "tipo": "lote",
+      "assuntos": [
+        "CT4"
+      ],
+      "questoes": 7,
+      "acertos": 7,
+      "acertos_duvida": 1,
+      "acertos_chute": 0,
+      "pegadinhas": false,
+      "origem": {
+        "reais": 5,
+        "geradas": 2,
+        "provas": [
+          "FGV 2021 Tipo1",
+          "IBADE 2019 X",
+          "FGV 2017 Tipo1"
+        ]
+      },
+      "respostas": []
+    },
+    {
+      "tipo": "lote",
+      "assuntos": [
+        "LP5"
+      ],
+      "questoes": 10,
+      "acertos": 9,
+      "acertos_duvida": 4,
+      "acertos_chute": 0,
+      "pegadinhas": true,
+      "origem": {
+        "reais": 9,
+        "geradas": 1,
+        "provas": [
+          "Cesgranrio 2009",
+          "Cesgranrio 2010 Branca",
+          "FGV 2017 Tipo1",
+          "IBADE 2019 X"
+        ]
+      },
+      "respostas": [
+        {
+          "n": 8,
+          "assunto": "LP5",
+          "resposta": "E",
+          "gabarito": "A",
+          "confianca": "duvida",
+          "tipo_erro": "A"
+        }
+      ]
+    }
+  ],
+  "erros": [
+    {
+      "assunto": "CT12",
+      "tipo": "A",
+      "regra": "Data de referência 31/12/2026 e período 01/01 a 31/12/2026; a coleta é em 2027",
+      "fonte": "apostila p. 51",
+      "recorrente": false
+    },
+    {
+      "assunto": "CT14",
+      "tipo": "A",
+      "regra": "Boitel sem animais próprios: os animais são contados no estabelecimento do dono",
+      "fonte": "apostila p. 59",
+      "recorrente": false
+    },
+    {
+      "assunto": "CT14",
+      "tipo": "B",
+      "regra": "A sede decide o setor e o município; sem sede, a maior parte das terras",
+      "fonte": "apostila p. 61",
+      "recorrente": false
+    },
+    {
+      "assunto": "LP1",
+      "tipo": "C",
+      "regra": "Em frase figurada, buscar o que o objeto representa (casca de banana = perigo)",
+      "fonte": "FGV 2021 Q1",
+      "recorrente": false
+    },
+    {
+      "assunto": "LP1",
+      "tipo": "C",
+      "regra": "Duas expressões que se contradizem revelam o sentido (semanalmente x de 15 em 15 dias = atraso)",
+      "fonte": "FGV 2021 Q2",
+      "recorrente": false
+    },
+    {
+      "assunto": "MAT1",
+      "tipo": "C",
+      "regra": "MDC = tamanho do grupo; nº de grupos = total ÷ MDC",
+      "fonte": "FGV 2017 Q24",
+      "recorrente": false
+    },
+    {
+      "assunto": "LP5",
+      "tipo": "A",
+      "regra": "Posição do adjetivo muda o sentido e a classe (vários motivos x motivos vários)",
+      "fonte": "FGV 2017 Q9",
+      "recorrente": false
+    }
+  ],
+  "niveis": [
+    {
+      "assunto": "CT12",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "lido + 7/8 no primeiro lote"
+    },
+    {
+      "assunto": "CT13",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "lido + 4/4 no primeiro lote"
+    },
+    {
+      "assunto": "CT14",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "lido + 5/6 e 5/6"
+    },
+    {
+      "assunto": "CT4",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "lido + 7/7, 1 com dúvida"
+    },
+    {
+      "assunto": "MAT1",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "4/5 no primeiro lote"
+    },
+    {
+      "assunto": "LP5",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "9/10, 4 com dúvida"
+    }
+  ],
+  "revisoes_agendadas": [
+    {
+      "assunto": "CT4",
+      "data": "2026-12-13"
+    },
+    {
+      "assunto": "CT12",
+      "data": "2026-12-13"
+    },
+    {
+      "assunto": "CT13",
+      "data": "2026-12-13"
+    },
+    {
+      "assunto": "CT14",
+      "data": "2026-12-13"
+    },
+    {
+      "assunto": "LP1",
+      "data": "2026-12-13"
+    },
+    {
+      "assunto": "LP5",
+      "data": "2026-12-13"
+    },
+    {
+      "assunto": "MAT1",
+      "data": "2026-12-13"
+    }
+  ],
+  "simulados": [],
+  "questoes_banco_usadas": [
+    {
+      "prova": "FGV 2021 Tipo1",
+      "numeros": [
+        1,
+        2,
+        3,
+        4,
+        8,
+        10
+      ],
+      "assunto": "LP1"
+    },
+    {
+      "prova": "FGV 2017 Tipo1",
+      "numeros": [
+        22,
+        24
+      ],
+      "assunto": "MAT1"
+    },
+    {
+      "prova": "IBADE 2019 X",
+      "numeros": [
+        16,
+        20
+      ],
+      "assunto": "MAT1"
+    },
+    {
+      "prova": "FGV 2021 Tipo1",
+      "numeros": [
+        18
+      ],
+      "assunto": "MAT1"
+    },
+    {
+      "prova": "FGV 2021 Tipo1",
+      "numeros": [
+        29
+      ],
+      "assunto": "CT4"
+    },
+    {
+      "prova": "IBADE 2019 X",
+      "numeros": [
+        42,
+        44
+      ],
+      "assunto": "CT4"
+    },
+    {
+      "prova": "FGV 2017 Tipo1",
+      "numeros": [
+        32,
+        36
+      ],
+      "assunto": "CT4"
+    },
+    {
+      "prova": "Cesgranrio 2009",
+      "numeros": [
+        9
+      ],
+      "assunto": "LP5"
+    },
+    {
+      "prova": "Cesgranrio 2010 Branca",
+      "numeros": [
+        5,
+        6,
+        7,
+        10
+      ],
+      "assunto": "LP5"
+    },
+    {
+      "prova": "FGV 2017 Tipo1",
+      "numeros": [
+        1,
+        9
+      ],
+      "assunto": "LP5"
+    },
+    {
+      "prova": "IBADE 2019 X",
+      "numeros": [
+        13,
+        14
+      ],
+      "assunto": "LP5"
+    }
+  ],
+  "observacoes": "Primeiro dia de estudo. Teoria de LP5 entregue em PDF. LP1 ficou em 2 (4/6). Questões reais de CT12 em 2006 e 2017 ficaram sem uso; usar na revisão de 13/12."
+}
+=== FIM ===
+
+=== SESSAO TUTOR v1 ===
+{
+  "versao": 1,
+  "id_sessao": "ibge-recenseador-2026-12-10",
+  "concurso": "IBGE Recenseador 2027",
+  "data": "2026-12-10",
+  "tipo_dia": "normal",
+  "lidos": [
+    "CT1",
+    "CT2",
+    "CT3",
+    "CT5",
+    "CT6",
+    "CT7"
+  ],
+  "lotes": [
+    {
+      "tipo": "misto",
+      "assuntos": [
+        "CT1",
+        "CT2",
+        "CT3"
+      ],
+      "questoes": 8,
+      "acertos": 6,
+      "acertos_duvida": 1,
+      "acertos_chute": 0,
+      "pegadinhas": false,
+      "origem": {
+        "reais": 3,
+        "geradas": 5,
+        "provas": [
+          "Cesgranrio 2006"
+        ]
+      },
+      "respostas": [
+        {
+          "n": 1,
+          "assunto": "CT2",
+          "resposta": "E",
+          "gabarito": "E",
+          "confianca": "certo"
+        },
+        {
+          "n": 2,
+          "assunto": "CT2",
+          "resposta": "C",
+          "gabarito": "C",
+          "confianca": "certo"
+        },
+        {
+          "n": 3,
+          "assunto": "CT3",
+          "resposta": "B",
+          "gabarito": "C",
+          "confianca": "duvida",
+          "tipo_erro": "A"
+        },
+        {
+          "n": 4,
+          "assunto": "CT1",
+          "resposta": "D",
+          "gabarito": "D",
+          "confianca": "certo"
+        },
+        {
+          "n": 5,
+          "assunto": "CT3",
+          "resposta": "B",
+          "gabarito": "B",
+          "confianca": "duvida"
+        },
+        {
+          "n": 6,
+          "assunto": "CT2",
+          "resposta": "E",
+          "gabarito": "E",
+          "confianca": "certo"
+        },
+        {
+          "n": 7,
+          "assunto": "CT1",
+          "resposta": "A",
+          "gabarito": "A",
+          "confianca": "certo"
+        },
+        {
+          "n": 8,
+          "assunto": "CT2",
+          "resposta": "C",
+          "gabarito": "D",
+          "confianca": "certo",
+          "tipo_erro": "A"
+        }
+      ]
+    },
+    {
+      "tipo": "lote",
+      "assuntos": [
+        "CT5"
+      ],
+      "questoes": 6,
+      "acertos": 5,
+      "acertos_duvida": 2,
+      "acertos_chute": 0,
+      "pegadinhas": false,
+      "origem": {
+        "reais": 3,
+        "geradas": 3,
+        "provas": [
+          "FGV 2017 Tipo1",
+          "IBADE 2019 X"
+        ]
+      },
+      "respostas": [
+        {
+          "n": 2,
+          "assunto": "CT5",
+          "resposta": "D",
+          "gabarito": "C",
+          "confianca": "certo",
+          "tipo_erro": "A"
+        }
+      ]
+    },
+    {
+      "tipo": "lote",
+      "assuntos": [
+        "CT6"
+      ],
+      "questoes": 8,
+      "acertos": 8,
+      "acertos_duvida": 1,
+      "acertos_chute": 0,
+      "pegadinhas": true,
+      "origem": {
+        "reais": 0,
+        "geradas": 8,
+        "provas": []
+      },
+      "respostas": []
+    },
+    {
+      "tipo": "lote",
+      "assuntos": [
+        "CT7"
+      ],
+      "questoes": 7,
+      "acertos": 7,
+      "acertos_duvida": 0,
+      "acertos_chute": 0,
+      "pegadinhas": true,
+      "origem": {
+        "reais": 2,
+        "geradas": 5,
+        "provas": [
+          "FGV 2021 Tipo1"
+        ]
+      },
+      "respostas": []
+    }
+  ],
+  "erros": [
+    {
+      "assunto": "CT3",
+      "tipo": "A",
+      "regra": "Primeiro Censo Agropecuário em 1920; o IBGE foi fundado depois, em 1936",
+      "fonte": "apostila p. 8",
+      "recorrente": false
+    },
+    {
+      "assunto": "CT2",
+      "tipo": "A",
+      "regra": "Censo = toda a população do universo; amostra = só uma parte",
+      "fonte": "apostila p. 6",
+      "recorrente": false
+    },
+    {
+      "assunto": "CT5",
+      "tipo": "A",
+      "regra": "O questionário é preenchido dentro do DMC (mapa digital + lista de endereços + questionários)",
+      "fonte": "apostila p. 21",
+      "recorrente": false
+    }
+  ],
+  "niveis": [
+    {
+      "assunto": "CT1",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "lido + 2/2 no lote misto"
+    },
+    {
+      "assunto": "CT2",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "lido + 3/4 no lote misto"
+    },
+    {
+      "assunto": "CT3",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "lido + 1/2 no lote misto, com dúvida"
+    },
+    {
+      "assunto": "CT5",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "lido + 5/6"
+    },
+    {
+      "assunto": "CT6",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "lido + 8/8"
+    },
+    {
+      "assunto": "CT7",
+      "antes": 0,
+      "depois": 2,
+      "motivo": "lido + 7/7 no primeiro lote"
+    }
+  ],
+  "revisoes_agendadas": [
+    {
+      "assunto": "CT1",
+      "data": "2026-12-15"
+    },
+    {
+      "assunto": "CT2",
+      "data": "2026-12-15"
+    },
+    {
+      "assunto": "CT3",
+      "data": "2026-12-15"
+    },
+    {
+      "assunto": "CT5",
+      "data": "2026-12-15"
+    },
+    {
+      "assunto": "CT6",
+      "data": "2026-12-15"
+    },
+    {
+      "assunto": "CT7",
+      "data": "2026-12-15"
+    }
+  ],
+  "simulados": [],
+  "questoes_banco_usadas": [
+    {
+      "prova": "Cesgranrio 2006",
+      "numeros": [
+        38,
+        45,
+        49
+      ],
+      "assunto": "CT2"
+    },
+    {
+      "prova": "FGV 2017 Tipo1",
+      "numeros": [
+        37
+      ],
+      "assunto": "CT5"
+    },
+    {
+      "prova": "IBADE 2019 X",
+      "numeros": [
+        35,
+        47
+      ],
+      "assunto": "CT5"
+    },
+    {
+      "prova": "FGV 2021 Tipo1",
+      "numeros": [
+        37,
+        38
+      ],
+      "assunto": "CT7"
+    }
+  ],
+  "observacoes": "Sessão parcial (manhã: CT1, CT2, CT3, CT5, CT6, CT7). Será substituída pela versão completa no parar, com o mesmo id_sessao. Cartões de números de CT1 a CT3 entregues."
+}
+=== FIM ===
+
+=== ESTADO TUTOR IBGE ===
+data: 2026-12-10 | dias_restantes: 52 | meta: 48/60
+niveis: LP1=2 LP2=1 LP3=0 LP4=1 LP5=2 LP6=2 LP7=0 LP8=0 LP9=1 MAT1=2 MAT2=0 MAT3=2 MAT4=2 MAT5=2 MAT6=2 MAT7=2 MAT8=2 CT1=2 CT2=2 CT3=2 CT4=2 CT5=2 CT6=2 CT7=2 CT8=0 CT9=0 CT10=0 CT11=0 CT12=2 CT13=2 CT14=2 CT15=0
+lidos: CT1 CT2 CT3 CT4 CT5 CT6 CT7 CT12 CT13 CT14
+ultima_revisao: LP1=2026-12-08 LP2=2026-12-07 LP4=2026-12-07 LP5=2026-12-08 LP6=2026-12-07 LP9=2026-12-07 MAT1=2026-12-08 MAT3=2026-12-07 MAT4=2026-12-07 MAT5=2026-12-07 MAT6=2026-12-07 MAT7=2026-12-07 MAT8=2026-12-07 CT1=2026-12-10 CT2=2026-12-10 CT3=2026-12-10 CT4=2026-12-08 CT5=2026-12-10 CT6=2026-12-10 CT7=2026-12-10 CT12=2026-12-08 CT13=2026-12-08 CT14=2026-12-08
+erros_recorrentes: []
+simulados: []
+foco_atual: CT8
+observacoes: Fase 1 (cobertura). Erros isolados a vigiar: CT2 censo = toda a população; CT3 censo de 1920 antes do IBGE (1936); CT5 questionário dentro do DMC; CT12 referência 31/12/2026, coleta em 2027; CT14 sede decide setor e município; LP1 frase figurada; MAT1 MDC = tamanho do grupo. Revisões: 12/12 LP2 LP4 LP6 LP9 MAT3-MAT8; 13/12 (dia leve) CT4 CT12 CT13 CT14 LP1 LP5 MAT1, usando as questões reais de 2006 e 2017 em CT12; 15/12 CT1 CT2 CT3 CT5 CT6 CT7.
+=== FIM ===

@@ -58,7 +58,11 @@ def recalcular(conn, assunto_ids: Iterable[int]) -> None:
         if a is None:
             continue
         nivel = estudo.nivel_em(conn, aid)
-        datas = [d for d in (estudo.ultima_data_lote(conn, aid), a["revisao_importada"]) if d]
+        # Último contato com o assunto: lote, revisão vinda do bloco de estado ou mudança de nível
+        # registrada numa sessão (o tutor pode mexer no nível sem lote, ex.: questão de diagnóstico).
+        hist = conn.execute("SELECT MAX(data) FROM historico_nivel WHERE assunto_id=? AND origem='sessao'",
+                            (aid,)).fetchone()[0]
+        datas = [d for d in (estudo.ultima_data_lote(conn, aid), a["revisao_importada"], hist) if d]
         ultima = de_iso(max(datas)) if datas else None
         agendada = de_iso(estudo.revisao_agendada_recente(conn, aid))
         prox = proxima_revisao(nivel, ultima, agendada)

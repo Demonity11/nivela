@@ -1,4 +1,8 @@
-"""Importar: arquivo de sessão do dia e bloco de estado (estado inicial)."""
+"""Importar: uma tela só, para qualquer combinação de blocos do tutor.
+
+Edital, sessões e bloco de estado podem vir juntos (num arquivo, em vários arquivos ou
+colados): a ordem e as regras estão em services/importacao_multipla.py.
+"""
 from __future__ import annotations
 
 from html import escape
@@ -6,17 +10,16 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtWidgets import (QCheckBox, QFileDialog, QHBoxLayout, QPlainTextEdit, QSplitter,
-                               QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QPlainTextEdit, QSplitter, QTextBrowser, QVBoxLayout,
+                               QWidget)
 
 from ...domain.niveis import NOMES_NIVEL
+from ...formats.sessao import ErroFormato
 from ...repo import concursos as rc
 from ...services import edital as sed
-from ...services import estado as se
 from ...services import importacao_multipla as im
-from ...services import importar_sessao as si
 from ...services.backup import backup_automatico
-from ...tempo import br, hoje
+from ...tempo import br
 from ..comum import TelaBase, botao, confirmar, executar, fonte_mono, info, rotulo
 
 
@@ -133,12 +136,51 @@ class PainelImportacao(QWidget):
                                  "<p>Corrija no chat (peça ao tutor para gerar de novo) ou edite o texto à esquerda "
                                  "e clique em Analisar.</p>")
 
-    # --- sobrescritos ----------------------------------------------------------
+    # --- análise e importação -----------------------------------------------------
     def analisar(self):
-        raise NotImplementedError
+        self.limpar()
+        texto = self.entrada.toPlainText()
+        if not texto.strip():
+            return
+        try:
+            lote = im.previa(self.ctx.conn, texto, self.ctx.concurso_id)
+        except ErroFormato as e:
+            self.mostrar_erros(e.mensagens)
+            return
+        self.previa, self._texto = lote, texto
+        self.previa_html.setHtml(html_lote(lote))
+        n = len(lote.itens)
+        self.b_importar.setText("Importar" if n == 1 else f"Importar tudo ({n})")
+        self.b_importar.setEnabled(not lote.tem_erros and n > 0)
 
     def importar(self):
-        raise NotImplementedError
+        lote = self.previa
+        if lote is None:
+            return
+        if lote.substituicoes and not confirmar(
+                self, "Substituir sessões", "Estas sessões já existem e serão substituídas pelos dados novos:\n"
+                + "\n".join(lote.substituicoes), "Substituir e importar"):
+            return
+        conn = self.ctx.conn
+        executar(self, backup_automatico, conn, self.ctx.pasta_backups, "importacao")
+        feito = executar(self, im.gravar, conn, self._texto, self.ctx.concurso_id)
+        if feito is None:
+            return
+        c = rc.por_nome(conn, feito.concurso_nome) if feito.concurso_nome else None
+        if c and c["id"] != self.ctx.concurso_id:
+            from ...services.conteudo import ativar_concurso
+            executar(self, ativar_concurso, conn, c["id"])
+        partes = [f"{i.rotulo}: {i.resumo}" for i in feito.itens]
+        dica = ""
+        if all(i.tipo == "estado" for i in feito.itens) and any(
+                i.previa.assuntos_novos for i in feito.itens):
+            dica = ("\n\nOs assuntos foram criados só com o código. Importe também o edital (EDITAL TUTOR v1) "
+                    "para ter nomes, nº de questões por disciplina e ★.")
+        info(self, "Importação concluída", "\n".join(partes) + dica)
+        self.entrada.clear()
+        self.limpar()
+        self.ctx.avisar_mudanca(concurso_trocou=True)
+        self.ctx.navegar.emit("inicio")
 
 
 def _seta(antes: int, depois: int) -> str:
@@ -194,224 +236,6 @@ def html_sessao(p, cab: str = "h3") -> str:
     return "".join(h)
 
 
-class ImportarSessao(PainelImportacao):
-    def __init__(self, ctx, parent=None):
-        super().__init__(ctx, "Sessões que o tutor gera ao `parar` (=== SESSAO TUTOR v1 === … === FIM ===). "
-                              "Pode colar ou abrir VÁRIAS de uma vez, e até o edital junto: o app importa o edital "
-                              "primeiro e as sessões em ordem de data. Reimportar o mesmo dia substitui.",
-                         "Arquivos do tutor (*.txt *.json);;Todos os arquivos (*)", parent)
-        self.criar_novos: QCheckBox | None = None
-        self._multi: str | None = None
-
-    def limpar(self):
-        super().limpar()
-        self._multi = None
-
-    def analisar(self):
-        from ...formats.sessao import ErroFormato
-        self.limpar()
-        texto = self.entrada.toPlainText()
-        if not texto.strip():
-            return
-        if im.eh_multiplo(texto):
-            self._analisar_varios(texto)
-            return
-        try:
-            p = si.preparar(self.ctx.conn, texto, self.ctx.concurso_id)
-        except ErroFormato as e:
-            self.mostrar_erros(e.mensagens)
-            return
-        except si.ErroRegra as e:
-            self.mostrar_erros([str(e)])
-            return
-        self.previa = p
-        self.previa_html.setHtml(html_sessao(p))
-
-        if p.assuntos_novos:
-            self.criar_novos = QCheckBox(f"Criar os assuntos que não existem: {', '.join(p.assuntos_novos)}")
-            self.criar_novos.setChecked(True)
-            self.criar_novos.setToolTip("Desmarque para ignorar o que o arquivo diz sobre esses assuntos.")
-            self.opcoes.addWidget(self.criar_novos)
-        else:
-            self.criar_novos = None
-        self.b_importar.setText("Substituir sessão" if p.ja_importada else "Importar")
-        self.b_importar.setEnabled(True)
-
-    def _analisar_varios(self, texto: str):
-        from ...formats.sessao import ErroFormato
-        try:
-            lote = im.previa(self.ctx.conn, texto, self.ctx.concurso_id)
-        except ErroFormato as e:
-            self.mostrar_erros(e.mensagens)
-            return
-        n_ed = sum(1 for i in lote.itens if i.tipo == "edital")
-        partes = ([f"{n_ed} edital"] if n_ed else []) + ([f"{lote.sessoes} sessão(ões)"] if lote.sessoes else [])
-        h = [f"<h3>{' + '.join(partes) or 'Nada'} para importar</h3>",
-             "<p style='color:gray'>Ordem: edital primeiro, depois as sessões por data. Tudo é gravado de uma vez; "
-             "se um bloco tiver erro, nada é gravado.</p>"]
-        for msg in lote.ignorados:
-            h.append(f"<p style='color:gray'>ℹ {escape(msg)}</p>")
-        if lote.substituicoes:
-            h.append(f"<p style='color:#B45309'><b>Já importadas, serão substituídas:</b> "
-                     f"{escape(', '.join(lote.substituicoes))}</p>")
-        for item in lote.itens:
-            h.append("<hr>")
-            if item.erros:
-                h.append(f"<h4 style='color:#DC2626'>{escape(item.rotulo)}: com problemas</h4><ul>"
-                         + "".join(f"<li>{escape(m)}</li>" for m in item.erros) + "</ul>")
-            elif item.tipo == "edital":
-                h.append(html_edital(item.previa, "h4"))
-            else:
-                h.append(html_sessao(item.previa, "h4"))
-        self.previa_html.setHtml("".join(h))
-        self._multi = texto
-        self.previa = lote
-        self.b_importar.setText(f"Importar tudo ({len(lote.itens)})")
-        self.b_importar.setEnabled(not lote.tem_erros and bool(lote.itens))
-
-    def _importar_varios(self):
-        lote, texto = self.previa, self._multi
-        if lote.substituicoes and not confirmar(
-                self, "Substituir sessões", "Estas sessões já existem e serão substituídas:\n"
-                + "\n".join(lote.substituicoes), "Substituir e importar"):
-            return
-        conn = self.ctx.conn
-        executar(self, backup_automatico, conn, self.ctx.pasta_backups, "importacao")
-        feito = executar(self, im.gravar, conn, texto, self.ctx.concurso_id)
-        if feito is None:
-            return
-        destino = next((i.previa.concurso_nome for i in feito.itens if i.previa is not None), None)
-        c = rc.por_nome(conn, destino) if destino else None
-        if c and c["id"] != self.ctx.concurso_id:
-            from ...services.conteudo import ativar_concurso
-            executar(self, ativar_concurso, conn, c["id"])
-        info(self, "Importação concluída", f"{len(feito.itens)} bloco(s) importado(s).")
-        self.entrada.clear()
-        self.limpar()
-        self.ctx.avisar_mudanca(concurso_trocou=True)
-        self.ctx.navegar.emit("inicio")
-
-    def importar(self):
-        if self._multi:
-            self._importar_varios()
-            return
-        p = self.previa
-        if p is None:
-            return
-        if p.ja_importada and not confirmar(
-                self, "Substituir sessão", f"A sessão {p.sessao.id_sessao} já existe. Substituir pelos dados "
-                                           "deste arquivo?", "Substituir"):
-            return
-        conn = self.ctx.conn
-        executar(self, backup_automatico, conn, self.ctx.pasta_backups, "importacao")
-        criar = self.criar_novos.isChecked() if self.criar_novos else True
-        sid = executar(self, si.aplicar, conn, p, criar, p.ja_importada)
-        if sid is None:
-            return
-        info(self, "Sessão importada", f"Sessão de {br(p.sessao.data)} importada.")
-        self.entrada.clear()
-        self.limpar()
-        self.ctx.avisar_mudanca(concurso_trocou=p.concurso_id is None)
-        self.ctx.navegar.emit("inicio")
-
-
-class ImportarEstado(PainelImportacao):
-    def __init__(self, ctx, parent=None):
-        super().__init__(ctx, "Bloco de estado (=== ESTADO TUTOR … === … === FIM ===). Cria o concurso, as "
-                              "disciplinas e os assuntos que faltarem e define níveis, lidos, revisões, erros "
-                              "recorrentes e simulados.",
-                         "Texto (*.txt);;Todos os arquivos (*)", parent)
-        self.usar_ativo: QCheckBox | None = None
-
-    def analisar(self):
-        from ...formats.sessao import ErroFormato
-        self.limpar()
-        texto = self.entrada.toPlainText()
-        if not texto.strip():
-            return
-        try:
-            p = se.preparar_importacao(self.ctx.conn, texto)
-        except ErroFormato as e:
-            self.mostrar_erros(e.mensagens)
-            return
-        self._mostrar(p)
-        ativo = self.ctx.concurso
-        if p.concurso_id is None and ativo is not None:
-            self.usar_ativo = QCheckBox(f"Importar no concurso ativo “{ativo['nome']}” em vez de criar outro")
-            self.usar_ativo.toggled.connect(self._trocar_destino)
-            self.opcoes.addWidget(self.usar_ativo)
-        else:
-            self.usar_ativo = None
-
-    def _trocar_destino(self, usar: bool):
-        texto = self.entrada.toPlainText()
-        cid = self.ctx.concurso_id if usar else None
-        p = executar(self, se.preparar_importacao, self.ctx.conn, texto, cid)
-        if p:
-            self._mostrar(p)
-
-    def _mostrar(self, p):
-        self.previa = p
-        e = p.estado
-        h = [f"<h3>{escape(p.concurso_nome)}</h3>"]
-        for a in p.avisos:
-            h.append(f"<p style='color:#B45309'>⚠ {escape(a)}</p>")
-        cab = []
-        if e.data:
-            cab.append(f"estado de {br(e.data)}")
-        if e.dias_restantes is not None:
-            cab.append(f"{e.dias_restantes} dias para a prova")
-        if e.meta is not None:
-            cab.append(f"meta {e.meta:g}/{e.total or '?'}")
-        h.append(f"<p>{' · '.join(cab)}</p>")
-        if p.disciplinas_novas:
-            h.append(f"<p><b>Disciplinas novas:</b> {', '.join(p.disciplinas_novas)} "
-                     "<span style='color:gray'>(complete nome e nº de questões depois)</span></p>")
-        if p.assuntos_novos:
-            h.append(f"<p><b>Assuntos novos ({len(p.assuntos_novos)}):</b> {' '.join(p.assuntos_novos)}</p>")
-        if p.mudancas:
-            h.append("<h4>Níveis</h4><p>" + " &nbsp; ".join(
-                f"{_seta(a, b)} <b>{c}</b> {a}→{b}" for c, a, b in p.mudancas) + "</p>")
-        cont = {n: sum(1 for v in e.niveis.values() if v == n) for n in range(5)}
-        h.append("<p style='color:gray'>" + " · ".join(
-            f"{cont[n]} em {n} ({NOMES_NIVEL[n].lower()})" for n in range(5) if cont[n]) + "</p>")
-        if e.lidos:
-            h.append(f"<p><b>Lidos:</b> {' '.join(e.lidos)}</p>")
-        if e.ultima_revisao:
-            h.append("<p><b>Últimas revisões:</b> " + ", ".join(
-                f"{c} {br(d)}" for c, d in e.ultima_revisao.items()) + "</p>")
-        if e.erros_recorrentes:
-            h.append("<p><b>Erros recorrentes:</b></p><ul>" + "".join(
-                f"<li><b>{x.assunto}</b>: {escape(x.texto)}</li>" for x in e.erros_recorrentes) + "</ul>")
-        if e.simulados:
-            h.append("<p><b>Simulados:</b> " + ", ".join(
-                f"{br(s.data)}: {s.total if s.total is not None else '?'}" for s in e.simulados) + "</p>")
-        if e.observacoes:
-            h.append(f"<p><b>Observações:</b> {escape(e.observacoes)}</p>")
-        self.previa_html.setHtml("".join(h))
-        self.b_importar.setEnabled(True)
-
-    def importar(self):
-        p = self.previa
-        if p is None:
-            return
-        conn = self.ctx.conn
-        executar(self, backup_automatico, conn, self.ctx.pasta_backups, "importacao-estado")
-        cid = executar(self, se.aplicar_importacao, conn, p, hoje())
-        if cid is None:
-            return
-        trocou = self.ctx.concurso_id != cid
-        if trocou:
-            from ...services.conteudo import ativar_concurso
-            executar(self, ativar_concurso, conn, cid)
-        info(self, "Estado importado", "Pronto. Confira as disciplinas novas em Edital e conteúdo "
-                                       "(nome e nº de questões) para a prioridade ficar mais precisa.")
-        self.entrada.clear()
-        self.limpar()
-        self.ctx.avisar_mudanca(concurso_trocou=True)
-        self.ctx.navegar.emit("inicio")
-
-
 def html_edital(p, cab: str = "h3") -> str:
     e = p.edital
     h = [f"<{cab}>Edital · {escape(p.concurso_nome)}</{cab}>"]
@@ -448,63 +272,71 @@ def html_edital(p, cab: str = "h3") -> str:
     return "".join(h)
 
 
-class ImportarEdital(PainelImportacao):
-    def __init__(self, ctx, parent=None):
-        super().__init__(ctx, "Edital estruturado (=== EDITAL TUTOR v1 === … === FIM ===): dados do concurso, "
-                              "disciplinas e assuntos com nome. Completa o que já existe e cria o que falta; "
-                              "níveis e histórico não mudam.",
-                         "Edital (*.txt *.json);;Todos os arquivos (*)", parent)
-        self.usar_ativo: QCheckBox | None = None
+def html_estado(p, cab: str = "h3") -> str:
+    e = p.estado
+    h = [f"<{cab}>Bloco de estado · {escape(p.concurso_nome)}</{cab}>"]
+    for a in p.avisos:
+        h.append(f"<p style='color:#B45309'>⚠ {escape(a)}</p>")
+    cab_ = []
+    if e.data:
+        cab_.append(f"estado de {br(e.data)}")
+    if e.dias_restantes is not None:
+        cab_.append(f"{e.dias_restantes} dias para a prova")
+    if e.meta is not None:
+        cab_.append(f"meta {e.meta:g}/{e.total or '?'}")
+    h.append(f"<p>{' · '.join(cab_)}</p>")
+    if p.assuntos_novos:
+        h.append(f"<p style='color:#B45309'><b>{len(p.assuntos_novos)} assuntos serão criados só com o código</b> "
+                 "(sem nome, sem nº de questões, sem ★). Para completar, importe também o edital.</p>")
+    if p.mudancas:
+        h.append("<h4>Níveis</h4><p>" + " &nbsp; ".join(
+            f"{_seta(a, b)} <b>{c}</b> {a}→{b}" for c, a, b in p.mudancas) + "</p>")
+    cont = {n: sum(1 for v in e.niveis.values() if v == n) for n in range(5)}
+    h.append("<p style='color:gray'>" + " · ".join(
+        f"{cont[n]} em {n} ({NOMES_NIVEL[n].lower()})" for n in range(5) if cont[n]) + "</p>")
+    if e.lidos:
+        h.append(f"<p><b>Lidos:</b> {' '.join(e.lidos)}</p>")
+    if e.erros_recorrentes:
+        h.append("<p><b>Erros recorrentes:</b></p><ul>" + "".join(
+            f"<li><b>{x.assunto}</b>: {escape(x.texto)}</li>" for x in e.erros_recorrentes) + "</ul>")
+    if e.observacoes:
+        h.append(f"<p><b>Observações:</b> {escape(e.observacoes)}</p>")
+    return "".join(h)
 
-    def analisar(self):
-        from ...formats.sessao import ErroFormato
-        self.limpar()
-        texto = self.entrada.toPlainText()
-        if not texto.strip():
-            return
-        try:
-            p = sed.preparar(self.ctx.conn, texto)
-        except ErroFormato as e:
-            self.mostrar_erros(e.mensagens)
-            return
-        except sed.ErroRegra as e:
-            self.mostrar_erros([str(e)])
-            return
-        self._mostrar(p)
-        ativo = self.ctx.concurso
-        if p.concurso_id is None and ativo is not None:
-            self.usar_ativo = QCheckBox(f"Aplicar no concurso ativo “{ativo['nome']}” em vez de criar outro")
-            self.usar_ativo.toggled.connect(self._trocar_destino)
-            self.opcoes.addWidget(self.usar_ativo)
 
-    def _trocar_destino(self, usar: bool):
-        cid = self.ctx.concurso_id if usar else None
-        p = executar(self, sed.preparar, self.ctx.conn, self.entrada.toPlainText(), cid)
-        if p:
-            self._mostrar(p)
-
-    def _mostrar(self, p):
-        self.previa = p
-        self.previa_html.setHtml(html_edital(p))
-        self.b_importar.setEnabled(not p.sem_mudancas)
-
-    def importar(self):
-        p = self.previa
-        if p is None:
-            return
-        conn = self.ctx.conn
-        executar(self, backup_automatico, conn, self.ctx.pasta_backups, "importacao-edital")
-        cid = executar(self, sed.aplicar, conn, p)
-        if cid is None:
-            return
-        if self.ctx.concurso_id != cid:
-            from ...services.conteudo import ativar_concurso
-            executar(self, ativar_concurso, conn, cid)
-        info(self, "Edital importado", "Pronto. Confira em Edital e conteúdo.")
-        self.entrada.clear()
-        self.limpar()
-        self.ctx.avisar_mudanca(concurso_trocou=True)
-        self.ctx.navegar.emit("conteudo")
+def html_lote(lote) -> str:
+    """Resumo de todos os blocos no topo; detalhes de cada um embaixo."""
+    h = ["<h3>O que vai entrar</h3><table cellspacing=0 cellpadding=4>"]
+    for i in lote.itens:
+        if i.erros:
+            h.append(f"<tr><td style='color:#DC2626'>✗</td><td><b>{escape(i.rotulo)}</b></td>"
+                     f"<td style='color:#DC2626'>com problemas</td></tr>")
+        else:
+            h.append(f"<tr><td style='color:#15803D'>✓</td><td><b>{escape(i.rotulo)}</b></td>"
+                     f"<td>{escape(i.resumo)}</td></tr>")
+    h.append("</table>")
+    if len(lote.itens) > 1:
+        h.append("<p style='color:gray'>Ordem: edital, depois as sessões por data, depois o estado. Tudo é "
+                 "gravado de uma vez; se um bloco tiver erro, nada é gravado.</p>")
+    for msg in lote.ignorados:
+        h.append(f"<p style='color:gray'>ℹ {escape(msg)}</p>")
+    if lote.substituicoes:
+        h.append(f"<p style='color:#B45309'><b>Já importadas, serão substituídas:</b> "
+                 f"{escape(', '.join(lote.substituicoes))}</p>")
+    for item in lote.itens:
+        h.append("<hr>")
+        if item.erros:
+            h.append(f"<h4 style='color:#DC2626'>{escape(item.rotulo)}: com problemas</h4><ul>"
+                     + "".join(f"<li>{escape(m)}</li>" for m in item.erros[:20]) + "</ul>"
+                     "<p>Peça ao tutor para gerar este bloco de novo, ou corrija o texto à esquerda e clique em "
+                     "Analisar.</p>")
+        elif item.tipo == "edital":
+            h.append(html_edital(item.previa, "h4"))
+        elif item.tipo == "sessao":
+            h.append(html_sessao(item.previa, "h4"))
+        else:
+            h.append(html_estado(item.previa, "h4"))
+    return "".join(h)
 
 
 class TelaImportar(TelaBase):
@@ -516,14 +348,12 @@ class TelaImportar(TelaBase):
         lay.setContentsMargins(24, 20, 24, 24)
         lay.setSpacing(12)
         lay.addWidget(rotulo("Importar", "titulo"))
-        self.abas = QTabWidget()
-        self.sessao = ImportarSessao(ctx)
-        self.estado = ImportarEstado(ctx)
-        self.edital = ImportarEdital(ctx)
-        self.abas.addTab(self.sessao, "Sessões")
-        self.abas.addTab(self.estado, "Bloco de estado")
-        self.abas.addTab(self.edital, "Edital (dados e nomes)")
-        lay.addWidget(self.abas, 1)
+        self.painel = PainelImportacao(
+            ctx, "Abra, arraste ou cole o que o tutor gerou: edital, sessões e/ou bloco de estado, em qualquer "
+                 "combinação, num arquivo ou em vários. O app reconhece cada bloco, mostra a prévia e grava tudo "
+                 "de uma vez. Reimportar a mesma sessão substitui a anterior.",
+            "Arquivos do tutor (*.txt *.json *.md);;Todos os arquivos (*)")
+        lay.addWidget(self.painel, 1)
 
-    def mostrar_aba(self, nome: str):
-        self.abas.setCurrentWidget({"estado": self.estado, "edital": self.edital}.get(nome, self.sessao))
+    def mostrar_aba(self, nome: str = ""):
+        """Compatibilidade: antes havia uma aba por tipo; agora tudo entra pelo mesmo lugar."""
