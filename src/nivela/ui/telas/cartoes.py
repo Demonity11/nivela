@@ -347,6 +347,8 @@ class AbaEstatisticas(QWidget):
         self.c_prev = Card("Previsão: cartões que vencem nos próximos 7 dias")
         self.t_prev = rotulo("", None, quebra=True)
         self.c_prev.corpo.addWidget(self.t_prev)
+        self.c_revs.corpo.addStretch(1)
+        self.c_prev.corpo.addStretch(1)
         linha.addWidget(self.c_revs, 1)
         linha.addWidget(self.c_prev, 1)
         lay.addLayout(linha)

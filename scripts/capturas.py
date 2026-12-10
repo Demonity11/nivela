@@ -83,14 +83,22 @@ def main(destino: Path) -> None:
     painel.analisar()
     foto("importar")
 
-    # Grava tudo e simula três dias de cartões estudados
+    # Grava tudo e simula uma semana de cartões: 3 novos por dia, revisões quando vencem,
+    # e passos curtos de aprendizado repetidos 10 minutos depois (como numa sessão real).
     im.gravar(conn, pacote)
-    agora = sc._agora()
-    for dias_atras, notas in ((2, [3, 4, 3, 3, 4, 2]), (1, [3, 1, 3, 4, 3]), (0, [3, 3, 4])):
-        momento = agora - timedelta(days=dias_atras, hours=1)
-        fila = sc.fila_do_dia(conn, ctx.concurso_id, agora=momento)
-        for cartao, nota in zip([c for c in fila.cartoes if c.estado.estado == "novo"], notas):
-            sc.avaliar(conn, cartao.id, nota, momento)
+    from nivela.repo import config as rcfg
+    rcfg.gravar(conn, "cartoes_novos_dia", "3")
+    padrao = [3, 3, 4, 3, 2, 3, 1, 3, 3, 4]
+    k = 0
+    for dias_atras in range(7, 0, -1):
+        momento = AGORA - timedelta(days=dias_atras, hours=1)
+        for rodada in range(3):
+            t = momento + timedelta(minutes=12 * rodada)
+            for c in sc.fila_do_dia(conn, ctx.concurso_id, agora=t).cartoes:
+                if c.estado.estado == "novo" or (c.estado.vence_em and c.estado.vence_em <= t):
+                    sc.avaliar(conn, c.id, padrao[k % len(padrao)] if rodada == 0 else 3, t)
+                    k += 1
+    rcfg.gravar(conn, "cartoes_novos_dia", "20")
     painel.entrada.clear()
     painel.limpar()
     ctx.avisar_mudanca(concurso_trocou=True)

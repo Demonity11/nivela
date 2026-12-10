@@ -77,6 +77,7 @@ class TelaDesempenho(TelaBase):
         self.t_disc = self._tabela(["Disciplina", "Nome", "Questões", "Acertos", "Acerto", "Firme",
                                     "Com dúvida", "No chute", "Última vez", "% do volume", "% da prova",
                                     "Erros A", "B", "C", "D"])
+        self.t_disc.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
         self.t_disc.setToolTip("% do volume: parte das suas questões que foi desta disciplina.\n"
                                "% da prova: parte das questões da prova que é desta disciplina.\n"
                                "Erros (caderno): A não sabia · B desatenção/pegadinha · C interpretação · D cálculo")
