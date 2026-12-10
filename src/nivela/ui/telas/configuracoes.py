@@ -1,0 +1,148 @@
+"""Configurações: tema, backups, horas planejadas, dias leves e pasta de dados."""
+from __future__ import annotations
+
+import sqlite3
+from pathlib import Path
+
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QHBoxLayout,
+                               QSpinBox, QVBoxLayout)
+
+from ... import REPOSITORIO, __version__, paths
+from ...db import transacao
+from ...repo import config as rcfg
+from ..comum import Card, TelaBase, botao, confirmar, executar, info, rotulo
+from ..tema import MODOS
+
+DIAS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
+
+
+class TelaConfiguracoes(TelaBase):
+    titulo_tela = "Configurações"
+
+    def __init__(self, ctx, parent=None):
+        super().__init__(ctx, parent)
+        self._carregando = False
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(24, 20, 24, 24)
+        lay.setSpacing(14)
+        lay.addWidget(rotulo("Configurações", "titulo"))
+
+        card = Card("Aparência e estudo")
+        form = QFormLayout()
+        self.tema = QComboBox()
+        for k, v in MODOS.items():
+            self.tema.addItem(v, k)
+        self.tema.currentIndexChanged.connect(self._mudar_tema)
+        self.horas = QDoubleSpinBox()
+        self.horas.setRange(0, 16)
+        self.horas.setSingleStep(0.5)
+        self.horas.setSuffix(" h")
+        self.horas.valueChanged.connect(lambda v: self._gravar("horas_planejadas", f"{v:g}"))
+        dias_box = QHBoxLayout()
+        self.dias = []
+        for i, nome in enumerate(DIAS):
+            cb = QCheckBox(nome)
+            cb.toggled.connect(self._gravar_dias)
+            self.dias.append(cb)
+            dias_box.addWidget(cb)
+        dias_box.addStretch(1)
+        form.addRow("Tema", self.tema)
+        form.addRow("Horas planejadas por dia", self.horas)
+        form.addRow("Dias leves", dias_box)
+        card.corpo.addLayout(form)
+        lay.addWidget(card)
+
+        card2 = Card("Dados e backups")
+        form2 = QFormLayout()
+        self.manter = QSpinBox()
+        self.manter.setRange(1, 200)
+        self.manter.valueChanged.connect(lambda v: self._gravar("backups_manter", str(v)))
+        form2.addRow("Backups automáticos guardados", self.manter)
+        self.pasta = rotulo("", "suave")
+        self.pasta.setWordWrap(True)
+        linha = QHBoxLayout()
+        linha.addWidget(self.pasta, 1)
+        linha.addWidget(botao("Abrir", None, None,
+                              lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(paths.pasta_dados())))))
+        linha.addWidget(botao("Mudar pasta…", None, "Ex.: uma pasta sincronizada com a nuvem", self.mudar_pasta))
+        form2.addRow("Pasta de dados", linha)
+        form2.addRow("Logs", botao("Abrir pasta de logs", None, None,
+                                   lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(paths.pasta_logs())))))
+        card2.corpo.addLayout(form2)
+        lay.addWidget(card2)
+        card3 = Card("Atualizações")
+        self.auto = QCheckBox("Procurar versão nova ao abrir o app")
+        self.auto.setToolTip("Consulta o GitHub em segundo plano. Sem internet, o app segue normalmente.")
+        self.auto.toggled.connect(lambda v: self._gravar("atualizar_ao_abrir", "1" if v else "0"))
+        card3.corpo.addWidget(self.auto)
+        linha3 = QHBoxLayout()
+        linha3.addWidget(rotulo(f"Versão instalada: {__version__}", "suave"))
+        linha3.addStretch(1)
+        linha3.addWidget(botao("Procurar agora", None, None, lambda: ctx.verificar_atualizacao(True)))
+        linha3.addWidget(botao("Página do projeto", None, None, lambda: QDesktopServices.openUrl(
+            QUrl(f"https://github.com/{REPOSITORIO}/releases"))))
+        card3.corpo.addLayout(linha3)
+        lay.addWidget(card3)
+        lay.addWidget(rotulo(f"Nivela {__version__} · seus dados ficam só neste computador", "suave"))
+        lay.addStretch(1)
+
+    def atualizar(self):
+        self._carregando = True
+        conn = self.ctx.conn
+        self.tema.setCurrentIndex(max(self.tema.findData(self.ctx.tema.modo), 0))
+        self.horas.setValue(rcfg.ler_float(conn, "horas_planejadas"))
+        self.manter.setValue(rcfg.ler_int(conn, "backups_manter") or 10)
+        leves = set((rcfg.ler(conn, "dias_leves") or "").split(","))
+        for i, cb in enumerate(self.dias):
+            cb.setChecked(str(i) in leves)
+        self.pasta.setText(str(paths.pasta_dados()))
+        self.auto.setChecked(rcfg.ler(conn, "atualizar_ao_abrir") != "0")
+        self._carregando = False
+
+    def _gravar(self, chave, valor):
+        if self._carregando:
+            return
+
+        def f():
+            with transacao(self.ctx.conn):
+                rcfg.gravar(self.ctx.conn, chave, valor)
+        executar(self, f)
+
+    def _gravar_dias(self, *_):
+        self._gravar("dias_leves", ",".join(str(i) for i, cb in enumerate(self.dias) if cb.isChecked()))
+
+    def _mudar_tema(self, *_):
+        if self._carregando:
+            return
+        modo = self.tema.currentData()
+        self._gravar("tema", modo)
+        self.ctx.tema.definir_modo(modo)
+
+    def mudar_pasta(self):
+        destino = QFileDialog.getExistingDirectory(self, "Escolha a nova pasta de dados", str(paths.pasta_dados()))
+        if not destino:
+            return
+        novo = Path(destino) / "nivela.db"
+        if novo.exists():
+            msg = (f"Já existe um banco em {destino}.\nO app vai passar a usar ESSE banco (os dados atuais "
+                   "continuam na pasta antiga). Continuar?")
+        else:
+            msg = f"Copiar os dados para {destino} e passar a usar essa pasta?"
+        if not confirmar(self, "Mudar pasta de dados", msg, "Continuar"):
+            return
+
+        def copiar():
+            if not novo.exists():
+                alvo = sqlite3.connect(str(novo))
+                try:
+                    self.ctx.conn.backup(alvo)
+                finally:
+                    alvo.close()
+            cfg = paths.ler_config_local()
+            cfg["pasta_dados"] = destino
+            paths.gravar_config_local(cfg)
+            return True
+        if executar(self, copiar):
+            info(self, "Pasta alterada", "Feche e abra o app para usar a nova pasta.")

@@ -1,0 +1,10 @@
+=== ESTADO TUTOR IBGE ===
+data: 2026-12-10 | dias_restantes: 52 | meta: 48/60
+niveis: LP1=2 LP2=1 LP3=0 LP4=1 LP5=2 LP6=2 LP7=0 LP8=0 LP9=1 MAT1=2 MAT2=0 MAT3=2 MAT4=2 MAT5=2 MAT6=2 MAT7=2 MAT8=2 CT1=2 CT2=2 CT3=2 CT4=2 CT5=2 CT6=0 CT7=0 CT8=0 CT9=0 CT10=0 CT11=0 CT12=2 CT13=2 CT14=2 CT15=0
+lidos: CT1 CT2 CT3 CT4 CT5 CT12 CT13 CT14
+ultima_revisao: LP1=2026-12-08 LP2=2026-12-07 LP4=2026-12-07 LP5=2026-12-08 LP6=2026-12-07 LP9=2026-12-07 MAT1=2026-12-08 MAT3=2026-12-07 MAT4=2026-12-07 MAT5=2026-12-07 MAT6=2026-12-07 MAT7=2026-12-07 MAT8=2026-12-07 CT1=2026-12-10 CT2=2026-12-10 CT3=2026-12-10 CT4=2026-12-08 CT5=2026-12-10 CT12=2026-12-08 CT13=2026-12-08 CT14=2026-12-08
+erros_recorrentes: []
+simulados: []
+foco_atual: CT6
+observacoes: Fase 1 cobertura. Erros isolados a vigiar: CT2 censo=toda populacao (amostra e parte); CT3 censo 1920 antes do IBGE 1936; CT5 questionario fica dentro do DMC; CT12 referencia 31/12/2026 e coleta 2027; CT14 sede decide setor e municipio; LP1 frase figurada; MAT1 MDC=tamanho do grupo. Revisoes: 12/12 LP6 MAT3-MAT8 LP2 LP4 LP9; 13/12 dia leve com LP1 LP5 MAT1 CT4 CT12 CT13 CT14 (usar questoes reais de 2006 e 2017 em CT12); 15/12 CT1 CT2 CT3 CT5.
+=== FIM ===

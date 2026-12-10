@@ -1,0 +1,143 @@
+"""Janela principal: navegação lateral fixa + barra do concurso ativo."""
+from __future__ import annotations
+
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtWidgets import (QComboBox, QFrame, QHBoxLayout, QListWidget, QListWidgetItem, QMainWindow,
+                               QStackedWidget, QVBoxLayout, QWidget)
+
+from .. import NOME_APP, SUBTITULO
+from ..repo import concursos as rc
+from ..services.conteudo import ativar_concurso
+from .atualizacao import Verificador
+from .comum import Contexto, botao, executar, rotulo
+from .telas.concursos import TelaConcursos
+from .telas.configuracoes import TelaConfiguracoes
+from .telas.conteudo import TelaConteudo
+from .telas.exportar import TelaExportar
+from .telas.importar import TelaImportar
+from .telas.inicio import TelaInicio
+
+# (chave, rótulo, atalho)
+SECOES = [
+    ("inicio", "🏠  Início", "Ctrl+1"),
+    ("concursos", "🏆  Concursos", "Ctrl+2"),
+    ("conteudo", "📚  Edital e conteúdo", "Ctrl+3"),
+    ("importar", "⬇️  Importar", "Ctrl+I"),
+    ("exportar", "⬆️  Exportar", "Ctrl+E"),
+    ("config", "⚙️  Configurações", "Ctrl+,"),
+]
+
+
+class JanelaPrincipal(QMainWindow):
+    def __init__(self, ctx: Contexto):
+        super().__init__()
+        self.ctx = ctx
+        self.setWindowTitle(NOME_APP)
+        self.resize(1280, 760)
+        self.setMinimumSize(QSize(1000, 600))
+
+        central = QWidget()
+        raiz = QHBoxLayout(central)
+        raiz.setContentsMargins(0, 0, 0, 0)
+        raiz.setSpacing(0)
+
+        lateral = QFrame()
+        lateral.setObjectName("lateral")
+        lateral.setFixedWidth(220)
+        ll = QVBoxLayout(lateral)
+        ll.setContentsMargins(0, 0, 0, 12)
+        marca = rotulo("Nivela")
+        marca.setObjectName("marca")
+        ll.addWidget(marca)
+        sub = rotulo(SUBTITULO)
+        sub.setObjectName("submarca")
+        ll.addWidget(sub)
+        self.menu = QListWidget()
+        for chave, texto, atalho in SECOES:
+            it = QListWidgetItem(texto)
+            it.setData(Qt.UserRole, chave)
+            it.setToolTip(f"{texto.split(maxsplit=1)[-1]} ({atalho})")
+            self.menu.addItem(it)
+        ll.addWidget(self.menu, 1)
+        raiz.addWidget(lateral)
+
+        direita = QVBoxLayout()
+        direita.setContentsMargins(0, 0, 0, 0)
+        direita.setSpacing(0)
+        topo = QFrame()
+        topo.setObjectName("barraTopo")
+        lt = QHBoxLayout(topo)
+        lt.setContentsMargins(24, 10, 24, 10)
+        lt.addWidget(rotulo("Concurso ativo:", "suave"))
+        self.combo = QComboBox()
+        self.combo.setMinimumWidth(280)
+        self.combo.setToolTip("Troque o concurso que aparece no Início e recebe as importações")
+        self.combo.activated.connect(self._trocar_concurso)
+        lt.addWidget(self.combo)
+        lt.addStretch(1)
+        lt.addWidget(botao("Importar sessão", "primario", "Ctrl+I", self.importar_sessao))
+        direita.addWidget(topo)
+
+        self.pilha = QStackedWidget()
+        self.telas = {
+            "inicio": TelaInicio(ctx), "concursos": TelaConcursos(ctx), "conteudo": TelaConteudo(ctx),
+            "importar": TelaImportar(ctx), "exportar": TelaExportar(ctx), "config": TelaConfiguracoes(ctx),
+        }
+        for chave, *_ in SECOES:
+            self.pilha.addWidget(self.telas[chave])
+        direita.addWidget(self.pilha, 1)
+        raiz.addLayout(direita, 1)
+        self.setCentralWidget(central)
+
+        self.menu.currentRowChanged.connect(self.pilha.setCurrentIndex)
+        self.menu.setCurrentRow(0)
+
+        for i, (chave, _, atalho) in enumerate(SECOES):
+            if chave == "importar":
+                continue
+            s = QShortcut(QKeySequence(atalho), self)
+            s.activated.connect(lambda i=i: self.menu.setCurrentRow(i))
+        s = QShortcut(QKeySequence("Ctrl+I"), self)
+        s.activated.connect(self.importar_sessao)
+
+        self.verificador = Verificador(ctx, self)
+        ctx.verificar_atualizacao = self.verificador.verificar
+        ctx.navegar.connect(self.navegar)
+        ctx.concurso_mudou.connect(self._carregar_combo)
+        self._carregar_combo()
+
+    def _indice(self, chave: str) -> int:
+        return [c for c, *_ in SECOES].index(chave)
+
+    def navegar(self, destino: str):
+        chave, _, extra = destino.partition(":")
+        self.menu.setCurrentRow(self._indice(chave))
+        tela = self.telas[chave]
+        if chave == "importar":
+            tela.mostrar_aba(extra or "sessao")
+        elif chave == "concursos" and extra == "novo":
+            tela.novo()
+        elif chave == "conteudo" and extra.isdigit():
+            tela.selecionar_assunto(int(extra))
+
+    def importar_sessao(self):
+        self.navegar("importar:sessao")
+        self.telas["importar"].sessao.abrir_dialogo()
+
+    def _carregar_combo(self):
+        self.combo.blockSignals(True)
+        self.combo.clear()
+        for c in rc.listar(self.ctx.conn):
+            self.combo.addItem(c["nome"], c["id"])
+            if c["ativo"]:
+                self.combo.setCurrentIndex(self.combo.count() - 1)
+        if self.combo.count() == 0:
+            self.combo.addItem("(nenhum concurso)", None)
+        self.combo.blockSignals(False)
+
+    def _trocar_concurso(self, i: int):
+        cid = self.combo.itemData(i)
+        if cid and cid != self.ctx.concurso_id:
+            executar(self, ativar_concurso, self.ctx.conn, cid)
+            self.ctx.avisar_mudanca(concurso_trocou=True)

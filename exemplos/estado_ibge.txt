@@ -1,0 +1,10 @@
+=== ESTADO TUTOR IBGE ===
+data: 2026-12-07 | dias_restantes: 55 | meta: 48/60
+niveis: LP1=2 LP2=1 LP3=2 LP4=0 LP5=2 MAT1=2 MAT2=1 MAT3=1 MAT4=0 CT1=2 CT2=2 CT3=1 CT4=1 CT12=1 CT13=0 CT14=0 CT15=0
+lidos: CT1 CT2 CT3
+ultima_revisao: LP1=2026-12-02 LP3=2026-12-04 LP5=2026-12-03 MAT1=2026-12-05 CT1=2026-12-01 CT2=2026-12-06
+erros_recorrentes: [LP3: crase antes de palavra masculina não ocorre] [MAT2: regra de três inversa, conferir se as grandezas são inversas]
+simulados: [2026-12-06: 38 LP=13 MAT=8 CT=17]
+foco_atual: CT12
+observacoes: Começar CT12 (data de referência). Material: apostila oficial do IBGE.
+=== FIM ===

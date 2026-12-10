@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nivela"
+dynamic = ["version"]
+description = "Nivela: painel de estudos para concursos públicos"
+requires-python = ">=3.12"
+dependencies = [
+    "PySide6-Essentials>=6.6",
+    "tzdata",            # base de fusos para zoneinfo no Windows
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pyinstaller>=6.6"]
+
+[project.gui-scripts]
+nivela = "nivela.app:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "nivela.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

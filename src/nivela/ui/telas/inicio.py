@@ -1,0 +1,160 @@
+"""Início: dashboard do concurso ativo."""
+from __future__ import annotations
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QScrollArea, QStackedLayout, QVBoxLayout,
+                               QWidget)
+
+from ...services.painel import dados_painel
+from ...tempo import br, hoje
+from ..comum import Card, CartaoKpi, EstadoVazio, TelaBase, botao, rotulo
+from ..widgets.mapa_niveis import MapaNiveis
+
+
+class TelaInicio(TelaBase):
+    titulo_tela = "Início"
+
+    def __init__(self, ctx, parent=None):
+        super().__init__(ctx, parent)
+        self.pilha = QStackedLayout(self)
+
+        self.vazio = EstadoVazio(
+            "Bem-vindo ao Nivela",
+            "Comece cadastrando um concurso ou importe o bloco de estado que o tutor gerou "
+            "(o app cria o concurso, as disciplinas e os assuntos pelos códigos).",
+            [("Importar bloco de estado", lambda: ctx.navegar.emit("importar:estado")),
+             ("Cadastrar concurso", lambda: ctx.navegar.emit("concursos:novo"))])
+        self.pilha.addWidget(self.vazio)
+
+        rolagem = QScrollArea()
+        rolagem.setWidgetResizable(True)
+        conteudo = QWidget()
+        rolagem.setWidget(conteudo)
+        lay = QVBoxLayout(conteudo)
+        lay.setContentsMargins(24, 20, 24, 24)
+        lay.setSpacing(16)
+
+        cab = QHBoxLayout()
+        col = QVBoxLayout()
+        self.titulo = rotulo("", "titulo")
+        self.sub = rotulo("", "suave")
+        col.addWidget(self.titulo)
+        col.addWidget(self.sub)
+        cab.addLayout(col, 1)
+        cab.addWidget(botao("⬇  Importar sessão", "primario", "Ctrl+I",
+                            lambda: ctx.navegar.emit("importar:sessao")), 0, Qt.AlignTop)
+        cab.addWidget(botao("⬆  Bloco de estado", None, "Ctrl+E",
+                            lambda: ctx.navegar.emit("exportar")), 0, Qt.AlignTop)
+        lay.addLayout(cab)
+
+        kpis = QGridLayout()
+        kpis.setSpacing(12)
+        self.k_prog = CartaoKpi("Progresso geral", "Média ponderada (pelas questões estimadas) de nível ÷ meta.")
+        self.k_rev = CartaoKpi("Revisões para hoje", "Assuntos com revisão vencida, incluindo os atrasados.")
+        self.k_horas = CartaoKpi("Horas nesta semana", "Soma das horas estudadas desde segunda-feira.")
+        self.k_seq = CartaoKpi("Sequência", "Dias seguidos com estudo. Dia leve conta.")
+        for i, k in enumerate((self.k_prog, self.k_rev, self.k_horas, self.k_seq)):
+            kpis.addWidget(k, 0, i)
+        lay.addLayout(kpis)
+
+        card_mapa = Card("Mapa de níveis")
+        self.mapa = MapaNiveis(ctx.tema)
+        self.mapa.assunto_clicado.connect(lambda aid: ctx.navegar.emit(f"conteudo:{aid}"))
+        card_mapa.corpo.addWidget(self.mapa)
+        lay.addWidget(card_mapa)
+
+        linha = QHBoxLayout()
+        linha.setSpacing(12)
+        self.card_fila = Card("Fila de revisão")
+        self.lista_fila = QVBoxLayout()
+        self.card_fila.corpo.addLayout(self.lista_fila)
+        self.card_fila.corpo.addStretch(1)
+        self.card_prox = Card("Próximo a estudar")
+        self.lista_prox = QVBoxLayout()
+        self.card_prox.corpo.addLayout(self.lista_prox)
+        self.card_prox.corpo.addStretch(1)
+        linha.addWidget(self.card_fila, 1)
+        linha.addWidget(self.card_prox, 1)
+        lay.addLayout(linha)
+
+        self.card_div = Card("Divergências recentes (tutor × regras)")
+        self.card_div.setToolTip("O app não corrige o nível sozinho. Ajuste em Edital e conteúdo, se concordar.")
+        self.lista_div = QVBoxLayout()
+        self.card_div.corpo.addLayout(self.lista_div)
+        lay.addWidget(self.card_div)
+        lay.addStretch(1)
+        self.pilha.addWidget(rolagem)
+
+    @staticmethod
+    def _limpar(layout):
+        while layout.count():
+            item = layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+
+    def atualizar(self):
+        cid = self.ctx.concurso_id
+        if cid is None:
+            self.pilha.setCurrentIndex(0)
+            return
+        self.pilha.setCurrentIndex(1)
+        d = dados_painel(self.ctx.conn, cid, hoje())
+        c = d.concurso
+        self.titulo.setText(c["nome"])
+        partes = []
+        if d.dias_restantes is not None:
+            if d.dias_restantes > 0:
+                partes.append(f"Prova em {d.dias_restantes} dias ({br(c['data_prova'])})")
+            elif d.dias_restantes == 0:
+                partes.append("A prova é hoje. Boa prova!")
+            else:
+                partes.append(f"Prova realizada em {br(c['data_prova'])}")
+        else:
+            partes.append("Data da prova não cadastrada")
+        partes.append(f"fase: {d.fase}")
+        if c["meta_nota"] is not None:
+            partes.append(f"meta {c['meta_nota']:g}/{c['total_questoes'] or '?'}")
+        self.sub.setText(" · ".join(partes))
+
+        self.k_prog.definir(f"{d.progresso:.0%}".replace(".", ","),
+                            f"{sum(d.contagem_niveis.values())} assuntos · {d.contagem_niveis.get(0, 0)} não vistos")
+        atras = sum(1 for i in d.fila if i.atrasado)
+        self.k_rev.definir(str(len(d.fila)), f"{atras} atrasada(s)" if atras else "nenhuma atrasada")
+        self.k_horas.definir(f"{d.horas_semana:g} h".replace(".", ","))
+        self.k_seq.definir(f"{d.sequencia} dia{'s' if d.sequencia != 1 else ''}")
+
+        self.mapa.definir(d.mapa)
+
+        self._limpar(self.lista_fila)
+        if not d.fila:
+            self.lista_fila.addWidget(rotulo("Nada para revisar hoje.", "suave"))
+        for i in d.fila[:12]:
+            txt = f"<b>{i.codigo}</b> {i.nome}".strip()
+            estado = f"atraso de {i.dias_atraso} dia(s)" if i.atrasado else "hoje"
+            l = QLabel(f"{txt} &nbsp;<span style='color:gray'>nível {i.nivel} · {estado}</span>")
+            if i.atrasado:
+                l.setProperty("papel", "aviso")
+            l.setTextFormat(Qt.RichText)
+            self.lista_fila.addWidget(l)
+        if len(d.fila) > 12:
+            self.lista_fila.addWidget(rotulo(f"… e mais {len(d.fila) - 12}", "suave"))
+
+        self._limpar(self.lista_prox)
+        if not d.proximos:
+            self.lista_prox.addWidget(rotulo("Todos os assuntos estão na meta. 🎉", "suave"))
+        for n, p in enumerate(d.proximos, 1):
+            est = " ★" if p.estrela else ""
+            prio = f"{p.valor:.1f}".replace(".", ",")
+            l = QLabel(f"{n}. <b>{p.codigo}</b>{est} {p.nome} &nbsp;<span style='color:gray'>nível {p.nivel}"
+                       f"/{p.meta} · prioridade {prio}</span>")
+            l.setTextFormat(Qt.RichText)
+            l.setToolTip("prioridade = (meta − nível) × questões estimadas do assunto")
+            self.lista_prox.addWidget(l)
+
+        self._limpar(self.lista_div)
+        self.card_div.setVisible(bool(d.divergencias))
+        for h in d.divergencias:
+            l = QLabel(f"{br(h['data'])} · <b>{h['codigo']}</b> {h['antes']}→{h['depois']}: {h['divergencia']}")
+            l.setTextFormat(Qt.RichText)
+            l.setWordWrap(True)
+            self.lista_div.addWidget(l)

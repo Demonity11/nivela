@@ -1,0 +1,67 @@
+=== SESSAO TUTOR v1 ===
+{
+  "versao": 1,
+  "id_sessao": "ibge-recenseador-2026-12-08",
+  "concurso": "IBGE Recenseador 2027",
+  "data": "2026-12-08",
+  "tipo_dia": "normal",
+  "horas_estudadas": 5,
+  "pomodoros": 9,
+  "lidos": ["CT4", "CT12", "CT13", "CT14"],
+  "lotes": [
+    {
+      "tipo": "lote",
+      "assuntos": ["CT12"],
+      "questoes": 8,
+      "acertos": 7,
+      "acertos_duvida": 0,
+      "acertos_chute": 0,
+      "origem": {"reais": 0, "geradas": 8, "provas": []},
+      "respostas": [
+        {"n": 1, "assunto": "CT12", "resposta": "A", "gabarito": "B", "confianca": "duvida", "tipo_erro": "A"}
+      ]
+    },
+    {
+      "tipo": "revisao",
+      "assuntos": ["LP5"],
+      "questoes": 6,
+      "acertos": 5,
+      "acertos_duvida": 1,
+      "acertos_chute": 0,
+      "pegadinhas": false,
+      "origem": {"reais": 4, "geradas": 2, "provas": ["Cesgranrio 2010 Branca"]}
+    },
+    {
+      "tipo": "misto",
+      "assuntos": ["MAT2", "MAT3"],
+      "questoes": 4,
+      "acertos": 2,
+      "acertos_duvida": 1,
+      "acertos_chute": 1,
+      "origem": {"reais": 4, "geradas": 0, "provas": ["Cesgranrio 2014 Amarela"]},
+      "respostas": [
+        {"n": 1, "assunto": "MAT2", "resposta": "C", "gabarito": "C", "confianca": "certo"},
+        {"n": 2, "assunto": "MAT2", "resposta": "D", "gabarito": "D", "confianca": "duvida"},
+        {"n": 3, "assunto": "MAT3", "resposta": "A", "gabarito": "E", "confianca": "chute", "tipo_erro": "D"},
+        {"n": 4, "assunto": "MAT3", "resposta": "B", "gabarito": "B", "confianca": "chute"}
+      ]
+    }
+  ],
+  "erros": [
+    {"assunto": "CT12", "tipo": "A", "regra": "Data de referência 31/12/2026; coleta em 2027", "fonte": "apostila p. 51", "recorrente": false},
+    {"assunto": "MAT3", "tipo": "D", "regra": "Porcentagem de porcentagem: multiplicar os fatores (1,1 × 0,9)", "fonte": "Cesgranrio 2014 q. 12", "recorrente": true}
+  ],
+  "niveis": [
+    {"assunto": "CT12", "antes": 1, "depois": 2, "motivo": "7/8 no primeiro lote"},
+    {"assunto": "LP5", "antes": 2, "depois": 3, "motivo": "5/6 na revisão"}
+  ],
+  "revisoes_agendadas": [{"assunto": "CT12", "data": "2026-12-13"}],
+  "simulados": [],
+  "questoes_banco_usadas": [
+    {"prova": "Cesgranrio 2010 Branca", "numeros": [5, 6, 7, 10], "assunto": "LP5"},
+    {"prova": "Cesgranrio 2014 Amarela", "numeros": [11, 12, 13, 14], "assunto": "MAT2"}
+  ],
+  "observacoes": "Rever regra da data de referência amanhã. Cansado no último pomodoro.",
+  "campo_novo_do_futuro": "o app deve ignorar sem quebrar"
+}
+=== FIM ===
