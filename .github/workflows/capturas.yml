@@ -1,0 +1,30 @@
+name: Capturas de tela
+
+# Gera as imagens do README rodando o app de verdade no Windows com os dados de exemplos/.
+# Dispare pela aba Actions → Capturas de tela → Run workflow; baixe o artefato "capturas".
+on:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .[dev]
+      - name: Gerar ícone
+        run: python scripts/gerar_assets.py
+      - name: Capturar as telas
+        env:
+          TZ: America/Sao_Paulo
+        run: python scripts/capturas.py capturas
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: capturas/
