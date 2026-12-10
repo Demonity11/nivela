@@ -9,6 +9,7 @@ import os
 import sys
 import threading
 import traceback
+import weakref
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -37,6 +38,28 @@ PERIGO = (0.78, 0.22, 0.22, 1)
 NEUTRO = (0.22, 0.26, 0.33, 1)
 SUAVE = (0.62, 0.66, 0.72, 1)
 COR_LACUNA = "#60A5FA"
+LARGURA_MAX = 760   # dp: em tablet/deitado o conteúdo fica centralizado nessa largura
+
+_largos: "weakref.WeakSet" = weakref.WeakSet()   # caixas que se centralizam em tela larga
+
+
+def _margem_lateral() -> float:
+    return max(dp(16), (Window.width - dp(LARGURA_MAX)) / 2)
+
+
+def _ajustar_larguras(*_):
+    m = _margem_lateral()
+    for w in list(_largos):
+        w.padding = (m, w.padding_vertical, m, w.padding_vertical)
+
+
+def largo(caixa, vertical=16):
+    """Faz a caixa usar no máximo LARGURA_MAX de largura, centralizada (tablet e paisagem)."""
+    caixa.padding_vertical = dp(vertical)
+    _largos.add(caixa)
+    m = _margem_lateral()
+    caixa.padding = (m, dp(vertical), m, dp(vertical))
+    return caixa
 
 
 # --- peças de tela ----------------------------------------------------------------
@@ -64,9 +87,9 @@ def campo(dica, senha=False, valor=""):
 
 
 def coluna(espaco=10):
-    c = BoxLayout(orientation="vertical", spacing=dp(espaco), padding=dp(16), size_hint_y=None)
+    c = BoxLayout(orientation="vertical", spacing=dp(espaco), size_hint_y=None)
     c.bind(minimum_height=c.setter("height"))
-    return c
+    return largo(c)
 
 
 def rolagem(conteudo):
@@ -76,7 +99,7 @@ def rolagem(conteudo):
 
 
 def cabecalho(titulo, voltar=None):
-    b = BoxLayout(size_hint_y=None, height=dp(56), padding=(dp(8), dp(4)), spacing=dp(8))
+    b = largo(BoxLayout(size_hint_y=None, height=dp(56), spacing=dp(8)), 4)
     if voltar:
         v = Button(text="<", font_size=sp(22), size_hint=(None, None), size=(dp(48), dp(48)),
                    background_normal="", background_color=NEUTRO)
@@ -96,7 +119,7 @@ class NivelaApp(App):
     def build(self):
         Window.clearcolor = FUNDO
         Window.softinput_mode = "below_target"
-        Window.bind(on_keyboard=self._tecla)
+        Window.bind(on_keyboard=self._tecla, size=_ajustar_larguras)
         os.environ["APPDATA"] = self.user_data_dir   # nivela.paths guarda o banco aqui
         from nivela import SERVIDOR_PADRAO, __version__, paths
         from nivela.db import abrir, migrar
@@ -305,7 +328,7 @@ class NivelaApp(App):
         c.add_widget(texto(corpo, 20, markup=True))
         if revelado and ca.verso_extra:
             c.add_widget(texto(ce.extra(ca.verso_extra), 15, SUAVE))
-        rodape = BoxLayout(size_hint_y=None, height=dp(76), spacing=dp(6), padding=(dp(8), dp(8)))
+        rodape = largo(BoxLayout(size_hint_y=None, height=dp(76), spacing=dp(6)), 8)
         if revelado:
             for nota, rot in ce.botoes(ca):
                 rodape.add_widget(botao(rot, lambda n=nota: self.avaliar(n), PERIGO if nota == 1 else

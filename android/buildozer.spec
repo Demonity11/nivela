@@ -14,11 +14,14 @@ requirements = python3,kivy==2.3.1,sqlite3,openssl,tzdata,certifi
 icon.filename = %(source.dir)s/icone.png
 presplash.filename = %(source.dir)s/splash.png
 android.presplash_color = #1E2533
-orientation = portrait
+# celular e tablet, em pé e deitado (a tela centraliza o conteúdo em telas largas)
+orientation = portrait, landscape, portrait-reverse, landscape-reverse
 fullscreen = 0
 android.permissions = INTERNET,ACCESS_NETWORK_STATE
 android.api = 34
 android.minapi = 24
+# fixa as build-tools: sem isso o buildozer tenta uma versão "rc" que o sdkmanager não acha
+android.build_tools_version = 34.0.0
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
 android.allow_backup = True

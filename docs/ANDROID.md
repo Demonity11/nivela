@@ -27,6 +27,7 @@ O app do celular serve para **estudar os cartões** e **ver as estatísticas**, 
   - pelo botão **Sincronizar**;
   - sozinho, ao abrir o app e ao sair de uma sessão de cartões.
 - **Trocar de concurso:** se você tiver mais de um, escolha no topo da tela inicial.
+- **Celular ou tablet:** o app funciona em pé e deitado. Em telas largas, como as de tablet, o conteúdo fica centralizado numa coluna de leitura confortável.
 
 ## O que fica só no PC
 
