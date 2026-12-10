@@ -4,7 +4,8 @@ CREATE TABLE IF NOT EXISTS usuario (
     email       TEXT NOT NULL UNIQUE COLLATE NOCASE,
     senha_hash  TEXT NOT NULL,
     sal         TEXT NOT NULL,
-    criado_em   TEXT NOT NULL
+    criado_em   TEXT NOT NULL,
+    origem      TEXT                       -- SHA-256 do IP de quem criou (limite de contas por dia)
 );
 
 CREATE TABLE IF NOT EXISTS token (

@@ -12,8 +12,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 ## v0.8.1 — 2026-12-10
 
 ### Novidades
-- **Contas para amigos:** com o segredo opcional `NIVELA_CONVITE`, o servidor aceita até 30 contas, que só podem ser criadas com o código de convite. Cada conta tem os seus próprios dados. Sem o convite configurado, o servidor continua aceitando só 1 conta.
-- Campo **Convite** em Configurações → Sincronização.
+- **Cadastro aberto:**
+  - qualquer pessoa com o app cria a própria conta no servidor, e cada conta tem os seus próprios dados;
+  - o limite é de 200 contas, com no máximo 3 contas novas por rede a cada 24 h;
+  - o segredo opcional `NIVELA_CONVITE` fecha o cadastro, que passa a exigir um código (campo **Convite** nas Configurações).
+- O app pode vir com o endereço do servidor já preenchido (`SERVIDOR_PADRAO`).
 
 ## v0.8.0 — 2026-12-10
 

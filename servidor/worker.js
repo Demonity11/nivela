@@ -8,8 +8,8 @@
  *
  * Rotas (JSON):
  *   GET  /v1/saude                         → {ok, versao}
- *   POST /v1/conta    {email, senha, convite} → cria a conta. Com o segredo CONVITE configurado, exige o
- *                     código e aceita até MAX_CONTAS contas; sem ele, aceita só 1 conta (a do dono).
+ *   POST /v1/conta    {email, senha, convite} → cria a conta. Cadastro aberto, até MAX_CONTAS contas
+ *                     e no máximo 3 por IP a cada 24 h. Com o segredo CONVITE, exige o código.
  *   POST /v1/entrar   {email, senha, dispositivo} → {token}
  *   POST /v1/sair                          → invalida o token usado
  *   GET  /v1/retrato                       → {versao, conteudo, atualizado_em, dispositivo} | {versao: 0}
@@ -85,13 +85,18 @@ async function criarConta(req, db, env) {
   if (senha.length < 8) return erro(400, "A senha precisa ter pelo menos 8 caracteres.");
   const convite = (env.CONVITE || "").trim();
   if (convite && (b?.convite || "").trim() !== convite) return erro(403, "Código de convite incorreto.");
-  const max = convite ? parseInt(env.MAX_CONTAS || "30", 10) : 1;
+  const max = parseInt(env.MAX_CONTAS || "200", 10);
   const { n } = await db.prepare("SELECT COUNT(*) AS n FROM usuario").first();
-  if (n >= max) return erro(403, "Este servidor não aceita novas contas.");
+  if (n >= max) return erro(403, "Este servidor atingiu o limite de contas.");
+  const origem = await sha256("nivela:" + (req.headers.get("cf-connecting-ip") || "?"));
+  const ontem = new Date(Date.now() - 86400000).toISOString();
+  const { m } = await db.prepare("SELECT COUNT(*) AS m FROM usuario WHERE origem = ? AND criado_em > ?")
+    .bind(origem, ontem).first();
+  if (m >= 3) return erro(429, "Muitas contas criadas desta rede hoje. Tente amanhã.");
   const sal = aleatorio(16);
   try {
-    await db.prepare("INSERT INTO usuario (email, senha_hash, sal, criado_em) VALUES (?, ?, ?, ?)")
-      .bind(email, await derivar(senha, sal), sal, agora()).run();
+    await db.prepare("INSERT INTO usuario (email, senha_hash, sal, criado_em, origem) VALUES (?, ?, ?, ?, ?)")
+      .bind(email, await derivar(senha, sal), sal, agora(), origem).run();
   } catch {
     return erro(409, "Já existe uma conta com esse e-mail.");
   }

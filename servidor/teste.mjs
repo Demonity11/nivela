@@ -89,7 +89,18 @@ test("eventos: sem duplicar, em ordem, com paginação", async () => {
   assert.equal((await pc("POST", "/v1/eventos", { eventos: [{ tipo: "x" }] })).status, 400);
 });
 
-test("código de convite libera mais contas", async () => {
+test("cadastro aberto, com limite por rede", async () => {
+  const env = { DB: d1() };
+  const c = cliente(env);
+  for (const e of ["a@x.com", "b@x.com", "c@x.com"]) {
+    const r = await c("POST", "/v1/conta", { email: e, senha: "segredo123" });
+    assert.equal(r.status, 201);
+  }
+  const r = await c("POST", "/v1/conta", { email: "d@x.com", senha: "segredo123" });
+  assert.equal(r.status, 429);
+});
+
+test("código de convite, quando configurado", async () => {
   const env = { DB: d1(), CONVITE: "amigos-2027", MAX_CONTAS: "2" };
   const c = cliente(env);
   let r = await c("POST", "/v1/conta", { email: "a@x.com", senha: "segredo123" });

@@ -4,7 +4,7 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 
 [vars]
-MAX_CONTAS = "30"   # quantas contas este servidor aceita (o seu servidor é só seu)
+MAX_CONTAS = "200"   # quantas contas este servidor aceita (o seu servidor é só seu)
 
 [[d1_databases]]
 binding = "DB"

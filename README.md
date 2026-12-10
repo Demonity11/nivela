@@ -220,7 +220,7 @@ Detalhes completos em [`docs/INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md). A 
 
 Opcional, no estilo do Anki. Cada aparelho tem todos os dados e funciona offline. O botão **⟳ Sincronizar** (Ctrl+Shift+S) troca as novidades com um servidor **seu e gratuito** na Cloudflare, e o PC também sincroniza **ao abrir e ao fechar**. Estudar cartões no PC e no celular, mesmo sem internet, não gera conflito: as avaliações se juntam na ordem dos horários.
 
-Para montar o servidor (uns 10 minutos, uma vez só) e conectar o app, siga [`docs/SINCRONIZACAO.md`](docs/SINCRONIZACAO.md). Amigos podem usar o mesmo servidor, cada um com a sua conta, por meio de um código de convite. O app para Android está em desenvolvimento e vai usar essa mesma sincronização.
+Para montar o servidor (uns 10 minutos, uma vez só) e conectar o app, siga [`docs/SINCRONIZACAO.md`](docs/SINCRONIZACAO.md). Qualquer pessoa com o app pode criar a própria conta no mesmo servidor, e cada conta tem os seus próprios dados. O app para Android está em desenvolvimento e vai usar essa mesma sincronização.
 
 ## Seus dados
 

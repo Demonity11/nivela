@@ -94,14 +94,14 @@ class TelaConfiguracoes(TelaBase):
         form_s.addRow("E-mail", self.sync_email)
         form_s.addRow("Senha", self.sync_senha)
         self.sync_convite = QLineEdit()
-        self.sync_convite.setPlaceholderText("só para criar conta, se o dono do servidor passou um código")
+        self.sync_convite.setPlaceholderText("opcional: só se o servidor pedir um código")
         form_s.addRow("Convite", self.sync_convite)
         self.form_login = QWidget()
         self.form_login.setLayout(form_s)
         card_s.corpo.addWidget(self.form_login)
         linha_s = QHBoxLayout()
         self.b_entrar = botao("Entrar", "primario", None, lambda: self._conta(False))
-        self.b_criar = botao("Criar conta", None, "Cria sua conta no servidor (amigos precisam do código de convite)",
+        self.b_criar = botao("Criar conta", None, "Cria sua conta no servidor (cada pessoa tem a sua)",
                              lambda: self._conta(True))
         self.b_sync = botao("Sincronizar agora", "primario", "Ctrl+Shift+S", lambda: ctx.sincronizar(True))
         self.b_sair = botao("Sair da conta", None, None, self._sair)
@@ -171,7 +171,8 @@ class TelaConfiguracoes(TelaBase):
         for b in (self.b_sync, self.b_sair):
             b.setVisible(ligado)
         if not self.sync_servidor.text():
-            self.sync_servidor.setText(e["servidor"])
+            from ... import SERVIDOR_PADRAO
+            self.sync_servidor.setText(e["servidor"] or SERVIDOR_PADRAO)
         if not self.sync_email.text():
             self.sync_email.setText(e["email"])
         self.sync_abrir.setChecked(sy._cfg(conn, sy.C_AO_ABRIR, "1") != "0")

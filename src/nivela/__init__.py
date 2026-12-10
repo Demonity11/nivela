@@ -3,4 +3,5 @@
 __version__ = "0.8.1"
 NOME_APP = "Nivela"
 SUBTITULO = "Painel de estudos para concursos"
+SERVIDOR_PADRAO = ""  # servidor de sincronização já preenchido para quem baixa o app (docs/SINCRONIZACAO.md)
 REPOSITORIO = "Demonity11/nivela"  # de onde vêm as atualizações (GitHub Releases)

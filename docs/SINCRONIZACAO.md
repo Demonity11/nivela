@@ -29,7 +29,7 @@ No repositório (**github.com/Demonity11/nivela**), vá em **Settings → Secret
 |---|---|
 | `CLOUDFLARE_API_TOKEN` | o token do passo 3 |
 | `CLOUDFLARE_ACCOUNT_ID` | o ID do passo 2 |
-| `NIVELA_CONVITE` (opcional) | um código que você inventa, como `estudos-2027`. Só com ele os amigos conseguem criar conta (veja "Amigos no mesmo servidor"). |
+| `NIVELA_CONVITE` (opcional) | só se um dia quiser **fechar** o cadastro: a partir daí, criar conta passa a exigir esse código. |
 
 ### 5. Publique
 Vá em **Actions → Publicar servidor → Run workflow**. Em cerca de 1 minuto, o resumo da execução mostra o **endereço do servidor**. O workflow cria o banco na primeira vez e, depois, se publica sozinho sempre que a pasta `servidor/` mudar.
@@ -39,22 +39,22 @@ No Nivela, vá em **Configurações → Sincronização**:
 
 1. cole o endereço do servidor;
 2. informe o seu e-mail e uma senha de pelo menos 8 caracteres;
-3. clique em **Criar conta**. Se você configurou o `NIVELA_CONVITE`, preencha também o campo **Convite**.
+3. clique em **Criar conta**. O campo **Convite** fica vazio, a menos que você tenha configurado o `NIVELA_CONVITE`.
 
 O app sincroniza na hora. Nos outros aparelhos, e se trocar de PC, use **Entrar** com o mesmo e-mail e senha.
 
 ## Amigos no mesmo servidor
 
-Seus amigos podem usar o **mesmo servidor**, cada um com a sua conta e os seus dados, separados dos seus. Ninguém vê os dados de ninguém.
+Qualquer pessoa com o app pode **criar a própria conta**, sem depender de você. Cada conta tem os seus próprios dados, e ninguém vê os dados de ninguém.
 
-1. Crie o segredo `NIVELA_CONVITE` no GitHub, como no passo 4, com um código que você inventa.
-2. Rode de novo **Actions → Publicar servidor → Run workflow**.
-3. Passe para cada amigo o **endereço do servidor** e o **código de convite**. No Nivela dele, em **Configurações → Sincronização**, ele preenche e-mail, senha e convite e clica em **Criar conta**.
+- **Endereço já preenchido:** o endereço do servidor vem pronto no app, em `SERVIDOR_PADRAO` no arquivo `src/nivela/__init__.py`. O amigo baixa o Nivela, abre **Configurações → Sincronização**, informa e-mail e senha e clica em **Criar conta**.
+- **Proteções contra abuso:**
+  - até 200 contas no total (`MAX_CONTAS`, no `servidor/wrangler.toml`);
+  - no máximo 3 contas novas por rede a cada 24 h;
+  - retrato de até 1,9 MB por conta.
 
-- **Sem convite configurado:** o servidor aceita só **1 conta** (a sua). Isso impede que qualquer pessoa que descubra o endereço crie contas.
-- **Com convite:** o servidor aceita até **30 contas**. Dá para mudar esse limite em `MAX_CONTAS`, no `servidor/wrangler.toml`.
-- **Trocar o código:** se ele vazar, troque o segredo e publique de novo. Quem já tem conta continua entrando normalmente.
-- **Plano grátis:** dezenas de pessoas cabem com folga no limite gratuito da Cloudflare.
+  Tudo isso cabe com folga no plano grátis.
+- **Fechar o cadastro:** crie o segredo `NIVELA_CONVITE` e publique de novo. A partir daí, criar conta exige esse código. Quem já tem conta continua entrando normalmente.
 
 ## Como funciona
 
@@ -73,7 +73,7 @@ O retrato tem uma única versão. Se dois PCs enviarem retratos diferentes, vale
 | Rota | Corpo / resposta |
 |---|---|
 | `GET /v1/saude` | `{ok, app: "Nivela", versao}` |
-| `POST /v1/conta` | `{email, senha, convite}` → 201. Com o segredo `CONVITE`, exige o código e aceita até `MAX_CONTAS` contas; sem ele, aceita 1. |
+| `POST /v1/conta` | `{email, senha, convite}` → 201. Cadastro aberto, até `MAX_CONTAS` contas e 3 por IP a cada 24 h (429). Com o segredo `CONVITE`, exige o código. |
 | `POST /v1/entrar` | `{email, senha, dispositivo}` → `{token}` |
 | `POST /v1/sair` | invalida o token |
 | `GET /v1/retrato` | `{versao, conteudo, atualizado_em, dispositivo}` ou `{versao: 0}` |
