@@ -1,13 +1,19 @@
 name: Release
 
-# Publica uma release quando uma tag vX.Y.Z é enviada:
-#   git tag v0.2.0 && git push origin v0.2.0
+# Publica uma release sempre que a versão em src/nivela/__init__.py muda na main
+# (ou manualmente, pela aba Actions). A tag vX.Y.Z é criada junto com a release.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: ["src/nivela/__init__.py"]
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   windows:
@@ -20,27 +26,39 @@ jobs:
           python-version: "3.12"
           cache: pip
 
+      - name: Ler a versão
+        id: versao
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="v$(python -c "import re;print(re.search(r'__version__ = \"(.+?)\"', open('src/nivela/__init__.py', encoding='utf-8').read()).group(1))")"
+          echo "tag=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "$V" >/dev/null 2>&1; then
+            echo "A release $V já existe; nada a fazer."
+            echo "existe=1" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Instalar dependências
+        if: steps.versao.outputs.existe != '1'
         run: |
           python -m pip install --upgrade pip
           pip install -e .[dev]
 
-      - name: Conferir se a tag bate com a versão do código
-        shell: bash
-        run: |
-          V=$(python -c "import nivela; print(nivela.__version__)")
-          if [ "v$V" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::A tag $GITHUB_REF_NAME não bate com __version__ = $V (src/nivela/__init__.py)"
-            exit 1
-          fi
-
       - name: Testes
+        if: steps.versao.outputs.existe != '1'
         run: python -m pytest -q
 
+      - name: Gerar ícone e tela de abertura
+        if: steps.versao.outputs.existe != '1'
+        run: python scripts/gerar_assets.py
+
       - name: Build em pasta
+        if: steps.versao.outputs.existe != '1'
         run: python -m PyInstaller --noconfirm nivela.spec
 
       - name: Build em arquivo único
+        if: steps.versao.outputs.existe != '1'
         run: >
           python -m PyInstaller --noconfirm --onefile --windowed --name Nivela-portatil
           --icon assets/icone.ico --splash assets/splash.png
@@ -48,20 +66,24 @@ jobs:
           --paths src --exclude-module pytest src/nivela/__main__.py
 
       - name: Empacotar
+        if: steps.versao.outputs.existe != '1'
         shell: pwsh
         run: |
-          $v = "${{ github.ref_name }}"
+          $v = "${{ steps.versao.outputs.tag }}"
           Compress-Archive -Path dist/Nivela -DestinationPath "dist/Nivela-$v-windows.zip"
           Move-Item dist/Nivela-portatil.exe "dist/Nivela-$v-portatil.exe"
           python scripts/notas_da_versao.py $v > dist/NOTAS.md
 
       - name: Publicar a release
+        if: steps.versao.outputs.existe != '1'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.versao.outputs.tag }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            "dist/Nivela-$GITHUB_REF_NAME-windows.zip" \
-            "dist/Nivela-$GITHUB_REF_NAME-portatil.exe" \
-            --title "Nivela $GITHUB_REF_NAME" \
+          gh release create "$TAG" \
+            "dist/Nivela-$TAG-windows.zip" \
+            "dist/Nivela-$TAG-portatil.exe" \
+            --target "$GITHUB_SHA" \
+            --title "Nivela $TAG" \
             --notes-file dist/NOTAS.md

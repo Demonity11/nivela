@@ -52,10 +52,8 @@ src/nivela/
 
 ## Publicar uma versão
 
-1. Atualize `__version__` em `src/nivela/__init__.py` e escreva a seção da versão no `CHANGELOG.md`.
-2. Faça o commit e crie a tag:
-   ```bash
-   git tag v0.3.0
-   git push origin main v0.3.0
-   ```
-3. O GitHub Actions roda os testes, gera os executáveis no Windows e publica a release. Os apps instalados recebem a atualização na próxima vez que abrirem.
+1. Escreva a seção da versão nova no `CHANGELOG.md` (ex.: `## v0.3.0 — 2026-12-20`).
+2. Mude `__version__` em `src/nivela/__init__.py` e envie para a `main`.
+3. O workflow **Release** percebe a versão nova, roda os testes, gera o ícone e os executáveis no Windows e publica a release com a tag `v0.3.0`. Os apps instalados recebem a atualização na próxima vez que abrirem.
+
+Também dá para disparar o workflow manualmente, na aba **Actions → Release → Run workflow**.

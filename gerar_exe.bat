@@ -28,6 +28,7 @@ echo [3/4] Rodando os testes...
 "%VPY%" -m pytest -q || goto :erro
 
 echo [4/4] Gerando os executaveis...
+"%VPY%" scripts\gerar_assets.py || goto :erro
 "%VPY%" -m PyInstaller --noconfirm nivela.spec || goto :erro
 "%VPY%" -m PyInstaller --noconfirm --onefile --windowed --name Nivela-portatil ^
   --icon assets\icone.ico --splash assets\splash.png ^

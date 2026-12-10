@@ -5,3 +5,5 @@ build/
 dist/
 *.egg-info/
 .pytest_cache/
+# gerados por scripts/gerar_assets.py
+assets/
