@@ -9,6 +9,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Instrutor base** em `docs/TUTOR_BASE.md`: modelo de tutor por questões, com os trechos de cada concurso marcados com `⟦…⟧` para personalizar, critérios para gerar poucos cartões e a integração com o Nivela.
 - `AGENTS.md` aponta o instrutor base para quem for montar um tutor.
 
+## v0.9.0 — 2026-12-10
+
+### Novidades
+- **App Android** (primeira versão): o arquivo `Nivela-0.9.0.apk` vem anexado na release.
+  - Estuda os cartões offline, com o mesmo FSRS e os mesmos botões do PC.
+  - Mostra o resumo do dia, as estatísticas por disciplina e os níveis.
+  - Sincroniza com a mesma conta do PC: ao abrir, ao sair do estudo e pelo botão.
+  - Funciona em celular e tablet, em pé ou deitado. Em tela larga, o conteúdo fica centralizado.
+- `docs/ANDROID.md`: como instalar e como o APK é gerado.
+
 ## v0.8.3 — 2026-12-10
 
 ### Correções
