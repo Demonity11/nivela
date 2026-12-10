@@ -132,6 +132,7 @@ def qss(c: dict) -> str:
     QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QDateEdit, QTimeEdit,
     QComboBox {{ background: {c['superficie']}; border: 1px solid {c['borda']}; border-radius: 6px;
                  padding: 5px; color: {c['texto']}; selection-background-color: {c['primaria']}; }}
+    QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox {{ min-height: 20px; }}
     QLineEdit:focus, QPlainTextEdit:focus, QSpinBox:focus, QComboBox:focus {{ border-color: {c['primaria']}; }}
 
     QTreeWidget, QTableWidget, QListWidget {{ background: {c['superficie']}; border: 1px solid {c['borda']};

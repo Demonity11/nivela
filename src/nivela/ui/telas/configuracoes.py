@@ -7,7 +7,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QHBoxLayout,
-                               QLineEdit, QSpinBox, QVBoxLayout, QWidget)
+                               QFrame, QLineEdit, QScrollArea, QSpinBox, QVBoxLayout, QWidget)
 
 from ... import REPOSITORIO, __version__, paths
 from ...db import transacao
@@ -24,7 +24,16 @@ class TelaConfiguracoes(TelaBase):
     def __init__(self, ctx, parent=None):
         super().__init__(ctx, parent)
         self._carregando = False
-        lay = QVBoxLayout(self)
+        # Com rolagem: em janela pequena os campos não se espremem (antes ficavam cortados).
+        externo = QVBoxLayout(self)
+        externo.setContentsMargins(0, 0, 0, 0)
+        rolagem = QScrollArea()
+        rolagem.setWidgetResizable(True)
+        rolagem.setFrameShape(QFrame.NoFrame)
+        conteudo = QWidget()
+        rolagem.setWidget(conteudo)
+        externo.addWidget(rolagem)
+        lay = QVBoxLayout(conteudo)
         lay.setContentsMargins(24, 20, 24, 24)
         lay.setSpacing(14)
         lay.addWidget(rotulo("Configurações", "titulo"))
@@ -79,8 +88,8 @@ class TelaConfiguracoes(TelaBase):
         lay.addWidget(card2)
         card_s = Card("Sincronização (PC ⇄ celular)")
         card_s.corpo.addWidget(rotulo(
-            "Guarda uma cópia dos seus dados no seu servidor gratuito (Cloudflare) para o app do celular. "
-            "Como montar o servidor: docs/SINCRONIZACAO.md no GitHub do projeto.", "suave", quebra=True))
+            "Guarda uma cópia dos seus dados no servidor do Nivela para usar no celular e em outros PCs. "
+            "Cada pessoa cria a sua conta; ninguém vê os dados de ninguém.", "suave", quebra=True))
         self.sync_status = rotulo("", None, quebra=True)
         card_s.corpo.addWidget(self.sync_status)
         form_s = QFormLayout()
@@ -133,7 +142,7 @@ class TelaConfiguracoes(TelaBase):
             QUrl(f"https://github.com/{REPOSITORIO}/releases"))))
         card3.corpo.addLayout(linha3)
         lay.addWidget(card3)
-        lay.addWidget(rotulo(f"Nivela {__version__} · seus dados ficam só neste computador", "suave"))
+        lay.addWidget(rotulo(f"Nivela {__version__} · seus dados ficam neste computador (e no servidor, se você sincronizar)", "suave"))
         lay.addStretch(1)
 
     def atualizar(self):
@@ -162,8 +171,8 @@ class TelaConfiguracoes(TelaBase):
             self.sync_status.setText(f"✓ Conectado como <b>{e['email']}</b> em {e['servidor']}<br>"
                                      f"Última sincronização: {ultima}{pend}")
         else:
-            self.sync_status.setText("Desconectado. Informe o endereço do seu servidor e entre (ou crie a conta, "
-                                     "na primeira vez).")
+            self.sync_status.setText("Desconectado. Na primeira vez, informe e-mail e senha e clique em Criar conta; "
+                                     "nos outros aparelhos, use Entrar.")
         self.sync_status.setTextFormat(Qt.RichText)
         self.form_login.setVisible(not ligado)
         for b in (self.b_entrar, self.b_criar):
