@@ -58,7 +58,13 @@ jobs:
       - name: Publicar o Worker
         if: steps.segredos.outputs.pular != '1'
         run: |
-          npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
+          set -o pipefail
+          if ! npx --yes wrangler@4 deploy 2>&1 | tee deploy.log; then
+            if grep -q "workers.dev subdomain" deploy.log; then
+              echo "::error::Falta escolher o subdomínio workers.dev: na Cloudflare, abra Workers & Pages e registre um subdomínio. Depois rode este workflow de novo."
+            fi
+            exit 1
+          fi
           URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
           echo "### Servidor publicado" >> "$GITHUB_STEP_SUMMARY"
           echo "Endereço para colocar no Nivela (Configurações → Sincronização): **$URL**" >> "$GITHUB_STEP_SUMMARY"
