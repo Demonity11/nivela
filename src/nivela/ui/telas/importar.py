@@ -10,8 +10,10 @@ from PySide6.QtWidgets import (QCheckBox, QFileDialog, QHBoxLayout, QPlainTextEd
                                QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
 
 from ...domain.niveis import NOMES_NIVEL
+from ...repo import concursos as rc
 from ...services import edital as sed
 from ...services import estado as se
+from ...services import importacao_multipla as im
 from ...services import importar_sessao as si
 from ...services.backup import backup_automatico
 from ...tempo import br, hoje
@@ -81,15 +83,20 @@ class PainelImportacao(QWidget):
 
     # --- entrada ---------------------------------------------------------------
     def abrir_dialogo(self):
-        caminho, _ = QFileDialog.getOpenFileName(self, "Abrir arquivo", str(Path.home() / "Downloads"), self.filtro)
-        if caminho:
-            self.carregar(caminho)
+        caminhos, _ = QFileDialog.getOpenFileNames(self, "Abrir arquivo(s)", str(Path.home() / "Downloads"),
+                                                   self.filtro)
+        if caminhos:
+            self.carregar(*caminhos)
 
-    def carregar(self, caminho: str):
-        texto = executar(self, ler_arquivo_texto, caminho)
-        if texto is not None:
-            self.entrada.setPlainText(texto)
-            self.analisar()
+    def carregar(self, *caminhos: str):
+        textos = []
+        for c in sorted(caminhos):
+            t = executar(self, ler_arquivo_texto, c)
+            if t is None:
+                return
+            textos.append(t)
+        self.entrada.setPlainText("\n\n".join(textos))
+        self.analisar()
 
     def colar(self):
         self.entrada.setPlainText(QGuiApplication.clipboard().text())
@@ -101,8 +108,9 @@ class PainelImportacao(QWidget):
 
     def dropEvent(self, ev):
         md = ev.mimeData()
-        if md.hasUrls() and md.urls()[0].isLocalFile():
-            self.carregar(md.urls()[0].toLocalFile())
+        locais = [u.toLocalFile() for u in md.urls() if u.isLocalFile()] if md.hasUrls() else []
+        if locais:
+            self.carregar(*locais)
         elif md.hasText():
             self.entrada.setPlainText(md.text())
             self.analisar()
@@ -141,18 +149,72 @@ def _seta(antes: int, depois: int) -> str:
     return "="
 
 
+def html_sessao(p, cab: str = "h3") -> str:
+    s = p.sessao
+    h = [f"<{cab}>{escape(p.concurso_nome)} · {br(s.data)}"
+         f"{' · dia leve' if s.tipo_dia == 'leve' else ''}</{cab}>"]
+    if p.ja_importada:
+        h.append("<p style='color:#B45309'><b>Esta sessão já foi importada.</b> "
+                 "Importar de novo vai substituir a anterior.</p>")
+    for a in p.avisos:
+        h.append(f"<p style='color:#B45309'>⚠ {escape(a)}</p>")
+    pct = f" ({p.total_acertos / p.total_questoes:.0%})" if p.total_questoes else ""
+    h.append(f"<p>{len(s.lotes)} lote(s) · {p.total_questoes} questões · {p.total_acertos} acertos{pct}"
+             f"{f' · {s.horas_estudadas:g} h' if s.horas_estudadas is not None else ''}</p>")
+    if p.mudancas:
+        h.append("<h4>Níveis</h4><table cellspacing=0 cellpadding=3>")
+        for m in p.mudancas:
+            h.append(f"<tr><td>{_seta(m.antes_app, m.depois)}</td><td><b>{m.codigo}</b></td>"
+                     f"<td>{m.antes_app} → {m.depois}</td><td style='color:gray'>{escape(m.motivo)}</td></tr>")
+            for d in m.divergencias:
+                h.append(f"<tr><td></td><td colspan=3 style='color:#B45309'>⚠ {escape(d)} "
+                         f"(regras sugerem {m.sugerido})</td></tr>")
+        h.append("</table>")
+        if p.tem_divergencias:
+            h.append("<p style='color:gray'>Divergências são só avisos: o nível do tutor é o que vale. "
+                     "Você pode ajustar depois em Edital e conteúdo.</p>")
+    if s.lidos:
+        h.append(f"<p><b>Lidos:</b> {escape(' '.join(s.lidos))}</p>")
+    if s.erros:
+        h.append("<h4>Erros novos</h4><ul>" + "".join(
+            f"<li><b>{escape(e.assunto)}</b> [{e.tipo or '?'}] {escape(e.regra)}"
+            f"{' · recorrente' if e.recorrente else ''}</li>" for e in s.erros) + "</ul>")
+    if s.revisoes:
+        h.append("<p><b>Revisões agendadas:</b> " + ", ".join(
+            f"{r.assunto} em {br(r.data)}" for r in s.revisoes) + "</p>")
+    if s.banco:
+        n = sum(len(b.numeros) for b in s.banco)
+        h.append(f"<p><b>Questões do banco usadas:</b> {n} "
+                 f"({escape(', '.join(sorted({b.prova for b in s.banco})))})</p>")
+    if s.simulados:
+        h.append("<p><b>Simulados:</b> " + ", ".join(
+            f"{br(x.data)}: {x.nota_total if x.nota_total is not None else '?'}" for x in s.simulados) + "</p>")
+    if s.observacoes:
+        h.append(f"<p><b>Observações:</b> {escape(s.observacoes)}</p>")
+    return "".join(h)
+
+
 class ImportarSessao(PainelImportacao):
     def __init__(self, ctx, parent=None):
-        super().__init__(ctx, "Arquivo que o tutor gera ao `parar` (=== SESSAO TUTOR v1 === … === FIM ===). "
-                              "Reimportar o mesmo dia pergunta se deve substituir.",
-                         "Sessão do tutor (*.txt *.json);;Todos os arquivos (*)", parent)
+        super().__init__(ctx, "Sessões que o tutor gera ao `parar` (=== SESSAO TUTOR v1 === … === FIM ===). "
+                              "Pode colar ou abrir VÁRIAS de uma vez, e até o edital junto: o app importa o edital "
+                              "primeiro e as sessões em ordem de data. Reimportar o mesmo dia substitui.",
+                         "Arquivos do tutor (*.txt *.json);;Todos os arquivos (*)", parent)
         self.criar_novos: QCheckBox | None = None
+        self._multi: str | None = None
+
+    def limpar(self):
+        super().limpar()
+        self._multi = None
 
     def analisar(self):
         from ...formats.sessao import ErroFormato
         self.limpar()
         texto = self.entrada.toPlainText()
         if not texto.strip():
+            return
+        if im.eh_multiplo(texto):
+            self._analisar_varios(texto)
             return
         try:
             p = si.preparar(self.ctx.conn, texto, self.ctx.concurso_id)
@@ -163,48 +225,7 @@ class ImportarSessao(PainelImportacao):
             self.mostrar_erros([str(e)])
             return
         self.previa = p
-        s = p.sessao
-        h = [f"<h3>{escape(p.concurso_nome)} · {br(s.data)}"
-             f"{' · dia leve' if s.tipo_dia == 'leve' else ''}</h3>"]
-        if p.ja_importada:
-            h.append("<p style='color:#B45309'><b>Esta sessão já foi importada.</b> "
-                     "Importar de novo vai substituir a anterior.</p>")
-        for a in p.avisos:
-            h.append(f"<p style='color:#B45309'>⚠ {escape(a)}</p>")
-        pct = f" ({p.total_acertos / p.total_questoes:.0%})" if p.total_questoes else ""
-        h.append(f"<p>{len(s.lotes)} lote(s) · {p.total_questoes} questões · {p.total_acertos} acertos{pct}"
-                 f"{f' · {s.horas_estudadas:g} h' if s.horas_estudadas is not None else ''}</p>")
-        if p.mudancas:
-            h.append("<h4>Níveis</h4><table cellspacing=0 cellpadding=3>")
-            for m in p.mudancas:
-                h.append(f"<tr><td>{_seta(m.antes_app, m.depois)}</td><td><b>{m.codigo}</b></td>"
-                         f"<td>{m.antes_app} → {m.depois}</td><td style='color:gray'>{escape(m.motivo)}</td></tr>")
-                for d in m.divergencias:
-                    h.append(f"<tr><td></td><td colspan=3 style='color:#B45309'>⚠ {escape(d)} "
-                             f"(regras sugerem {m.sugerido})</td></tr>")
-            h.append("</table>")
-            if p.tem_divergencias:
-                h.append("<p style='color:gray'>Divergências são só avisos: o nível do tutor é o que vale. "
-                         "Você pode ajustar depois em Edital e conteúdo.</p>")
-        if s.lidos:
-            h.append(f"<p><b>Lidos:</b> {escape(' '.join(s.lidos))}</p>")
-        if s.erros:
-            h.append("<h4>Erros novos</h4><ul>" + "".join(
-                f"<li><b>{escape(e.assunto)}</b> [{e.tipo or '?'}] {escape(e.regra)}"
-                f"{' · recorrente' if e.recorrente else ''}</li>" for e in s.erros) + "</ul>")
-        if s.revisoes:
-            h.append("<p><b>Revisões agendadas:</b> " + ", ".join(
-                f"{r.assunto} em {br(r.data)}" for r in s.revisoes) + "</p>")
-        if s.banco:
-            n = sum(len(b.numeros) for b in s.banco)
-            h.append(f"<p><b>Questões do banco usadas:</b> {n} "
-                     f"({escape(', '.join(sorted({b.prova for b in s.banco})))})</p>")
-        if s.simulados:
-            h.append("<p><b>Simulados:</b> " + ", ".join(
-                f"{br(x.data)}: {x.nota_total if x.nota_total is not None else '?'}" for x in s.simulados) + "</p>")
-        if s.observacoes:
-            h.append(f"<p><b>Observações:</b> {escape(s.observacoes)}</p>")
-        self.previa_html.setHtml("".join(h))
+        self.previa_html.setHtml(html_sessao(p))
 
         if p.assuntos_novos:
             self.criar_novos = QCheckBox(f"Criar os assuntos que não existem: {', '.join(p.assuntos_novos)}")
@@ -216,7 +237,64 @@ class ImportarSessao(PainelImportacao):
         self.b_importar.setText("Substituir sessão" if p.ja_importada else "Importar")
         self.b_importar.setEnabled(True)
 
+    def _analisar_varios(self, texto: str):
+        from ...formats.sessao import ErroFormato
+        try:
+            lote = im.previa(self.ctx.conn, texto, self.ctx.concurso_id)
+        except ErroFormato as e:
+            self.mostrar_erros(e.mensagens)
+            return
+        n_ed = sum(1 for i in lote.itens if i.tipo == "edital")
+        partes = ([f"{n_ed} edital"] if n_ed else []) + ([f"{lote.sessoes} sessão(ões)"] if lote.sessoes else [])
+        h = [f"<h3>{' + '.join(partes) or 'Nada'} para importar</h3>",
+             "<p style='color:gray'>Ordem: edital primeiro, depois as sessões por data. Tudo é gravado de uma vez; "
+             "se um bloco tiver erro, nada é gravado.</p>"]
+        for msg in lote.ignorados:
+            h.append(f"<p style='color:gray'>ℹ {escape(msg)}</p>")
+        if lote.substituicoes:
+            h.append(f"<p style='color:#B45309'><b>Já importadas, serão substituídas:</b> "
+                     f"{escape(', '.join(lote.substituicoes))}</p>")
+        for item in lote.itens:
+            h.append("<hr>")
+            if item.erros:
+                h.append(f"<h4 style='color:#DC2626'>{escape(item.rotulo)}: com problemas</h4><ul>"
+                         + "".join(f"<li>{escape(m)}</li>" for m in item.erros) + "</ul>")
+            elif item.tipo == "edital":
+                h.append(html_edital(item.previa, "h4"))
+            else:
+                h.append(html_sessao(item.previa, "h4"))
+        self.previa_html.setHtml("".join(h))
+        self._multi = texto
+        self.previa = lote
+        self.b_importar.setText(f"Importar tudo ({len(lote.itens)})")
+        self.b_importar.setEnabled(not lote.tem_erros and bool(lote.itens))
+
+    def _importar_varios(self):
+        lote, texto = self.previa, self._multi
+        if lote.substituicoes and not confirmar(
+                self, "Substituir sessões", "Estas sessões já existem e serão substituídas:\n"
+                + "\n".join(lote.substituicoes), "Substituir e importar"):
+            return
+        conn = self.ctx.conn
+        executar(self, backup_automatico, conn, self.ctx.pasta_backups, "importacao")
+        feito = executar(self, im.gravar, conn, texto, self.ctx.concurso_id)
+        if feito is None:
+            return
+        destino = next((i.previa.concurso_nome for i in feito.itens if i.previa is not None), None)
+        c = rc.por_nome(conn, destino) if destino else None
+        if c and c["id"] != self.ctx.concurso_id:
+            from ...services.conteudo import ativar_concurso
+            executar(self, ativar_concurso, conn, c["id"])
+        info(self, "Importação concluída", f"{len(feito.itens)} bloco(s) importado(s).")
+        self.entrada.clear()
+        self.limpar()
+        self.ctx.avisar_mudanca(concurso_trocou=True)
+        self.ctx.navegar.emit("inicio")
+
     def importar(self):
+        if self._multi:
+            self._importar_varios()
+            return
         p = self.previa
         if p is None:
             return
@@ -334,6 +412,42 @@ class ImportarEstado(PainelImportacao):
         self.ctx.navegar.emit("inicio")
 
 
+def html_edital(p, cab: str = "h3") -> str:
+    e = p.edital
+    h = [f"<{cab}>Edital · {escape(p.concurso_nome)}</{cab}>"]
+    for a in p.avisos:
+        h.append(f"<p style='color:#B45309'>⚠ {escape(a)}</p>")
+    if p.sem_mudancas:
+        h.append("<p>Nada muda: o app já tem esses dados.</p>")
+    if p.campos:
+        h.append("<h4>Dados do concurso</h4><table cellspacing=0 cellpadding=3>")
+        for campo, antes, depois in p.campos:
+            antes_txt = "—" if antes in (None, "") else escape(str(antes))
+            h.append(f"<tr><td><b>{sed.NOMES_CAMPO.get(campo, campo)}</b></td>"
+                     f"<td style='color:gray'>{antes_txt}</td><td>→ {escape(str(depois))}</td></tr>")
+        h.append("</table>")
+    if e.criterios is not None:
+        h.append("<p><b>Desempate:</b> " + "; ".join(
+            escape(d) + (f" ({s})" if s else "") for d, s in e.criterios) + "</p>")
+    if e.datas:
+        h.append("<p><b>Cronograma:</b> " + ", ".join(f"{escape(t)} {br(d)}" for t, d, _ in e.datas) + "</p>")
+    h.append("<h4>Conteúdo</h4><ul>")
+    for d in e.disciplinas:
+        marca = " <i>(nova)</i>" if d.sigla in p.disciplinas_novas else (
+            " <i>(atualizada)</i>" if d.sigla in p.disciplinas_alteradas else "")
+        q = f" · {d.questoes} questões" if d.questoes is not None else ""
+        h.append(f"<li><b>{d.sigla}</b> {escape(d.nome or '')}{q}{marca} · {len(d.assuntos)} assuntos</li>")
+    h.append("</ul>")
+    if p.assuntos_novos:
+        h.append(f"<p><b>Assuntos novos ({len(p.assuntos_novos)}):</b> {' '.join(p.assuntos_novos)}</p>")
+    if p.assuntos_alterados:
+        h.append(f"<p><b>Assuntos atualizados ({len(p.assuntos_alterados)}):</b> "
+                 f"{' '.join(p.assuntos_alterados)}</p>")
+    if p.nomes_novos:
+        h.append(f"<p style='color:gray'>{p.nomes_novos} assunto(s) passam a ter nome.</p>")
+    return "".join(h)
+
+
 class ImportarEdital(PainelImportacao):
     def __init__(self, ctx, parent=None):
         super().__init__(ctx, "Edital estruturado (=== EDITAL TUTOR v1 === … === FIM ===): dados do concurso, "
@@ -371,39 +485,7 @@ class ImportarEdital(PainelImportacao):
 
     def _mostrar(self, p):
         self.previa = p
-        e = p.edital
-        h = [f"<h3>{escape(p.concurso_nome)}</h3>"]
-        for a in p.avisos:
-            h.append(f"<p style='color:#B45309'>⚠ {escape(a)}</p>")
-        if p.sem_mudancas:
-            h.append("<p>Nada muda: o app já tem esses dados.</p>")
-        if p.campos:
-            h.append("<h4>Dados do concurso</h4><table cellspacing=0 cellpadding=3>")
-            for campo, antes, depois in p.campos:
-                antes_txt = "—" if antes in (None, "") else escape(str(antes))
-                h.append(f"<tr><td><b>{sed.NOMES_CAMPO.get(campo, campo)}</b></td>"
-                         f"<td style='color:gray'>{antes_txt}</td><td>→ {escape(str(depois))}</td></tr>")
-            h.append("</table>")
-        if e.criterios is not None:
-            h.append("<p><b>Desempate:</b> " + "; ".join(
-                escape(d) + (f" ({s})" if s else "") for d, s in e.criterios) + "</p>")
-        if e.datas:
-            h.append("<p><b>Cronograma:</b> " + ", ".join(f"{escape(t)} {br(d)}" for t, d, _ in e.datas) + "</p>")
-        h.append("<h4>Conteúdo</h4><ul>")
-        for d in e.disciplinas:
-            marca = " <i>(nova)</i>" if d.sigla in p.disciplinas_novas else (
-                " <i>(atualizada)</i>" if d.sigla in p.disciplinas_alteradas else "")
-            q = f" · {d.questoes} questões" if d.questoes is not None else ""
-            h.append(f"<li><b>{d.sigla}</b> {escape(d.nome or '')}{q}{marca} · {len(d.assuntos)} assuntos</li>")
-        h.append("</ul>")
-        if p.assuntos_novos:
-            h.append(f"<p><b>Assuntos novos ({len(p.assuntos_novos)}):</b> {' '.join(p.assuntos_novos)}</p>")
-        if p.assuntos_alterados:
-            h.append(f"<p><b>Assuntos atualizados ({len(p.assuntos_alterados)}):</b> "
-                     f"{' '.join(p.assuntos_alterados)}</p>")
-        if p.nomes_novos:
-            h.append(f"<p style='color:gray'>{p.nomes_novos} assunto(s) passam a ter nome.</p>")
-        self.previa_html.setHtml("".join(h))
+        self.previa_html.setHtml(html_edital(p))
         self.b_importar.setEnabled(not p.sem_mudancas)
 
     def importar(self):
@@ -438,7 +520,7 @@ class TelaImportar(TelaBase):
         self.sessao = ImportarSessao(ctx)
         self.estado = ImportarEstado(ctx)
         self.edital = ImportarEdital(ctx)
-        self.abas.addTab(self.sessao, "Sessão do dia")
+        self.abas.addTab(self.sessao, "Sessões")
         self.abas.addTab(self.estado, "Bloco de estado")
         self.abas.addTab(self.edital, "Edital (dados e nomes)")
         lay.addWidget(self.abas, 1)

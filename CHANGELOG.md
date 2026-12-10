@@ -2,6 +2,12 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## v0.4.0 — 2026-12-10
+
+### Novidades
+- **Importar vários arquivos de uma vez:** em Importar → Sessões, selecione vários arquivos (ou cole vários blocos juntos, até com texto entre eles). O app importa o edital primeiro e as sessões em ordem de data, numa prévia única, e grava tudo ou nada. Sessões já importadas são substituídas, e um bloco de estado no meio é ignorado.
+- Abrir arquivo e arrastar e soltar agora aceitam vários arquivos.
+
 ## v0.3.1 — 2026-12-10
 
 ### Correções

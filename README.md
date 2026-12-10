@@ -36,15 +36,21 @@ Anexe ou cole o arquivo [`docs/INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md) n
 
 > *Leia estas instruções. Gere agora o edital (seção 1) e o bloco de estado (seção 2). Daqui em diante, a cada `parar`, gere o bloco de estado e a sessão do dia.*
 
-### 2. Importe o bloco de estado
+### 2. Importe o que o tutor gerou
+
+**Tudo de uma vez (recomendado):** em **Importar → Sessões**, clique em **Abrir arquivo(s)** e selecione todos os arquivos do tutor de uma vez (edital e sessões). Também dá para colar tudo junto no campo. O app importa o edital primeiro e depois as sessões em ordem de data, mostra uma prévia única e grava tudo num clique.
+
+**Ou só o estado atual:** se o tutor não tiver as sessões dos dias anteriores, importe o edital e, depois, o bloco de estado, como nos passos abaixo.
+
+#### Bloco de estado
 No Nivela, vá em **Importar → Bloco de estado**, cole o bloco, clique em **Analisar**, confira a prévia e clique em **Importar**. O app cria o concurso, as disciplinas e os assuntos a partir dos códigos (LP1 vai para a disciplina LP) e já define níveis, lidos e revisões.
 
 Se você está começando do zero, sem progresso, pule este passo e importe só o edital.
 
-### 3. Importe o edital
+#### Edital
 Em **Importar → Edital (dados e nomes)**, cole o edital que o tutor gerou. O app completa o que faltava: nome do concurso, banca, data e horário da prova, **nome de cada assunto**, nº de questões por disciplina, assuntos ★ e critérios de desempate. Os níveis não mudam.
 
-### 4. Confira
+### 3. Confira
 - **Início:** dias para a prova, progresso, mapa de níveis, revisões de hoje e o próximo assunto a estudar.
 - **Edital e conteúdo:** a árvore de disciplinas e assuntos. Dois cliques num item para editar.
 
@@ -68,7 +74,7 @@ Importar o mesmo dia de novo pergunta se deve substituir. Nada fica duplicado.
 | Início | Ctrl+1 | Painel do concurso ativo |
 | Concursos | Ctrl+2 | Vários concursos ao mesmo tempo: criar, editar, arquivar e escolher o ativo |
 | Edital e conteúdo | Ctrl+3 | Disciplinas e assuntos: nome, ★, meta, páginas, lido, nível manual |
-| Importar | Ctrl+I | Sessão do dia, bloco de estado e edital |
+| Importar | Ctrl+I | Sessões (uma ou várias, com ou sem edital), bloco de estado e edital |
 | Exportar | Ctrl+E | Bloco de estado para o chat, backups |
 | Configurações | Ctrl+, | Tema claro/escuro, backups, atualizações, pasta de dados |
 

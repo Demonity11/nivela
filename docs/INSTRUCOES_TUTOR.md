@@ -12,13 +12,15 @@ Uso um app chamado **Nivela** para acompanhar meus estudos. Ele **não conversa 
 
 Pode usar acentos normalmente.
 
-Há três textos:
+Há três tipos de texto:
 
 | Texto | Quando gerar |
 |---|---|
 | **Edital** (`EDITAL TUTOR v1`) | uma vez, e de novo se algo do edital mudar |
 | **Bloco de estado** (`ESTADO TUTOR`) | uma vez para trazer o progresso, e a cada `parar` |
 | **Sessão** (`SESSAO TUTOR v1`) | a cada `parar` |
+
+**Vários blocos de uma vez:** o app aceita, numa colagem ou arquivo só, um edital e várias sessões, em qualquer ordem e com texto solto entre eles. Ele importa o edital primeiro e as sessões em ordem de data. Quando for entregar mais de um bloco (por exemplo, para reconstruir dias anteriores), **junte todos num único arquivo `.txt`**, e o aluno importa tudo de uma vez. Um bloco de estado no meio é ignorado pelo app nessa importação, porque as sessões já trazem o histórico.
 
 ---
 
@@ -108,7 +110,7 @@ observacoes: texto livre numa linha
 
 Eu aviso as horas e os pomodoros assim: `parar 5h 9p`. Se eu não informar, **omita** `horas_estudadas` e `pomodoros`, em vez de mandar `0`.
 
-Entregue o bloco de estado (seção 2) e este arquivo:
+Entregue, **num único arquivo `.txt`**, a sessão do dia e o bloco de estado (seção 2). O aluno importa o arquivo no app e usa o bloco de estado para abrir o próximo chat.
 
 ```
 === SESSAO TUTOR v1 ===
@@ -175,7 +177,7 @@ Entregue o bloco de estado (seção 2) e este arquivo:
 | `lotes[].tipo` | `lote`, `revisao`, `misto`, `simulado` ou `diagnostico`. **`misto`** é um lote de conteúdo com vários assuntos, e **não conta como revisão**. Revisão com vários assuntos vai como `"tipo": "revisao"`. Só `revisao` conta para confirmar o nível 3 e para a regra de falha em revisão. |
 | `acertos_duvida`, `acertos_chute` | estão contidos em `acertos`, ou seja, a soma dos dois não passa de `acertos`. |
 | `pegadinhas` | `true` quando o lote tiver pegadinhas. É exigido para confirmar o nível 4. |
-| `respostas` | em **qualquer lote com vários assuntos** (`misto` ou `revisao`), liste **todas** as questões com `assunto`, para o app separar o desempenho por assunto. Em lote de um assunto só, basta listar as erradas. |
+| `respostas` | em **qualquer lote com vários assuntos** (`misto` ou `revisao`), liste **todas** as questões com `assunto`, para o app separar o desempenho por assunto. Em lote de um assunto só, basta listar as erradas. Cada resposta tem um assunto só: se uma questão cobre dois, registre no assunto principal. |
 | `confianca` | `certo`, `duvida`, `chute` ou `branco`. |
 | `tipo_erro` / `erros[].tipo` | `A` não sabia; `B` sabia e errou (desatenção ou pegadinha); `C` interpretação; `D` cálculo. |
 | `niveis` | só os assuntos cujo nível **mudou**, com `antes` e `depois`. Assunto lido sem lote no mesmo dia pode ir de 0 para 1 com motivo `"lido"`; nesse caso, inclua o código também em `lidos`. |
