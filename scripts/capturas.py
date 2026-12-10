@@ -17,6 +17,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "src"))
 os.environ["APPDATA"] = tempfile.mkdtemp(prefix="nivela-capturas-")  # nunca toca nos dados reais
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")  # janela do tamanho que quisermos, sem depender da tela
+if sys.platform == "win32":  # o modo offscreen lê as fontes por esta pasta
+    os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
 
 # Relógio fixo em 12/12/2026 10h: dia com revisões na fila (o plano que o tutor fez em 10/12).
 from datetime import datetime  # noqa: E402
