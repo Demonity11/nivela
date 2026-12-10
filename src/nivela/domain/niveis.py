@@ -32,7 +32,7 @@ NOMES_NIVEL = {
 
 # Abaixo destes percentuais, um lote de revisão conta como falha (chave = nível antes).
 LIMIAR_FALHA_REVISAO = {2: 0.50, 3: 0.80, 4: 0.80}
-TIPOS_REVISAO = {"revisao", "misto"}
+TIPOS_REVISAO = {"revisao"}  # "misto" é lote de vários assuntos, não revisão
 
 
 @dataclass(frozen=True)
@@ -73,11 +73,14 @@ class DesempenhoLote:
         return self.pegadinhas is True and self.taxa_valida >= 0.85 and self.questoes >= 5
 
 
-def nivel_justificado(lotes: list[DesempenhoLote]) -> int:
-    """Maior nível que o histórico de lotes justifica, ignorando a regra do degrau."""
+def nivel_justificado(lotes: list[DesempenhoLote], lido: bool = False) -> int:
+    """Maior nível que o histórico justifica, ignorando a regra do degrau.
+
+    Ter lido o assunto (sem lote ainda) justifica o nível 1.
+    """
     lotes = [l for l in lotes if l.questoes > 0]
     if not lotes:
-        return 0
+        return 1 if lido else 0
     nivel = 1
     if any(l.taxa_valida >= 0.50 for l in lotes):
         nivel = 2
@@ -94,7 +97,8 @@ def falhou_revisao(lote: DesempenhoLote, nivel_antes: int) -> bool:
     return bool(limiar) and lote.eh_revisao and lote.questoes > 0 and lote.taxa_valida < limiar
 
 
-def nivel_sugerido(antes: int, historico: list[DesempenhoLote], da_sessao: list[DesempenhoLote]) -> int:
+def nivel_sugerido(antes: int, historico: list[DesempenhoLote], da_sessao: list[DesempenhoLote],
+                   lido: bool = False) -> int:
     """Nível que o app calcularia sozinho depois da sessão.
 
     ``historico`` inclui todos os lotes do assunto até a sessão (inclusive);
@@ -103,9 +107,9 @@ def nivel_sugerido(antes: int, historico: list[DesempenhoLote], da_sessao: list[
     if any(falhou_revisao(l, antes) for l in da_sessao):
         return max(antes - 1, NIVEL_MIN)
     if not da_sessao:
-        return antes
+        return 1 if antes == 0 and lido else antes
     passo = TETO_PRIMEIRA_CLASSIFICACAO if antes == 0 else antes + 1
-    alvo = min(nivel_justificado(historico), passo)
+    alvo = min(nivel_justificado(historico, lido), passo)
     return max(antes, alvo)
 
 
@@ -114,6 +118,7 @@ def divergencias(
     depois: int,
     historico: list[DesempenhoLote],
     da_sessao: list[DesempenhoLote],
+    lido: bool = False,
 ) -> list[str]:
     """Compara o nível informado pelo tutor com as regras. Lista vazia = tudo certo."""
     msgs: list[str] = []
@@ -127,7 +132,7 @@ def divergencias(
     if falha and depois >= antes:
         msgs.append("houve falha em revisão, que deveria baixar 1 nível")
     if depois > antes:
-        just = nivel_justificado(historico)
+        just = nivel_justificado(historico, lido)
         if depois > just:
             msgs.append(f"os lotes registrados justificam no máximo o nível {just}")
             if depois == 4 and not any(l.pegadinhas for l in historico):

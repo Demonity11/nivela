@@ -92,6 +92,16 @@ class TestImportarSessao:
         assert conn.execute("SELECT COUNT(*) FROM lote").fetchone()[0] == 3
         assert conn.execute("SELECT COUNT(*) FROM historico_nivel WHERE origem='sessao'").fetchone()[0] == 2
 
+    def test_lido_sem_lote_nao_gera_aviso(self, conn):
+        import json
+        cid = sc.criar_concurso(conn, {"nome": "T"})
+        txt = json.dumps({"versao": 1, "id_sessao": "t-1", "concurso": "T", "data": "2026-12-10",
+                          "lidos": ["CT7"], "niveis": [{"assunto": "CT7", "antes": 0, "depois": 1, "motivo": "lido"}]})
+        p = si.preparar(conn, txt)
+        assert p.mudancas[0].divergencias == []
+        si.aplicar(conn, p)
+        assert niveis(conn, cid)["CT7"] == 1
+
     def test_cria_concurso_e_assuntos(self, conn, texto_sessao):
         p = si.preparar(conn, texto_sessao)
         assert p.concurso_id is None and "CT12" in p.assuntos_novos

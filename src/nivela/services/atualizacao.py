@@ -1,6 +1,8 @@
 """Atualização pelo GitHub Releases.
 
-Fluxo: consulta a última release → compara versões → baixa o arquivo certo para o modo
+Fluxo: lê o manifesto da última release (latest.json, baixado pelo site do GitHub,
+sem a API e sem o limite de 60 consultas por hora da API) → se não houver manifesto,
+consulta a API → compara versões → compara versões → baixa o arquivo certo para o modo
 de instalação → confere tamanho e SHA-256 → grava um .bat que espera o app fechar,
 troca os arquivos e abre a versão nova. Os dados (em %APPDATA%) não são tocados.
 
@@ -90,19 +92,54 @@ def _pedir(url: str, accept: str = "application/vnd.github+json"):
     return urllib.request.urlopen(req, timeout=TIMEOUT)
 
 
+NOME_MANIFESTO = "latest.json"
+
+
+def ler_manifesto(dados: dict, repositorio: str = REPOSITORIO) -> Release | None:
+    """Converte o latest.json publicado junto de cada release."""
+    versao = parse_versao(dados.get("tag", ""))
+    if versao is None:
+        return None
+    tag = dados["tag"]
+    base = f"https://github.com/{repositorio}/releases/download/{tag}/"
+    assets = [Asset(nome=a["nome"], url=base + a["nome"], tamanho=int(a.get("tamanho") or 0),
+                    sha256=(a.get("sha256") or "").lower() or None)
+              for a in dados.get("assets") or [] if a.get("nome")]
+    return Release(tag=tag, versao=versao, titulo=dados.get("titulo") or tag, notas=dados.get("notas") or "",
+                   pagina=dados.get("pagina") or f"https://github.com/{repositorio}/releases/tag/{tag}",
+                   assets=assets)
+
+
+def _ler_json(url: str, accept: str) -> dict:
+    with _pedir(url, accept) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
 def buscar_ultima(repositorio: str = REPOSITORIO) -> Release | None:
     """Consulta a última release estável. Levanta ErroAtualizacao se não der para consultar."""
-    url = f"https://api.github.com/repos/{repositorio}/releases/latest"
     try:
-        with _pedir(url) as r:
-            dados = json.loads(r.read().decode("utf-8"))
+        dados = _ler_json(f"https://github.com/{repositorio}/releases/latest/download/{NOME_MANIFESTO}",
+                          "application/octet-stream")
+        return ler_manifesto(dados, repositorio)
+    except urllib.error.HTTPError as e:
+        if e.code != 404:  # 404 = release antiga, sem manifesto: tenta a API
+            raise ErroAtualizacao(f"O GitHub respondeu com erro {e.code}. Tente mais tarde.") from None
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        raise ErroAtualizacao("Sem conexão com o GitHub agora.") from e
+    except ValueError:
+        log.warning("Manifesto de atualização ilegível; tentando a API")
+    try:
+        return ler_release(_ler_json(f"https://api.github.com/repos/{repositorio}/releases/latest",
+                                     "application/vnd.github+json"))
     except urllib.error.HTTPError as e:
         if e.code == 404:  # repositório sem nenhuma release ainda
             return None
+        if e.code in (403, 429):
+            raise ErroAtualizacao("O GitHub limitou as consultas da sua rede por agora (limite por hora). "
+                                  "Tente mais tarde ou baixe pela página do projeto.") from None
         raise ErroAtualizacao(f"O GitHub respondeu com erro {e.code}.") from None
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         raise ErroAtualizacao("Sem conexão com o GitHub agora.") from e
-    return ler_release(dados)
 
 
 def modo_instalacao() -> str:

@@ -2,6 +2,13 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## v0.3.1 — 2026-12-10
+
+### Correções
+- **Atualização:** o app agora lê um manifesto (`latest.json`) direto do site do GitHub, sem a API e sem o limite de consultas por hora que causava o erro 403. Se a API for usada e estiver limitada, a mensagem explica o motivo.
+- **Lote `misto` não conta mais como revisão.** Só `revisao` confirma o nível 3 ou aplica a "falha em revisão".
+- **Assunto lido sem lote** pode ir para o nível 1 sem gerar aviso de divergência.
+
 ## v0.3.0 — 2026-12-10
 
 ### Novidades

@@ -102,12 +102,13 @@ def preparar(conn, texto: str, concurso_padrao: int | None = None) -> Previa:
             hist = []
         da_sessao = _desempenhos_do_arquivo(s, n.assunto)
         hist = hist + da_sessao
-        div = regras.divergencias(antes_app, n.depois, hist, da_sessao)
+        lido = n.assunto in s.lidos or bool(a is not None and a["lido"])
+        div = regras.divergencias(antes_app, n.depois, hist, da_sessao, lido)
         if n.antes is not None and a is not None and n.antes != antes_app:
             div.insert(0, f"o tutor diz que estava no nível {n.antes}; o app tinha {antes_app}")
         mudancas.append(MudancaNivel(
             codigo=n.assunto, antes_app=antes_app, antes_tutor=n.antes, depois=n.depois,
-            sugerido=regras.nivel_sugerido(antes_app, hist, da_sessao),
+            sugerido=regras.nivel_sugerido(antes_app, hist, da_sessao, lido),
             motivo=n.motivo or "", divergencias=div))
 
     if s.tipo_dia == "normal" and not s.lotes:

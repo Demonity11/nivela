@@ -90,6 +90,17 @@ class TestSugeridoEDivergencias:
         hist = [lote("s1"), lote("s2", tipo="revisao")]
         assert any("primeira classificação" in m for m in N.divergencias(0, 3, hist, hist[1:]))
 
+    def test_misto_nao_conta_como_revisao(self):
+        assert N.nivel_justificado([lote("s1"), lote("s2", tipo="misto")]) == 2
+        fraco = lote(tipo="misto", a=4)
+        assert N.nivel_sugerido(2, [fraco], [fraco]) == 2  # 40% num misto não é falha em revisão
+
+    def test_lido_justifica_nivel_1(self):
+        assert N.divergencias(0, 1, [], [], lido=True) == []
+        assert N.divergencias(0, 1, [], []) != []
+        assert N.nivel_sugerido(0, [], [], lido=True) == 1
+        assert N.divergencias(0, 2, [], [], lido=True) != []  # nível 2 ainda precisa de lote
+
     def test_lote_bom_isolado_fica_em_2(self):
         l = lote(q=8, a=7)
         assert N.nivel_sugerido(1, [l], [l]) == 2

@@ -73,6 +73,7 @@ jobs:
           Compress-Archive -Path dist/Nivela -DestinationPath "dist/Nivela-$v-windows.zip"
           Move-Item dist/Nivela-portatil.exe "dist/Nivela-$v-portatil.exe"
           python scripts/notas_da_versao.py $v > dist/NOTAS.md
+          python scripts/manifesto.py $v dist/NOTAS.md "dist/Nivela-$v-windows.zip" "dist/Nivela-$v-portatil.exe"
 
       - name: Publicar a release
         if: steps.versao.outputs.existe != '1'
@@ -84,6 +85,7 @@ jobs:
           gh release create "$TAG" \
             "dist/Nivela-$TAG-windows.zip" \
             "dist/Nivela-$TAG-portatil.exe" \
+            dist/latest.json \
             --target "$GITHUB_SHA" \
             --title "Nivela $TAG" \
             --notes-file dist/NOTAS.md

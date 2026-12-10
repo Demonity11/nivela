@@ -80,3 +80,30 @@ def test_scripts(tmp_path):
     assert s.index("robocopy") < s.index(":ok") < s.index(":falha")
     s2 = A.script_troca("arquivo", 9, tmp_path / "n.exe", tmp_path / "v.exe", tmp_path / "v.exe", tmp_path / "l")
     assert "move /Y" in s2 and "robocopy" not in s2
+
+
+def test_manifesto():
+    r = A.ler_manifesto({"tag": "v0.3.1", "notas": "x", "assets": [
+        {"nome": "Nivela-v0.3.1-windows.zip", "tamanho": 5, "sha256": "ABC"}]}, "dono/nivela")
+    assert r.versao == (0, 3, 1) and r.assets[0].sha256 == "abc"
+    assert r.assets[0].url == "https://github.com/dono/nivela/releases/download/v0.3.1/Nivela-v0.3.1-windows.zip"
+    assert A.asset_para(r, "pasta") is r.assets[0]
+
+
+def test_busca_usa_manifesto_e_cai_para_api(monkeypatch):
+    import urllib.error
+    chamadas = []
+
+    def falso(url, accept):
+        chamadas.append(url)
+        if url.endswith("latest.json"):
+            raise urllib.error.HTTPError(url, 404, "nao", {}, None)
+        return JSON
+    monkeypatch.setattr(A, "_ler_json", falso)
+    assert A.buscar_ultima("d/n").tag == "v0.3.0" and len(chamadas) == 2
+
+    def limite(url, accept):
+        raise urllib.error.HTTPError(url, 404 if url.endswith("latest.json") else 403, "x", {}, None)
+    monkeypatch.setattr(A, "_ler_json", limite)
+    with pytest.raises(A.ErroAtualizacao, match="limitou"):
+        A.buscar_ultima("d/n")
