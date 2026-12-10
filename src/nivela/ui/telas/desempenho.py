@@ -90,6 +90,7 @@ class TelaDesempenho(TelaBase):
         aba_ass = QVBoxLayout()
         filtros = QHBoxLayout()
         self.f_disc = QComboBox()
+        self.f_disc.setMinimumWidth(240)
         self.f_disc.currentIndexChanged.connect(lambda _: self._filtrar())
         self.f_txt = QLineEdit()
         self.f_txt.setPlaceholderText("Filtrar por código ou nome…")
@@ -129,6 +130,7 @@ class TelaDesempenho(TelaBase):
         t.setAlternatingRowColors(True)
         t.setSortingEnabled(True)
         h = t.horizontalHeader()
+        h.setSortIndicator(-1, Qt.AscendingOrder)  # começa na ordem do edital; ordena ao clicar
         h.setSectionResizeMode(QHeaderView.ResizeToContents)
         h.setSectionResizeMode(1, QHeaderView.Stretch)
         return t
