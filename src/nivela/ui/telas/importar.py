@@ -164,7 +164,7 @@ def html_sessao(p, cab: str = "h3") -> str:
     if p.mudancas:
         h.append("<h4>Níveis</h4><table cellspacing=0 cellpadding=3>")
         for m in p.mudancas:
-            h.append(f"<tr><td>{_seta(m.antes_app, m.depois)}</td><td><b>{m.codigo}</b></td>"
+            h.append(f"<tr><td>{_seta(m.antes_app, m.depois)}</td><td><b>{escape(p.rotulo(m.codigo))}</b></td>"
                      f"<td>{m.antes_app} → {m.depois}</td><td style='color:gray'>{escape(m.motivo)}</td></tr>")
             for d in m.divergencias:
                 h.append(f"<tr><td></td><td colspan=3 style='color:#B45309'>⚠ {escape(d)} "
@@ -177,11 +177,11 @@ def html_sessao(p, cab: str = "h3") -> str:
         h.append(f"<p><b>Lidos:</b> {escape(' '.join(s.lidos))}</p>")
     if s.erros:
         h.append("<h4>Erros novos</h4><ul>" + "".join(
-            f"<li><b>{escape(e.assunto)}</b> [{e.tipo or '?'}] {escape(e.regra)}"
+            f"<li><b>{escape(p.rotulo(e.assunto))}</b> [{e.tipo or '?'}] {escape(e.regra)}"
             f"{' · recorrente' if e.recorrente else ''}</li>" for e in s.erros) + "</ul>")
     if s.revisoes:
         h.append("<p><b>Revisões agendadas:</b> " + ", ".join(
-            f"{r.assunto} em {br(r.data)}" for r in s.revisoes) + "</p>")
+            f"{escape(p.rotulo(r.assunto))} em {br(r.data)}" for r in s.revisoes) + "</p>")
     if s.banco:
         n = sum(len(b.numeros) for b in s.banco)
         h.append(f"<p><b>Questões do banco usadas:</b> {n} "

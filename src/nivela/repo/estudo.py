@@ -117,7 +117,7 @@ def historico_do_assunto(conn, assunto_id: int) -> list[sqlite3.Row]:
 
 def divergencias_recentes(conn, concurso_id: int, limite: int = 20) -> list[sqlite3.Row]:
     return conn.execute(
-        "SELECT h.*, a.codigo FROM historico_nivel h JOIN assunto a ON a.id=h.assunto_id "
+        "SELECT h.*, a.codigo, a.nome FROM historico_nivel h JOIN assunto a ON a.id=h.assunto_id "
         "WHERE a.concurso_id=? AND h.divergencia IS NOT NULL ORDER BY h.data DESC, h.id DESC LIMIT ?",
         (concurso_id, limite)).fetchall()
 

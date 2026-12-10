@@ -2,6 +2,15 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
+## v0.5.1 — 2026-12-10
+
+### Novidades
+- **Desempenho** ganhou:
+  - por disciplina: **% do volume** (quanto das suas questões foi para ela) × **% da prova**, e os erros do caderno por tipo (A–D);
+  - aba **Por semana**, com uma evolução mais estável que a diária;
+  - aba **Revisão e origem**: acerto no primeiro contato × na revisão (mostra se está fixando) e em questões reais × geradas.
+- **Código + nome** na prévia da importação (níveis, erros e revisões) e nas divergências do Início.
+
 ## v0.5.0 — 2026-12-10
 
 ### Novidades

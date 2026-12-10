@@ -75,7 +75,17 @@ class TelaDesempenho(TelaBase):
 
         self.abas = QTabWidget()
         self.t_disc = self._tabela(["Disciplina", "Nome", "Questões", "Acertos", "Acerto", "Firme",
+                                    "Com dúvida", "No chute", "Última vez", "% do volume", "% da prova",
+                                    "Erros A", "B", "C", "D"])
+        self.t_disc.setToolTip("% do volume: parte das suas questões que foi desta disciplina.\n"
+                               "% da prova: parte das questões da prova que é desta disciplina.\n"
+                               "Erros (caderno): A não sabia · B desatenção/pegadinha · C interpretação · D cálculo")
+        self.t_sem = self._tabela(["Semana", "Período", "Questões", "Acertos", "Acerto", "Firme",
+                                   "Com dúvida", "No chute", "Último dia"])
+        self.t_tipo = self._tabela(["Tipo", "Descrição", "Questões", "Acertos", "Acerto", "Firme",
                                     "Com dúvida", "No chute", "Última vez"])
+        self.t_origem = self._tabela(["Origem", "Descrição", "Questões", "Acertos", "Acerto", "Firme",
+                                      "Com dúvida", "No chute", "Última vez"])
         aba_ass = QVBoxLayout()
         filtros = QHBoxLayout()
         self.f_disc = QComboBox()
@@ -95,6 +105,15 @@ class TelaDesempenho(TelaBase):
         w.setLayout(aba_ass)
         self.abas.addTab(w, "Por assunto")
         self.abas.addTab(self.t_disc, "Por disciplina")
+        self.abas.addTab(self.t_sem, "Por semana")
+        w2 = QWidget()
+        l2 = QVBoxLayout(w2)
+        l2.setContentsMargins(8, 8, 8, 8)
+        l2.addWidget(rotulo("Primeiro contato × revisão: mostra se o conteúdo está fixando.", "suave"))
+        l2.addWidget(self.t_tipo, 1)
+        l2.addWidget(rotulo("Questões reais da banca × geradas: as geradas podem distorcer a média.", "suave"))
+        l2.addWidget(self.t_origem, 1)
+        self.abas.addTab(w2, "Revisão e origem")
         lay.addWidget(self.abas, 1)
         self.nota = rotulo("", "suave", quebra=True)
         lay.addWidget(self.nota)
@@ -154,8 +173,19 @@ class TelaDesempenho(TelaBase):
         horas = f" · {e.horas:g} h".replace(".", ",") if e.horas else ""
         self.k_dias.definir(str(e.dias), f"período: {self.periodo.currentText().lower()}{horas}")
 
-        self._preencher(self.t_disc, [[Item(l.chave), Item(l.rotulo)] + self._celulas(l)
-                                      for l in e.por_disciplina])
+        linhas_disc = []
+        for l in e.por_disciplina:
+            vol, prova = e.volume(l.chave), e.peso_na_prova.get(l.chave)
+            erros = e.erros_por_tipo.get(l.chave, {})
+            linhas_disc.append([Item(l.chave), Item(l.rotulo)] + self._celulas(l) + [
+                Item(_pct(vol), vol), Item(_pct(prova), prova)]
+                + [Item(str(erros.get(t, 0)), erros.get(t, 0)) for t in "ABCD"])
+        self._preencher(self.t_disc, linhas_disc)
+        self._preencher(self.t_sem, [[Item(br(l.chave), l.chave), Item(l.rotulo)] + self._celulas(l)
+                                     for l in reversed(e.por_semana)])
+        self._preencher(self.t_tipo, [[Item(l.chave), Item(l.rotulo)] + self._celulas(l) for l in e.por_tipo])
+        self._preencher(self.t_origem, [[Item(l.chave), Item(l.rotulo)] + self._celulas(l)
+                                        for l in e.por_origem])
         self._preencher(self.t_ass, [[Item(l.chave + (" ≈" if l.aproximado else "")), Item(l.rotulo),
                                       Item(l.disciplina), Item(str(l.nivel), l.nivel)] + self._celulas(l)
                                      for l in e.por_assunto])
@@ -168,9 +198,10 @@ class TelaDesempenho(TelaBase):
         self.f_disc.setCurrentIndex(max(self.f_disc.findData(atual), 0))
         self.f_disc.blockSignals(False)
         self._filtrar()
-        self.nota.setText("≈ = valor aproximado: o assunto apareceu em lote com vários assuntos sem a lista de "
-                          "respostas, e as questões foram divididas em partes iguais. Clique no título de uma "
-                          "coluna para ordenar.")
+        self.nota.setText("Acerto firme = acertos sem dúvida e sem chute: é o número mais parecido com a prova. "
+                          "≈ = valor aproximado: o assunto apareceu em lote com vários assuntos sem a lista de "
+                          "todas as respostas, e as questões foram divididas em partes iguais. Clique no título "
+                          "de uma coluna para ordenar.")
 
     def _filtrar(self):
         disc = self.f_disc.currentData()

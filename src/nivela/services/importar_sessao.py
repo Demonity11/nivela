@@ -39,6 +39,11 @@ class Previa:
     assuntos_novos: list[str]
     mudancas: list[MudancaNivel]
     avisos: list[str] = field(default_factory=list)
+    nomes: dict[str, str] = field(default_factory=dict)   # código -> nome do assunto (para a prévia)
+
+    def rotulo(self, codigo: str) -> str:
+        nome = self.nomes.get(codigo)
+        return f"{codigo} · {nome}" if nome else codigo
 
     @property
     def total_questoes(self) -> int:
@@ -113,7 +118,8 @@ def preparar(conn, texto: str, concurso_padrao: int | None = None) -> Previa:
 
     if s.tipo_dia == "normal" and not s.lotes:
         avisos.append("Dia normal sem nenhum lote de questões.")
-    return Previa(s, cid, cnome, existente is not None, novos, mudancas, avisos)
+    return Previa(s, cid, cnome, existente is not None, novos, mudancas, avisos,
+                  {k: r["nome"] for k, r in mapa.items() if r["nome"]})
 
 
 def aplicar(conn, previa: Previa, criar_assuntos: bool = True, substituir: bool = False) -> int:

@@ -52,7 +52,7 @@ Em **Importar → Edital (dados e nomes)**, cole o edital que o tutor gerou. O a
 
 ### 3. Confira
 - **Início:** dias para a prova, progresso, mapa de níveis (com código e nome de cada assunto), revisões de hoje e o próximo assunto a estudar.
-- **Desempenho:** quantas questões você fez, com acerto geral e "firme" (sem dúvida e sem chute), por disciplina e por assunto.
+- **Desempenho:** quantas questões você fez, com acerto bruto e "firme" (sem dúvida e sem chute), por disciplina e por assunto. Mostra também a evolução por semana, se a revisão está fixando o conteúdo (primeiro contato × revisão), questões reais × geradas, erros por tipo e quanto do seu volume foi para cada disciplina comparado com o peso dela na prova.
 - **Edital e conteúdo:** a árvore de disciplinas e assuntos. Dois cliques num item para editar.
 
 ## Dia a dia
@@ -75,7 +75,7 @@ Importar o mesmo dia de novo pergunta se deve substituir. Nada fica duplicado.
 | Início | Ctrl+1 | Painel do concurso ativo |
 | Concursos | Ctrl+2 | Vários concursos ao mesmo tempo: criar, editar, arquivar e escolher o ativo |
 | Edital e conteúdo | Ctrl+3 | Disciplinas e assuntos: nome, ★, meta, páginas, lido, nível manual |
-| Desempenho | Ctrl+4 | Questões feitas e % de acerto no geral, por disciplina e por assunto (tudo, 7 ou 30 dias) |
+| Desempenho | Ctrl+4 | Questões feitas, acerto e acerto firme: geral, por disciplina (com volume × peso na prova e erros A–D), por assunto, por semana, primeiro contato × revisão e reais × geradas |
 | Importar | Ctrl+I | Sessões (uma ou várias, com ou sem edital), bloco de estado e edital |
 | Exportar | Ctrl+E | Bloco de estado para o chat, backups |
 | Configurações | Ctrl+, | Tema claro/escuro, backups, atualizações, pasta de dados |

@@ -55,3 +55,19 @@ def test_sem_dados(conn):
     c = sc.criar_concurso(conn, {"nome": "Vazio"})
     e = est.calcular(conn, c)
     assert e.geral.questoes == 0 and e.geral.pct is None and e.por_assunto == []
+
+
+def test_tipo_origem_semana_erros_peso(conn, cid):
+    from nivela.repo import conteudo as rt
+    rt.atualizar_disciplina(conn, rt.disciplina_por_sigla(conn, cid, "CT")["id"], {"n_questoes": 30})
+    rt.atualizar_disciplina(conn, rt.disciplina_por_sigla(conn, cid, "LP")["id"], {"n_questoes": 10})
+    conn.execute("INSERT INTO erro (concurso_id, assunto_id, data, tipo, regra) "
+                 "SELECT ?, id, '2026-12-07', 'B', 'x' FROM assunto WHERE codigo='CT1'", (cid,))
+    e = est.calcular(conn, cid)
+    tipos = {l.chave: l.questoes for l in e.por_tipo}
+    assert tipos == {"lote": 10, "misto": 7}
+    origens = {l.chave: l.questoes for l in e.por_origem}
+    assert origens == {"reais": 10, "geradas": 4, "sem_info": 3}
+    assert [l.chave for l in e.por_semana] == ["2026-12-07"] and e.por_semana[0].questoes == 17
+    assert e.erros_por_tipo == {"CT": {"B": 1}}
+    assert e.peso_na_prova["CT"] == 0.75 and e.volume("CT") == pytest.approx(7 / 17)

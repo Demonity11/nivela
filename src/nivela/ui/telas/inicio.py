@@ -155,7 +155,8 @@ class TelaInicio(TelaBase):
         self._limpar(self.lista_div)
         self.card_div.setVisible(bool(d.divergencias))
         for h in d.divergencias:
-            l = QLabel(f"{br(h['data'])} · <b>{h['codigo']}</b> {h['antes']}→{h['depois']}: {h['divergencia']}")
+            l = QLabel(f"{br(h['data'])} · <b>{h['codigo']}</b> {h['nome'] or ''} · {h['antes']}→{h['depois']}: "
+                       f"{h['divergencia']}")
             l.setTextFormat(Qt.RichText)
             l.setWordWrap(True)
             self.lista_div.addWidget(l)
