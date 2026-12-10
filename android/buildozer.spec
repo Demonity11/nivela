@@ -22,7 +22,8 @@ android.api = 34
 android.minapi = 24
 # fixa as build-tools: sem isso o buildozer tenta uma versão "rc" que o sdkmanager não acha
 android.build_tools_version = 34.0.0
-android.archs = arm64-v8a, armeabi-v7a
+# arm64: praticamente todo celular e tablet atual (inclui Galaxy Tab S9 FE+)
+android.archs = arm64-v8a
 android.accept_sdk_license = True
 android.allow_backup = True
 android.release_artifact = apk

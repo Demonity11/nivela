@@ -85,6 +85,9 @@ jobs:
 
       - name: Compilar o APK
         working-directory: android
+        env:
+          # O PyPI tem wheels "android" do charset-normalizer que o pip do build rejeita; compila do código.
+          PIP_NO_BINARY: charset-normalizer
         run: |
           if [ -n "$ANDROID_KEYSTORE" ]; then
             echo "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/nivela.keystore"
