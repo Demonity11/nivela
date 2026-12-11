@@ -58,7 +58,6 @@ def preparar_banco() -> None:
     # "conectado" só para abrir direto nas abas (a sincronização fica desligada abaixo)
     sy._gravar(conn, sync_servidor="https://exemplo.invalid", sync_token="captura", sync_email="voce@exemplo.com",
                sync_quando=AGORA.isoformat())
-    ce.definir_atualizar_ao_abrir(conn, False)
     conn.close()
 
 
@@ -68,6 +67,9 @@ class AppCaptura(M.NivelaApp):
         return PASTA
 
     def sincronizar(self, silencioso=False):   # sem rede nas capturas
+        pass
+
+    def procurar_atualizacao(self, automatico):
         pass
 
 

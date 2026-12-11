@@ -9,6 +9,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Instrutor base** em `docs/TUTOR_BASE.md`: modelo de tutor por questões, com os trechos de cada concurso marcados com `⟦…⟧` para personalizar, critérios para gerar poucos cartões e a integração com o Nivela.
 - `AGENTS.md` aponta o instrutor base para quem for montar um tutor.
 
+## Documentação — 2026-12-11
+- Capturas do app Android (celular e tablet), geradas pelo workflow **Capturas de tela** com o app de verdade (`android/capturas.py`).
+- Seções "Telas" e "Limitações" em `docs/ANDROID.md`, e um resumo da versão para celular no README.
+
 ## v0.10.1 — 2026-12-10
 
 ### Android: ajustes de interface

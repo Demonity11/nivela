@@ -2,6 +2,13 @@
 
 O app do celular serve para **estudar os cartões** e **ver as estatísticas**, **mesmo sem internet**. Os dados vêm do Nivela do PC pela [sincronização](SINCRONIZACAO.md).
 
+<p align="center">
+  <img src="img/android/celular-inicio.png" width="23%" alt="Início no celular">
+  <img src="img/android/celular-edital.png" width="23%" alt="Edital no celular">
+  <img src="img/android/celular-desempenho.png" width="23%" alt="Desempenho no celular">
+  <img src="img/android/celular-estudo.png" width="23%" alt="Estudo de cartões no celular">
+</p>
+
 ## Instalar
 
 1. No celular, abra **github.com/Demonity11/nivela/releases** e toque no arquivo **`Nivela-X.Y.Z.apk`** da versão mais nova.
@@ -34,6 +41,47 @@ Seus dados continuam no aparelho. Se o instalador não abrir, o app abre o downl
 | **Ajustes** | Conta, sincronização e atualizações. |
 
 **Início**, **Edital** e **Desempenho** são **somente leitura**: as edições são feitas no PC. O app reabre na última aba usada. No celular, as abas ficam numa barra embaixo. No tablet deitado, ou em telas largas, viram uma barra lateral, e o conteúdo fica centralizado.
+
+## Telas
+
+As capturas são geradas pelo workflow **Capturas de tela**, que roda o app de verdade com os dados de `exemplos/`.
+
+| Início | Mapa de níveis | Edital | Desempenho |
+|---|---|---|---|
+| <img src="img/android/celular-inicio.png" width="200"> | <img src="img/android/celular-inicio-mapa.png" width="200"> | <img src="img/android/celular-edital.png" width="200"> | <img src="img/android/celular-desempenho.png" width="200"> |
+
+| Cartões | Estudando | Ajustes |
+|---|---|---|
+| <img src="img/android/celular-cartoes.png" width="200"> | <img src="img/android/celular-estudo.png" width="200"> | <img src="img/android/celular-ajustes.png" width="200"> |
+
+**No tablet**, deitado, as abas viram uma barra lateral:
+
+<img src="img/android/tablet-inicio.png" width="49%"> <img src="img/android/tablet-desempenho.png" width="49%">
+
+## Limitações
+
+O app do celular **acompanha o PC**: ele não substitui o PC.
+
+- **Muda pouca coisa no celular.** Não dá para:
+  - cadastrar concurso ou edital;
+  - importar sessões do tutor;
+  - editar níveis, assuntos ou cartões;
+  - gerar o bloco de estado.
+
+  Tudo isso é feito no PC. No celular, só **estudar cartões** grava algo.
+- **Depende da sincronização.** Os dados chegam pelo servidor: sem conta e sem sincronizar o PC primeiro, o celular fica vazio. O que você muda no PC só aparece no celular depois de sincronizar **os dois**.
+- **Um PC principal.** Se dois PCs enviarem dados diferentes, vale o último. As avaliações de cartão nunca se perdem.
+- **Versões compatíveis.** Se uma versão nova do PC mudar o formato do banco, o celular precisa ser atualizado também. Até lá, ele avisa e não aplica os dados novos.
+- **Só Android.** Não há versão para iPhone/iPad. O APK roda em aparelhos de 64 bits (arm64), ou seja, praticamente todos os lançados desde 2017; aparelhos de 32 bits muito antigos não instalam.
+- **Fora da Play Store.** A instalação é manual, o Play Protect pode avisar que o app é desconhecido, e o Android pede permissão para o Nivela instalar as próprias atualizações.
+- **Visual mais simples que o do PC:**
+  - só tema escuro;
+  - sem gráficos;
+  - as tabelas viram listas.
+
+  A fonte do Android não tem alguns símbolos, então eles são trocados: ★ vira um * amarelo e → vira "para".
+- **Sem notificações.** O app não avisa das revisões do dia: é preciso abri-lo.
+- **Testes em aparelho real:** são feitos aos poucos (Galaxy Tab S9 FE+ e celular Android). Se algo der errado, o app mostra o erro na tela em vez de fechar; mande um print.
 
 ## O que fica só no PC
 
