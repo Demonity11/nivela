@@ -37,7 +37,7 @@ jobs:
           git add docs/img
           git diff --cached --quiet && { echo "Nada mudou."; exit 0; }
           git commit -m "Capturas de tela do README (geradas pelo workflow)"
-          git pull --rebase && git push
+          for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; sleep 10; done; exit 1
 
   android:
     runs-on: ubuntu-latest
@@ -62,4 +62,4 @@ jobs:
           git add docs/img/android
           git diff --cached --quiet && { echo "Nada mudou."; exit 0; }
           git commit -m "Capturas do app Android (geradas pelo workflow)"
-          git pull --rebase && git push
+          for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; sleep 10; done; exit 1
