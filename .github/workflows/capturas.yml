@@ -1,6 +1,7 @@
 name: Capturas de tela
 
-# Gera as imagens do README rodando o app de verdade no Windows com os dados de exemplos/.
+# Gera as imagens do README rodando o app de verdade com os dados de exemplos/:
+# o de Windows (docs/img/) e o Android em tamanho de celular e de tablet (docs/img/android/).
 # Dispare pela aba Actions → Capturas de tela → Run workflow. As imagens são gravadas em
 # docs/img/ e enviadas para a main num commit próprio.
 on:
@@ -36,4 +37,29 @@ jobs:
           git add docs/img
           git diff --cached --quiet && { echo "Nada mudou."; exit 0; }
           git commit -m "Capturas de tela do README (geradas pelo workflow)"
-          git push
+          git pull --rebase && git push
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Instalar
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libgl1-mesa-dri libmtdev1
+          pip install "kivy[base]==2.3.1" tzdata certifi
+      - name: Capturar as telas (celular e tablet)
+        env:
+          TZ: America/Sao_Paulo
+        run: xvfb-run -a -s "-screen 0 2560x1800x24" python android/capturas.py docs/img/android
+      - name: Enviar as imagens para o repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/img/android
+          git diff --cached --quiet && { echo "Nada mudou."; exit 0; }
+          git commit -m "Capturas do app Android (geradas pelo workflow)"
+          git pull --rebase && git push
