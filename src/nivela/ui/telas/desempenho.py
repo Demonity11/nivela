@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QGridLayout, QHBoxL
                                QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
 
 from ...services.estatisticas import calcular
+from ...domain.pomodoro import formatar_horas
 from ...tempo import br, hoje
 from ..comum import CartaoKpi, EstadoVazio, TelaBase, rotulo
 
@@ -76,10 +77,12 @@ class TelaDesempenho(TelaBase):
         self.abas = QTabWidget()
         self.t_disc = self._tabela(["Disciplina", "Nome", "Questões", "Acertos", "Acerto", "Firme",
                                     "Com dúvida", "No chute", "Última vez", "% do volume", "% da prova",
-                                    "Erros A", "B", "C", "D"])
+                                    "Tempo de foco", "% do tempo", "Erros A", "B", "C", "D"])
         self.t_disc.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
         self.t_disc.setToolTip("% do volume: parte das suas questões que foi desta disciplina.\n"
                                "% da prova: parte das questões da prova que é desta disciplina.\n"
+                               "Tempo de foco / % do tempo: medidos pelo Pomodoro (blocos com disciplina "
+                               "ou assunto escolhido).\n"
                                "Erros (caderno): A não sabia · B desatenção/pegadinha · C interpretação · D cálculo")
         self.t_sem = self._tabela(["Semana", "Período", "Questões", "Acertos", "Acerto", "Firme",
                                    "Com dúvida", "No chute", "Último dia"])
@@ -181,7 +184,10 @@ class TelaDesempenho(TelaBase):
             vol, prova = e.volume(l.chave), e.peso_na_prova.get(l.chave)
             erros = e.erros_por_tipo.get(l.chave, {})
             linhas_disc.append([Item(l.chave), Item(l.rotulo)] + self._celulas(l) + [
-                Item(_pct(vol), vol), Item(_pct(prova), prova)]
+                Item(_pct(vol), vol), Item(_pct(prova), prova),
+                Item(formatar_horas(e.minutos_foco.get(l.chave, 0.0)) if e.minutos_foco.get(l.chave) else "—",
+                     e.minutos_foco.get(l.chave, 0.0)),
+                Item(_pct(e.tempo(l.chave)), e.tempo(l.chave))]
                 + [Item(str(erros.get(t, 0)), erros.get(t, 0)) for t in "ABCD"])
         self._preencher(self.t_disc, linhas_disc)
         self._preencher(self.t_sem, [[Item(br(l.chave), l.chave), Item(l.rotulo)] + self._celulas(l)

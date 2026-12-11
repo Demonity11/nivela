@@ -126,6 +126,24 @@ def main(destino: Path) -> None:
     janela.navegar("exportar")
     foto("exportar")
 
+    # Pomodoro: três focos de manhã e um em andamento
+    from datetime import timedelta
+
+    from nivela.repo import conteudo as rt
+    from nivela.repo import pomodoro as rp
+    cid = ctx.concurso_id
+    cts = [a for a in rt.assuntos(conn, cid) if a["codigo"].startswith("CT")][:3]
+    for i, a in enumerate(cts):
+        rp.inserir(conn, cid, AGORA.replace(hour=8) + timedelta(minutes=30 * i), 25, True, None, a["id"])
+    tp = janela.telas["pomodoro"]
+    tp.crono.iniciar(AGORA - timedelta(minutes=7))
+    tp.crono.focos_no_ciclo = 3
+    ctx.avisar_mudanca()
+    janela.navegar("pomodoro")
+    foto("pomodoro")
+    tp.crono.parar(AGORA)
+    tp._salvar_estado()
+
     # 3. Tema escuro
     tema.definir_modo("escuro")
     janela.navegar("inicio")

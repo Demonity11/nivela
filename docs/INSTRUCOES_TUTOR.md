@@ -111,7 +111,10 @@ observacoes: texto livre numa linha
 
 ## 3. Sessão do dia (a cada `parar`)
 
-Eu aviso as horas e os pomodoros assim: `parar 5h 9p`. Se eu não informar, **omita** `horas_estudadas` e `pomodoros`, em vez de mandar `0`.
+**O Nivela é a fonte das horas.** O aluno usa a aba **Pomodoro** do app, que registra sozinha os blocos de foco do dia, e encerra o dia só com `parar`. Por isso:
+
+- **Omita** `horas_estudadas` e `pomodoros` na sessão (não mande `0`).
+- Se o aluno mesmo assim informar as horas (formato antigo, `parar 5h 9p`), você pode mandá-las. Mas, se o app tiver blocos de pomodoro nesse dia, **o valor do app prevalece**: as horas da sessão são ignoradas, sem somar. O app avisa isso na prévia da importação. As horas da sessão só contam nos dias sem pomodoro.
 
 Entregue, **num único arquivo `.txt`**, a sessão do dia, os cartões do dia (seção 5), se houver, e o bloco de estado (seção 2). O aluno importa o arquivo no app e usa o bloco de estado para abrir o próximo chat.
 

@@ -71,6 +71,12 @@ class Estatisticas:
     por_semana: list[Linha] = field(default_factory=list)     # chave = segunda-feira (ISO)
     erros_por_tipo: dict[str, dict[str, int]] = field(default_factory=dict)   # sigla -> {A: n, ...}
     peso_na_prova: dict[str, float] = field(default_factory=dict)             # sigla -> fração das questões
+    minutos_foco: dict[str, float] = field(default_factory=dict)  # sigla -> minutos no pomodoro ('' = sem disc.)
+
+    def tempo(self, sigla: str) -> float | None:
+        """Fração do tempo de foco (pomodoro) que foi para esta disciplina."""
+        total = sum(self.minutos_foco.values())
+        return self.minutos_foco.get(sigla, 0.0) / total if total else None
 
     def volume(self, sigla: str) -> float | None:
         """Fração das questões feitas que foram desta disciplina."""
@@ -171,9 +177,8 @@ def calcular(conn, concurso_id: int, desde: date | None = None) -> Estatisticas:
 
     ordem_disc = {did: i for i, did in enumerate(discs)}
     ordem_ass = {aid: i for i, aid in enumerate(assuntos)}
-    horas = conn.execute(
-        "SELECT COALESCE(SUM(horas_estudadas), 0) FROM sessao s WHERE s.concurso_id = ?" + filtro,
-        args).fetchone()[0]
+    from ..repo import pomodoro as rp
+    horas = rp.horas_entre(conn, concurso_id, iso(desde) if desde else None, None)
     return Estatisticas(
         geral=geral, reais=reais, geradas=geradas, lotes=len(lotes), dias=len(datas), horas=float(horas),
         por_disciplina=[por_disc[k] for k in sorted(por_disc, key=ordem_disc.get)],
@@ -183,4 +188,5 @@ def calcular(conn, concurso_id: int, desde: date | None = None) -> Estatisticas:
         por_origem=[por_origem[k] for k in NOMES_ORIGEM if k in por_origem],
         por_semana=[por_semana[k] for k in sorted(por_semana)],
         erros_por_tipo=erros, peso_na_prova=peso,
+        minutos_foco=rp.minutos_por_disciplina(conn, concurso_id, iso(desde) if desde else None),
     )

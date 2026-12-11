@@ -400,8 +400,11 @@ def desempenho(conn, concurso_id: int, hoje: date, dias: int | None = None) -> D
     for l in ec.por_disciplina:
         vol, prova = ec.volume(l.chave), ec.peso_na_prova.get(l.chave)
         erros = ec.erros_por_tipo.get(l.chave, {})
+        from ..domain.pomodoro import formatar_horas
+        foco, fracao = ec.minutos_foco.get(l.chave), ec.tempo(l.chave)
+        tempo_txt = (f" · tempo de foco {formatar_horas(foco)} ({fracao:.0%} do tempo)" if foco else "")
         extra = cinza(f"volume estudado {'—' if vol is None else f'{vol:.0%}'} · peso na prova "
-                      f"{'—' if prova is None else f'{prova:.0%}'} · erros A {erros.get('A', 0)}, "
+                      f"{'—' if prova is None else f'{prova:.0%}'}{tempo_txt} · erros A {erros.get('A', 0)}, "
                       f"B {erros.get('B', 0)}, C {erros.get('C', 0)}, D {erros.get('D', 0)}")
         disc.append(LinhaDesemp(f"[b]{e(l.chave)}[/b] {e(l.rotulo)}\n{_numeros(l)}\n{extra}", l.chave))
     ass = [LinhaDesemp(f"[b]{e(l.chave)}[/b]{' ~' if l.aproximado else ''} {e(l.rotulo)}  "

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 PADROES = {
+    "pomodoro_foco": "25", "pomodoro_pausa": "5", "pomodoro_longa": "15", "pomodoro_ciclo": "4",
+    "pomodoro_aviso": "1",        # som + notificação do Windows no fim do foco e da pausa
     "tema": "sistema",           # sistema | claro | escuro
     "backups_manter": "10",
     "horas_planejadas": "4",

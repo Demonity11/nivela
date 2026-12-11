@@ -20,6 +20,7 @@ from .telas.desempenho import TelaDesempenho
 from .telas.exportar import TelaExportar
 from .telas.importar import TelaImportar
 from .telas.inicio import TelaInicio
+from .telas.pomodoro import TelaPomodoro
 
 # (chave, rótulo, atalho)
 SECOES = [
@@ -28,6 +29,7 @@ SECOES = [
     ("conteudo", "📚  Edital e conteúdo", "Ctrl+3"),
     ("desempenho", "📊  Desempenho", "Ctrl+4"),
     ("cartoes", "🃏  Cartões", "Ctrl+5"),
+    ("pomodoro", "🍅  Pomodoro", "Ctrl+6"),
     ("importar", "⬇️  Importar", "Ctrl+I"),
     ("exportar", "⬆️  Exportar", "Ctrl+E"),
     ("config", "⚙️  Configurações", "Ctrl+,"),
@@ -90,7 +92,7 @@ class JanelaPrincipal(QMainWindow):
         self.pilha = QStackedWidget()
         self.telas = {
             "inicio": TelaInicio(ctx), "concursos": TelaConcursos(ctx), "conteudo": TelaConteudo(ctx),
-            "desempenho": TelaDesempenho(ctx), "cartoes": TelaCartoes(ctx),
+            "desempenho": TelaDesempenho(ctx), "cartoes": TelaCartoes(ctx), "pomodoro": TelaPomodoro(ctx),
             "importar": TelaImportar(ctx), "exportar": TelaExportar(ctx), "config": TelaConfiguracoes(ctx),
         }
         for chave, *_ in SECOES:
@@ -117,6 +119,8 @@ class JanelaPrincipal(QMainWindow):
         ctx.dados_mudaram.connect(self._estado_sync)
         atalho = QShortcut(QKeySequence("Ctrl+Shift+S"), self)
         atalho.activated.connect(lambda: self.sincronizador.iniciar(True))
+        atalho_pomo = QShortcut(QKeySequence("Ctrl+Space"), self)   # inicia/pausa o pomodoro de qualquer tela
+        atalho_pomo.activated.connect(self.telas["pomodoro"].iniciar_ou_pausar)
         ctx.verificar_atualizacao = self.verificador.verificar
         ctx.navegar.connect(self.navegar)
         ctx.concurso_mudou.connect(self._carregar_combo)
@@ -166,6 +170,7 @@ class JanelaPrincipal(QMainWindow):
 
     def closeEvent(self, ev):
         try:
+            self.telas["pomodoro"].ao_fechar()
             self.sincronizador.ao_fechar()
         finally:
             super().closeEvent(ev)

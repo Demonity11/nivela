@@ -9,6 +9,25 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Instrutor base** em `docs/TUTOR_BASE.md`: modelo de tutor por questões, com os trechos de cada concurso marcados com `⟦…⟧` para personalizar, critérios para gerar poucos cartões e a integração com o Nivela.
 - `AGENTS.md` aponta o instrutor base para quem for montar um tutor.
 
+## v0.11.0 — 2026-12-11
+
+### Novidades
+- **Aba Pomodoro** (Ctrl+6), um cronômetro de foco que registra sozinho o tempo de estudo:
+  - **Ciclo configurável:** foco 25, pausa 5, pausa longa 15 a cada 4 focos.
+  - **Atalhos e avisos:** Ctrl+Espaço inicia ou pausa de qualquer tela. No fim de cada etapa, o app toca um som e mostra uma notificação do Windows, e a barra de título mostra o tempo restante.
+  - **Só conta foco:** só o foco concluído vira bloco. O tempo parcial fica guardado se você parar e confirmar.
+  - **Retomada:** se o app fechar no meio de um foco, ele pergunta na próxima abertura se continua, guarda o parcial ou descarta.
+  - **Escolha do assunto:** dá para indicar, se quiser, a disciplina ou o assunto do bloco.
+  - **Blocos por dia:** dá para lançar, editar e apagar blocos à mão.
+- **O app é a fonte das horas:**
+  - Num dia com pomodoro, as "Horas na semana", a sequência e o Desempenho usam os blocos do app. As horas da sessão do tutor nesse dia são ignoradas, sem somar, e a prévia da importação avisa.
+  - Num dia sem pomodoro, valem as horas do tutor.
+- **Desempenho → Por disciplina:** colunas **Tempo de foco** e **% do tempo**, para comparar com o peso da disciplina na prova. No celular, isso também aparece na lista.
+- **Tutor:** o `parar` não precisa mais de horas (`parar 5h 9p` → `parar`). `INSTRUCOES_TUTOR.md` e `TUTOR_BASE.md` foram atualizados: omitir `horas_estudadas` e `pomodoros`, e o valor do app prevalece.
+
+### Interno
+- Migração 004: tabela `pomodoro`, que também entra no backup e no retrato da sincronização.
+
 ## Documentação — 2026-12-11
 - Capturas do app Android (celular e tablet), geradas pelo workflow **Capturas de tela** com o app de verdade (`android/capturas.py`).
 - Seções "Telas" e "Limitações" em `docs/ANDROID.md`, e um resumo da versão para celular no README.

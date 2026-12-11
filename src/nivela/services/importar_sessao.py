@@ -118,6 +118,13 @@ def preparar(conn, texto: str, concurso_padrao: int | None = None) -> Previa:
 
     if s.tipo_dia == "normal" and not s.lotes:
         avisos.append("Dia normal sem nenhum lote de questões.")
+    if cid is not None and s.horas_estudadas is not None:
+        from ..repo import pomodoro as rp
+        m = rp.minutos_por_dia(conn, cid).get(s.data.isoformat() if hasattr(s.data, "isoformat") else str(s.data))
+        if m:
+            tutor, app = f"{s.horas_estudadas:g}".replace(".", ","), f"{m / 60:.1f}".replace(".", ",")
+            avisos.append(f"As horas mandadas pelo tutor ({tutor} h) serão ignoradas: o Pomodoro do app registrou "
+                          f"{app} h nesse dia e prevalece (não soma).")
     return Previa(s, cid, cnome, existente is not None, novos, mudancas, avisos,
                   {k: r["nome"] for k, r in mapa.items() if r["nome"]})
 

@@ -81,6 +81,7 @@ O app do celular **acompanha o PC**: ele não substitui o PC.
 
   A fonte do Android não tem alguns símbolos, então eles são trocados: ★ vira um * amarelo e → vira "para".
 - **Sem notificações.** O app não avisa das revisões do dia: é preciso abri-lo.
+- **Sem Pomodoro.** O cronômetro fica só no PC. As horas medidas lá chegam ao celular pela sincronização.
 - **Testes em aparelho real:** são feitos aos poucos (Galaxy Tab S9 FE+ e celular Android). Se algo der errado, o app mostra o erro na tela em vez de fechar; mande um print.
 
 ## O que fica só no PC

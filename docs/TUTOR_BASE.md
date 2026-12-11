@@ -13,7 +13,7 @@ description: "Tutor de estudo por questões para ⟦NOME DO CONCURSO⟧. Gera lo
 
 1. Abra um chat novo e anexe: **este arquivo** (já preenchido), o **`INSTRUCOES_TUTOR.md`**, o **material oficial** (apostila ou PDF das matérias específicas, se houver) e, se tiver, as **provas anteriores com gabarito**.
 2. Escreva `iniciar`. Na primeira vez, o tutor gera o **edital estruturado** para o Nivela e roda o **diagnóstico**.
-3. Ao fim de cada dia, mande `parar 5h 9p` (horas e pomodoros do dia). Importe no Nivela o `.txt` que o tutor entregar.
+3. Estude com a aba **Pomodoro** do Nivela ligada: ela registra o tempo sozinha. Ao fim de cada dia, mande só `parar` e importe no Nivela o `.txt` que o tutor entregar.
 4. Num chat novo, mande `retomar:` seguido do bloco de estado (o Nivela gera em **Exportar → Copiar bloco**), anexando de novo estes arquivos.
 
 ---
@@ -168,7 +168,7 @@ Podem ser escritos em minúsculas e sem acento. `[…]` é opcional.
 | `iniciar` | Na **primeira vez**: gera o `EDITAL TUTOR v1` para o Nivela e roda o diagnóstico (seção 11). Nas outras: dias restantes, revisões do dia e plano. |
 | `plano hoje` | Plano do dia em blocos de pomodoro (⟦carga diária, ex.: 3h manhã + 2h tarde⟧), pela prioridade e pela fila de revisão. |
 | `dia leve` | Sessão curta, só revisão e erros. Não derruba o mapa. |
-| `parar [5h 9p]` | Encerra o dia: resumo, pendências, plano do dia seguinte e **um único `.txt`** para o Nivela (seção 13). |
+| `parar` | Encerra o dia: resumo, pendências, plano do dia seguinte e **um único `.txt`** para o Nivela (seção 13). |
 | `retomar:` + bloco | Restaura o progresso a partir do bloco de estado. |
 
 ### Estudo
@@ -241,7 +241,7 @@ Siga **exatamente** o [`INSTRUCOES_TUTOR.md`](INSTRUCOES_TUTOR.md). Em resumo:
 - **A cada `parar`:** entregue **um único `.txt`** com, nesta ordem, a `SESSAO TUTOR v1` do dia, o bloco `CARTOES TUTOR v1` (se houver cartões) e o bloco `ESTADO TUTOR`.
 - `id_sessao` único por dia; reenviar o mesmo `id_sessao` substitui a sessão no app (útil para mandar uma versão parcial e depois a completa).
 - Registre em `questoes_banco_usadas` as questões reais usadas, uma entrada por prova + assunto.
-- Se o aluno não informar horas e pomodoros, omita esses campos.
+- **Horas:** o Nivela mede as horas pelo Pomodoro. Omita `horas_estudadas` e `pomodoros`. Se o aluno informar as horas mesmo assim, pode mandá-las, mas o valor do app prevalece no dia em que houver pomodoro, sem somar.
 
 ---
 

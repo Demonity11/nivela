@@ -220,13 +220,16 @@ def marcar_questao_usada(conn, prova_id: int, numero: int, assunto_id: int | Non
 
 
 def datas_estudadas(conn, concurso_id: int) -> set[str]:
-    return {r[0] for r in conn.execute("SELECT DISTINCT data FROM sessao WHERE concurso_id=?", (concurso_id,))}
+    """Dias com sessão importada ou com bloco de pomodoro (conta para a sequência)."""
+    from . import pomodoro
+    sessoes = {r[0] for r in conn.execute("SELECT DISTINCT data FROM sessao WHERE concurso_id=?", (concurso_id,))}
+    return sessoes | pomodoro.datas(conn, concurso_id)
 
 
 def horas_entre(conn, concurso_id: int, inicio: str, fim: str) -> float:
-    r = conn.execute("SELECT COALESCE(SUM(horas_estudadas),0) FROM sessao WHERE concurso_id=? "
-                     "AND data BETWEEN ? AND ?", (concurso_id, inicio, fim)).fetchone()
-    return float(r[0])
+    """Horas estudadas no período: o pomodoro do app prevalece sobre as horas do tutor (ver repo/pomodoro.py)."""
+    from . import pomodoro
+    return pomodoro.horas_entre(conn, concurso_id, inicio, fim)
 
 
 def ultimas_sessoes(conn, concurso_id: int, limite: int = 10) -> list[sqlite3.Row]:

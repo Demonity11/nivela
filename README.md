@@ -96,7 +96,7 @@ Daí em diante, o ciclo é sempre o mesmo: `plano hoje` → `li CT1` (quando ler
 
 ### 5. Ao fim do dia: `parar` e importar
 
-Mande ao tutor `parar 5h 9p` (as horas e os pomodoros do dia). Ele entrega **um `.txt`** com a sessão do dia, os cartões e o bloco de estado.
+Mande ao tutor só `parar`. As horas e os pomodoros do dia ficam com o Nivela, que mede tudo pela aba **Pomodoro**. Ele entrega **um `.txt`** com a sessão do dia, os cartões e o bloco de estado.
 
 No Nivela, vá em **Importar** (Ctrl+I), clique em **Abrir arquivo(s)** e escolha o `.txt`. Também dá para colar o texto ou arrastar o arquivo. Confira a prévia e clique em **Importar tudo**.
 
@@ -137,8 +137,8 @@ A prévia também mostra os níveis que sobem ou descem, os erros novos e as rev
 | Quando | O que fazer |
 |---|---|
 | Ao começar | Veja no **Início** a fila de revisão, os cartões do dia e o "Próximo a estudar". Mande `plano hoje` ao tutor. |
-| Ao estudar | `li [código]` depois de ler uma seção, `lote [código]` para questões, `revisão` para os itens vencidos. |
-| Ao terminar | Mande `parar 5h 9p` ao tutor (horas e pomodoros do dia). |
+| Ao estudar | Ligue o **Pomodoro** (Ctrl+6, ou Ctrl+Espaço de qualquer tela). Ao tutor, mande `li [código]` depois de ler uma seção, `lote [código]` para questões e `revisão` para os itens vencidos. |
+| Ao terminar | Mande só `parar` ao tutor. As horas do dia já estão no Nivela. |
 | Depois | No Nivela, **Ctrl+I**: abra o `.txt` do tutor e clique em **Importar tudo**. Estude os cartões do dia em **Cartões**. |
 | No dia seguinte | **Ctrl+E → Copiar bloco** e cole num chat novo com `retomar:`, anexando de novo o instrutor. |
 
@@ -151,6 +151,7 @@ A prévia também mostra os níveis que sobem ou descem, os erros novos e as rev
 | Edital e conteúdo | Ctrl+3 | Disciplinas e assuntos: nome, ★, meta, páginas, lido, nível manual. Dois cliques para editar |
 | Desempenho | Ctrl+4 | Questões feitas, acerto e acerto firme: geral, por disciplina (com volume × peso na prova e erros A–D), por assunto, por semana, primeiro contato × revisão e reais × geradas |
 | Cartões | Ctrl+5 | Cartões cloze por assunto com revisão espaçada (FSRS): estudar, lista, estatísticas, exportar para o Anki |
+| Pomodoro | Ctrl+6 | Cronômetro de foco que registra o tempo de estudo do dia (Ctrl+Espaço inicia/pausa de qualquer tela) |
 | Importar | Ctrl+I | Qualquer combinação de edital, sessões, cartões e bloco de estado, de um ou vários arquivos |
 | Exportar | Ctrl+E | Bloco de estado para o chat, backups |
 | Configurações | Ctrl+, | Tema claro/escuro, backups, atualizações, pasta de dados, limite de cartões novos, sincronização |
@@ -190,6 +191,26 @@ Na tela **Cartões** (Ctrl+5):
 O agendamento usa o **FSRS-4.5** com os parâmetros padrão e retenção desejada de 90%. Cartões novos e errados passam por passos curtos, de minutos, e depois os intervalos crescem conforme a estabilidade de cada cartão. O limite de cartões novos por dia fica em Configurações (padrão: 20).
 
 O instrutor base orienta o tutor a ser **seletivo**: no máximo 5 cartões por dia, só para erros que se repetem, números e nomes que não se deduzem e distinções que confundem. Ajuste isso na seção 8 do seu instrutor.
+
+## Pomodoro
+
+A aba **Pomodoro** (Ctrl+6) é um cronômetro de foco que **registra sozinho o seu tempo de estudo**. O Nivela é a fonte das horas, e o tutor não precisa mais delas.
+
+<img src="docs/img/pomodoro.png" alt="Aba Pomodoro" width="800">
+
+- **Ciclo:** foco de 25 min, pausa de 5 min e pausa longa de 15 min a cada 4 focos. Tudo isso é ajustável na própria aba.
+  - A pausa começa sozinha.
+  - O próximo foco espera você clicar em **Iniciar**.
+  - **Ctrl+Espaço** inicia ou pausa de qualquer tela.
+- **Avisos:** no fim do foco e da pausa, o app toca um som e mostra uma notificação do Windows, mesmo minimizado. A barra de título mostra o tempo restante.
+- **O que conta:** só o tempo de foco rodando.
+  - Um foco **concluído** vira um bloco.
+  - Se você clicar em **Parar** no meio, o app pergunta se guarda o tempo parcial.
+  - Se o app fechar no meio de um foco, ele pergunta na próxima abertura: continuar, guardar o parcial ou descartar.
+- **Estudando:** escolha, se quiser, a disciplina ou o assunto do bloco. O Desempenho → Por disciplina passa a mostrar o **tempo de foco** e o **% do tempo** de cada disciplina, ao lado do peso dela na prova.
+- **Blocos:** veja os blocos de qualquer dia. Dá para **lançar à mão**, por exemplo um estudo sem o cronômetro, e **editar ou apagar**, por exemplo quando esqueceu o cronômetro ligado.
+- **Horas no resto do app:** as "Horas na semana" do Início, a sequência de dias e o Desempenho usam esses blocos. Num dia **com** pomodoro, vale o tempo do app, e as horas que o tutor mandar na sessão são ignoradas, sem somar (a prévia da importação avisa). Num dia **sem** pomodoro, valem as horas da sessão.
+- **No celular:** não há aba Pomodoro, mas as horas chegam pela sincronização e aparecem no Início e no Desempenho.
 
 ## Regras usadas
 
