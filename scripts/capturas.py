@@ -21,7 +21,7 @@ if sys.platform == "win32":  # o modo offscreen lê as fontes por esta pasta
     os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts"))
 
 # Relógio fixo em 12/12/2026 10h: dia com revisões na fila (o plano que o tutor fez em 10/12).
-from datetime import datetime  # noqa: E402
+from datetime import datetime, timedelta  # noqa: E402
 
 from nivela import tempo  # noqa: E402
 
@@ -127,8 +127,6 @@ def main(destino: Path) -> None:
     foto("exportar")
 
     # Pomodoro: três focos de manhã e um em andamento
-    from datetime import timedelta
-
     from nivela.repo import conteudo as rt
     from nivela.repo import pomodoro as rp
     cid = ctx.concurso_id

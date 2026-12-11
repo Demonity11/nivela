@@ -9,6 +9,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Instrutor base** em `docs/TUTOR_BASE.md`: modelo de tutor por questões, com os trechos de cada concurso marcados com `⟦…⟧` para personalizar, critérios para gerar poucos cartões e a integração com o Nivela.
 - `AGENTS.md` aponta o instrutor base para quem for montar um tutor.
 
+## v0.11.1 — 2026-12-11
+
+### Correções
+- **Pomodoro com a janela pequena ou restaurada:** os cartões Hoje, Nesta semana e Sequência ficavam espremidos e com o texto cortado. Agora a tela tem rolagem.
+
 ## v0.11.0 — 2026-12-11
 
 ### Novidades

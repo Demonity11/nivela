@@ -10,8 +10,9 @@ from datetime import datetime, timedelta
 
 from PySide6.QtCore import QDate, QDateTime, Qt, QTimer
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QDateEdit, QDateTimeEdit,
-                               QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QHeaderView,
-                               QMessageBox, QSpinBox, QSystemTrayIcon, QTableWidget, QTableWidgetItem, QVBoxLayout)
+                               QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QFrame, QHBoxLayout,
+                               QHeaderView, QMessageBox, QScrollArea, QSpinBox, QSystemTrayIcon, QTableWidget,
+                               QTableWidgetItem, QVBoxLayout, QWidget)
 
 from ... import tempo
 from ...domain import pomodoro as pm
@@ -94,7 +95,16 @@ class TelaPomodoro(TelaBase):
         self.relogio.setInterval(1000)
         self.relogio.timeout.connect(self._tick)
 
-        lay = QVBoxLayout(self)
+        # Com rolagem: com a janela pequena, os cartões não se espremem (texto cortado).
+        externo = QVBoxLayout(self)
+        externo.setContentsMargins(0, 0, 0, 0)
+        rolagem = QScrollArea()
+        rolagem.setWidgetResizable(True)
+        rolagem.setFrameShape(QFrame.NoFrame)
+        conteudo = QWidget()
+        rolagem.setWidget(conteudo)
+        externo.addWidget(rolagem)
+        lay = QVBoxLayout(conteudo)
         lay.setContentsMargins(24, 20, 24, 24)
         lay.setSpacing(14)
         lay.addWidget(rotulo("Pomodoro", "titulo"))
@@ -169,10 +179,11 @@ class TelaPomodoro(TelaBase):
         self.tabela.verticalHeader().setVisible(False)
         self.tabela.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
         self.tabela.doubleClicked.connect(lambda *_: self.editar())
+        self.tabela.setMinimumHeight(180)
         blocos.corpo.addWidget(self.tabela)
         self.l_total = rotulo("", "suave")
         blocos.corpo.addWidget(self.l_total)
-        lay.addWidget(blocos, 1)
+        lay.addWidget(blocos)
 
         # ajustes
         aj = Card("Ajustes do cronômetro")
