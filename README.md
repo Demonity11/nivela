@@ -201,7 +201,7 @@ A aba **Pomodoro** (Ctrl+6) é um cronômetro de foco que **registra sozinho o s
 <img src="docs/img/pomodoro.png" alt="Aba Pomodoro" width="800">
 
 - **Ciclo:** foco de 25 min, pausa de 5 min e pausa longa de 15 min a cada 4 focos. Tudo isso é ajustável na própria aba.
-  - A pausa começa sozinha.
+  - A pausa começa sozinha. Se preferir terminar o que estava fazendo, desmarque **Iniciar a pausa automaticamente**: a pausa fica pronta e espera você clicar em **Iniciar pausa**.
   - O próximo foco espera você clicar em **Iniciar**.
   - **Ctrl+Espaço** inicia ou pausa de qualquer tela.
 - **Avisos:** no fim do foco e da pausa, o app toca um som e mostra uma notificação do Windows, mesmo minimizado. A barra de título mostra o tempo restante.

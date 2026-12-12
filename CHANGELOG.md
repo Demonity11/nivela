@@ -9,6 +9,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Instrutor base** em `docs/TUTOR_BASE.md`: modelo de tutor por questões, com os trechos de cada concurso marcados com `⟦…⟧` para personalizar, critérios para gerar poucos cartões e a integração com o Nivela.
 - `AGENTS.md` aponta o instrutor base para quem for montar um tutor.
 
+## v0.12.1 — 2026-12-12
+
+### Novidades
+- **Pomodoro:** nova opção **Iniciar a pausa automaticamente ao fim do foco**, ligada por padrão. Desmarcada, a pausa fica pronta e só começa quando você clicar em **Iniciar pausa**, para terminar o que estava fazendo. A notificação do fim do foco avisa isso.
+
 ## v0.12.0 — 2026-12-12
 
 ### Novidades

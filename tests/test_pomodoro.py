@@ -77,3 +77,14 @@ def test_app_prevalece_sobre_o_tutor_sem_somar():
     rp.atualizar(conn, b[1]["id"], T + timedelta(minutes=30), 20, None, 1)
     rp.apagar(conn, b[0]["id"])
     assert rp.minutos_por_dia(conn, 1)["2026-12-12"] == 30.0
+
+
+def test_pausa_espera_o_clique_quando_nao_automatica():
+    c = pm.Cronometro(pm.Ajustes(pausa_automatica=False))
+    c.iniciar(T)
+    ev = c.tick(T + timedelta(minutes=25))
+    assert ev and c.fase == pm.PAUSA and not c.rodando
+    assert c.tick(T + timedelta(minutes=40)) == []             # a pausa não corre sozinha
+    assert c.restante(T + timedelta(minutes=40)) == 5 * 60
+    c.iniciar(T + timedelta(minutes=40))                       # "Iniciar pausa"
+    assert c.tick(T + timedelta(minutes=45)) == ["pausa_concluida"] and c.fase == pm.PARADO

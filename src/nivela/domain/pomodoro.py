@@ -1,7 +1,7 @@
 """Cronômetro pomodoro, sem interface: a tela chama tick() a cada segundo com o relógio atual.
 
 Fases: parado → foco → pausa (ou pausa longa a cada N focos) → foco pronto (espera o aluno
-clicar em Iniciar). O tempo de foco conta só o tempo rodando (pausar o foco não conta).
+clicar em Iniciar). A pausa começa sozinha, ou, com pausa_automatica=False, fica pronta esperando o clique. O tempo de foco conta só o tempo rodando (pausar o foco não conta).
 O estado vira um dict simples para ser salvo e retomado se o app fechar no meio.
 """
 from __future__ import annotations
@@ -20,6 +20,7 @@ class Ajustes:
     pausa: int = 5
     longa: int = 15
     ciclo: int = 4       # pausa longa a cada N focos
+    pausa_automatica: bool = True   # False: a pausa fica pronta e espera o aluno clicar (terminar o que fazia)
 
     def duracao(self, fase: str) -> int:
         """Segundos da fase."""
@@ -98,7 +99,7 @@ class Cronometro:
             self.focos_no_ciclo += 1
             longa = self.ajustes.ciclo > 0 and self.focos_no_ciclo % self.ajustes.ciclo == 0
             self.fase, self.decorrido, self.inicio_foco = (LONGA if longa else PAUSA), 0.0, None
-            self.retomado_em = agora          # a pausa começa sozinha
+            self.retomado_em = agora if self.ajustes.pausa_automatica else None
         else:
             eventos.append("pausa_concluida")
             self._zerar()                     # o próximo foco espera o aluno clicar em Iniciar

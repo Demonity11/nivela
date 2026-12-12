@@ -202,8 +202,14 @@ class TelaPomodoro(TelaBase):
         self.c_aviso = QCheckBox("Som e notificação do Windows no fim do foco e da pausa")
         self.c_aviso.setChecked(rcfg.ler(ctx.conn, "pomodoro_aviso") != "0")
         self.c_aviso.toggled.connect(lambda v: self._gravar_ajuste("pomodoro_aviso", "1" if v else "0"))
+        self.c_pausa_auto = QCheckBox("Iniciar a pausa automaticamente ao fim do foco")
+        self.c_pausa_auto.setToolTip("Desmarcado: a pausa fica pronta e espera você clicar em “Iniciar pausa”, "
+                                     "para terminar o que estava fazendo")
+        self.c_pausa_auto.setChecked(rcfg.ler(ctx.conn, "pomodoro_pausa_auto") != "0")
+        self.c_pausa_auto.toggled.connect(lambda v: self._gravar_ajuste("pomodoro_pausa_auto", "1" if v else "0"))
         la.addStretch(1)
         aj.corpo.addLayout(la)
+        aj.corpo.addWidget(self.c_pausa_auto)
         aj.corpo.addWidget(self.c_aviso)
         lay.addWidget(aj)
         self._conteudo = [cron, blocos, aj] + [self.k_hoje, self.k_semana, self.k_seq]
@@ -216,7 +222,8 @@ class TelaPomodoro(TelaBase):
     def _ajustes(self) -> pm.Ajustes:
         c = self.ctx.conn
         return pm.Ajustes(rcfg.ler_int(c, "pomodoro_foco") or 25, rcfg.ler_int(c, "pomodoro_pausa") or 5,
-                          rcfg.ler_int(c, "pomodoro_longa") or 15, rcfg.ler_int(c, "pomodoro_ciclo") or 4)
+                          rcfg.ler_int(c, "pomodoro_longa") or 15, rcfg.ler_int(c, "pomodoro_ciclo") or 4,
+                          rcfg.ler(c, "pomodoro_pausa_auto") != "0")
 
     def _gravar_ajuste(self, chave, valor):
         rcfg.gravar(self.ctx.conn, chave, str(valor))
@@ -327,8 +334,10 @@ class TelaPomodoro(TelaBase):
                 self._registrar(ev)
                 n = len([b for b in rp.do_dia(self.ctx.conn, self.ctx.concurso_id, tempo.hoje().isoformat())
                          if b["completo"]]) if self.ctx.concurso_id else 0
-                longa = self.crono.fase == pm.LONGA
-                self._avisar("Foco concluído", f"{n} pomodoro(s) hoje. Hora da {'pausa longa' if longa else 'pausa'}.")
+                pausa = "pausa longa" if self.crono.fase == pm.LONGA else "pausa"
+                fim = (f"A {pausa} já começou." if self.crono.rodando else
+                       f"Quando quiser, clique em “Iniciar pausa” para começar a {pausa}.")
+                self._avisar("Foco concluído", f"{n} pomodoro(s) hoje. {fim}")
             elif ev == "pausa_concluida":
                 self._avisar("Pausa terminou", "Hora de voltar a estudar: clique em Iniciar.")
             self._salvar_estado()
@@ -443,13 +452,16 @@ class TelaPomodoro(TelaBase):
         agora = tempo.agora()
         c = self.crono
         self.l_tempo.setText(pm.formatar(c.restante(agora)))
-        estado = pm.NOMES[c.fase] + ("" if c.rodando or c.fase == pm.PARADO else " (pausado)")
+        pronta = c.fase in (pm.PAUSA, pm.LONGA) and not c.rodando and c.decorrido == 0
+        estado = pm.NOMES[c.fase] + ("" if c.rodando or c.fase == pm.PARADO else
+                                     (" pronta: clique para começar" if pronta else " (pausado)"))
         self.l_fase.setText(estado)
         cor = {pm.FOCO: "#DC2626", pm.PAUSA: "#16A34A", pm.LONGA: "#2563EB"}.get(c.fase)
         self.l_tempo.setStyleSheet("font-size: 54pt; font-weight: 600;" + (f" color: {cor};" if cor else ""))
         self.l_ciclo.setText(f"Foco {c.focos_no_ciclo % c.ajustes.ciclo + (1 if c.fase in (pm.FOCO, pm.PARADO) else 0)}"
                              f" de {c.ajustes.ciclo} até a pausa longa")
-        self.b_iniciar.setText("Pausar" if c.rodando else ("Iniciar" if c.fase == pm.PARADO else "Continuar"))
+        self.b_iniciar.setText("Pausar" if c.rodando else ("Iniciar" if c.fase == pm.PARADO else
+                                                          ("Iniciar pausa" if pronta else "Continuar")))
         self.b_iniciar.setEnabled(tem)
         self.b_parar.setEnabled(c.fase != pm.PARADO)
         self.b_pular.setEnabled(c.fase in (pm.PAUSA, pm.LONGA))
