@@ -175,7 +175,7 @@ A prévia também mostra os níveis que sobem ou descem, os erros novos e as rev
 Na tela **Cartões** (Ctrl+5):
 
 - **Estudar:** a fila do dia, do concurso inteiro, de uma disciplina ou de um assunto. Aparece a frente com a lacuna escondida. **Espaço** revela a resposta e o verso extra. Depois você avalia com **1 Errei · 2 Difícil · 3 Bom · 4 Fácil**, e cada botão mostra quando o cartão volta.
-- **Lista:** buscar, criar (Ctrl+N), editar, suspender e excluir. Ao criar, selecione um trecho e use **Ctrl+Shift+C** para transformá-lo em lacuna. Cada `{{cN::…}}` vira um cartão. Daqui também sai a exportação para o Anki, do concurso inteiro, de uma disciplina ou de um assunto.
+- **Lista:** buscar, criar (Ctrl+N), editar, suspender e excluir. **Excluir em lote:** escolha várias notas com Ctrl ou Shift + clique, ou filtre e use **Selecionar todos do filtro** (Ctrl+A), depois **Excluir N**. O app confirma e faz um backup antes. Ao criar, selecione um trecho e use **Ctrl+Shift+C** para transformá-lo em lacuna. Cada `{{cN::…}}` vira um cartão. Daqui também sai a exportação para o Anki, do concurso inteiro, de uma disciplina ou de um assunto.
 - **Estatísticas:** cartões novos, em aprendizado, jovens e maduros, retenção dos últimos 30 dias, revisões por dia e previsão dos próximos 7 dias.
 
 <table>
@@ -189,6 +189,8 @@ Na tela **Cartões** (Ctrl+5):
 </table>
 
 O agendamento usa o **FSRS-4.5** com os parâmetros padrão e retenção desejada de 90%. Cartões novos e errados passam por passos curtos, de minutos, e depois os intervalos crescem conforme a estabilidade de cada cartão. O limite de cartões novos por dia fica em Configurações (padrão: 20).
+
+**Trocar cartões antigos pela importação:** se o bloco `CARTOES TUTOR v1` vier com o cabeçalho **`#substituir:assuntos`**, as notas antigas dos assuntos presentes no arquivo são excluídas antes de importar. Com **`#substituir:tudo`**, saem as notas do concurso inteiro. A prévia mostra quantas serão excluídas, e o app faz um backup antes. Notas idênticas às do arquivo ficam, com o histórico de revisão. Detalhes na seção 5 de [`docs/INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md).
 
 O instrutor base orienta o tutor a ser **seletivo**: no máximo 5 cartões por dia, só para erros que se repetem, números e nomes que não se deduzem e distinções que confundem. Ajuste isso na seção 8 do seu instrutor.
 

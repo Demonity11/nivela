@@ -54,6 +54,10 @@ class NotaArq:
 class ArquivoCartoes:
     notas: list[NotaArq]
     avisos: list[str] = field(default_factory=list)
+    substituir: str | None = None     # "assuntos" ou "tudo" (cabeçalho #substituir:)
+
+
+SUBSTITUIR = ("assuntos", "tudo")
 
 
 def parece_anki(texto: str) -> bool:
@@ -78,6 +82,11 @@ def ler_cartoes(texto: str) -> ArquivoCartoes:
             break
         else:
             corpo_ini = i + 1
+    substituir = cab.get("substituir", "").strip().lower() or None
+    if substituir is not None and substituir not in SUBSTITUIR:
+        raise ErroFormato([f"#substituir:{cab['substituir']} não existe. Use #substituir:assuntos (troca os "
+                           "cartões dos assuntos presentes no arquivo) ou #substituir:tudo (troca todos os "
+                           "cartões do concurso)."])
     sep = cab.get("separator", "semicolon").lower()
     sep = SEPARADORES.get(sep, sep[:1] or ";")
     if cab.get("notetype", "cloze").lower() != "cloze":
@@ -111,7 +120,7 @@ def ler_cartoes(texto: str) -> ArquivoCartoes:
         raise ErroFormato(erros[:20])
     if not notas:
         raise ErroFormato(["Nenhum cartão encontrado no arquivo."])
-    return ArquivoCartoes(notas, avisos)
+    return ArquivoCartoes(notas, avisos, substituir)
 
 
 def gerar(notas: list[NotaArq]) -> str:

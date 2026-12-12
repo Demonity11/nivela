@@ -9,6 +9,21 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Instrutor base** em `docs/TUTOR_BASE.md`: modelo de tutor por questões, com os trechos de cada concurso marcados com `⟦…⟧` para personalizar, critérios para gerar poucos cartões e a integração com o Nivela.
 - `AGENTS.md` aponta o instrutor base para quem for montar um tutor.
 
+## v0.12.0 — 2026-12-12
+
+### Novidades
+- **Excluir cartões em lote** (Cartões → Lista):
+  - selecione várias notas com Ctrl ou Shift + clique, ou use **Selecionar todos do filtro** (Ctrl+A);
+  - depois clique em **Excluir N**;
+  - o app confirma e faz um backup (`antes-excluir-cartoes`) antes de excluir.
+- **Substituir cartões pela importação:** cabeçalho opcional no bloco `CARTOES TUTOR v1`.
+  - `#substituir:assuntos` exclui as notas antigas dos assuntos presentes no arquivo.
+  - `#substituir:tudo` exclui as do concurso inteiro.
+  - A prévia mostra quantas notas e cartões serão excluídos.
+  - Notas idênticas às do arquivo ficam, com o histórico.
+  - Um valor inválido é erro, e nada é importado.
+- `docs/INSTRUCOES_TUTOR.md`, seção 5: como e quando o tutor usa `#substituir:`.
+
 ## v0.11.1 — 2026-12-11
 
 ### Correções

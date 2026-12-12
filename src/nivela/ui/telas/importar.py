@@ -306,6 +306,14 @@ def html_estado(p, cab: str = "h3") -> str:
 
 def html_cartoes(p, cab: str = "h3") -> str:
     h = [f"<{cab}>Cartões · {escape(p.concurso_nome)}</{cab}>"]
+    if p.substituir:
+        alcance = "de <b>todo o concurso</b>" if p.substituir == "tudo" else "dos <b>assuntos presentes no arquivo</b>"
+        mantidas = p.iguais + p.atualizadas
+        h.append(f"<p style='color:#B91C1C'><b>Substituição ({escape('#substituir:' + p.substituir)}):</b> serão "
+                 f"<b>excluídas {p.excluir_notas} nota(s) antiga(s)</b> ({p.excluir_cartoes} cartões, com o histórico "
+                 f"de revisão) {alcance}."
+                 + (f" {mantidas} nota(s) idêntica(s) às do arquivo ficam, com o histórico." if mantidas else "")
+                 + " Um backup é feito antes de importar.</p>")
     h.append(f"<p>{p.novas} nota(s) nova(s), que viram <b>{p.cartoes_novos} cartões</b> (um por lacuna); "
              f"{p.atualizadas} atualizada(s) (verso e tags; o histórico de revisão fica); {p.iguais} sem mudança.</p>")
     h.append("<table cellspacing=0 cellpadding=3>" + "".join(

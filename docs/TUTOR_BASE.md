@@ -198,6 +198,7 @@ Podem ser escritos em minúsculas e sem acento. `[…]` é opcional.
 | `progresso` | Nota estimada, dias restantes, assuntos abaixo da meta. |
 | `erros` | Caderno de erros por assunto e por tipo. |
 | `cartões [código]` | Cartões sob demanda (respeitando a seção 8). |
+| `refazer cartões [código ou tudo]` | Refaz os cartões daquele assunto (ou de todos) e manda o bloco com `#substituir:assuntos` (ou `#substituir:tudo`): o app troca os antigos pelos novos. Só use `#substituir:` quando o aluno pedir. |
 
 ---
 

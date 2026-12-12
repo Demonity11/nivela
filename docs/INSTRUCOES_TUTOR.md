@@ -239,3 +239,31 @@ Regras:
 - **Um fato por lacuna:** mais lacunas em números diferentes geram mais cartões. Use o mesmo número (`{{c1::2007}} e {{c1::2017}}`) quando as respostas só fazem sentido juntas.
 - **Reenviar o mesmo cartão não duplica:** a identidade é o texto, ignorando espaços e maiúsculas, mais o assunto. Reenviar com outro verso ou outras tags atualiza o cartão e mantém o histórico de revisão. Mudar o texto cria outro cartão.
 - O mesmo conteúdo, sem os marcadores `=== … ===`, também é um `.txt` que o Anki importa sozinho. O aluno pode usar o mesmo arquivo nos dois.
+
+### Substituir cartões antigos (`#substituir:`)
+
+Para **trocar** cartões já importados, e não apenas acrescentar, ponha um destes cabeçalhos junto dos outros `#`:
+
+| Cabeçalho | O que exclui antes de importar |
+|---|---|
+| `#substituir:assuntos` | As notas existentes **dos assuntos que aparecem no arquivo**. Os demais assuntos não são tocados. |
+| `#substituir:tudo` | **Todas** as notas do concurso. |
+
+```
+=== CARTOES TUTOR v1 ===
+#separator:semicolon
+#notetype:Cloze
+#columns:Text;Back Extra;Deck;Tags
+#deck column:3
+#tags column:4
+#substituir:assuntos
+Nova versão do cartão de {{c1::CT1}}.;;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT1;IBGE CT1
+=== FIM ===
+```
+
+- **Prévia:** mostra quantas notas e cartões serão excluídos, e o app faz um backup antes de importar.
+- **Notas idênticas às do arquivo ficam,** com o mesmo texto e o mesmo assunto. O histórico de revisão delas não se perde. Saem só as notas que **não** estão no arquivo.
+- **Assunto vazio:** com `#substituir:assuntos`, notas do arquivo sem código de assunto não excluem nada.
+- **Só quando o aluno pedir:** use `#substituir:` apenas quando ele pedir para refazer ou trocar cartões. No envio normal do `parar`, não use: os cartões novos só se somam aos antigos.
+- **Valor inválido:** um valor diferente de `assuntos` ou `tudo` é erro, e nada é importado.
+- **No Anki:** ele ignora esse cabeçalho.

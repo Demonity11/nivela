@@ -135,3 +135,58 @@ class TestServico:
         texto = sc.exportar_anki(conn, cid)
         assert "Concurso IBGE Recenseador 2027::MAT::MAT1" in texto and texto.startswith("#separator:semicolon")
         assert len(anki.ler_cartoes(texto).notas) == 2
+
+
+class TestSubstituir:
+    """#substituir:assuntos / #substituir:tudo e exclusão em lote."""
+
+    def _base(self, conn, arquivo):
+        sc.aplicar_importacao(conn, sc.preparar_importacao(conn, arquivo))   # CT1 3, CT2 2, CT3 6, CT12 1
+
+    def test_substituir_assuntos_troca_so_os_assuntos_do_arquivo(self, conn, cid, arquivo):
+        self._base(conn, arquivo)
+        c = sc.proximo(sc.fila_do_dia(conn, cid, agora=T0), T0)
+        sc.avaliar(conn, c.id, srs.BOM, T0)                    # histórico na 1ª nota de CT1 (que continua igual)
+        cab = "\n".join(l for l in arquivo.splitlines() if l.startswith("#"))
+        ct1 = [l for l in arquivo.splitlines() if l.endswith("CT1") or "::CT1;" in l]
+        novo = (cab + "\n#substituir:assuntos\n" + ct1[0] + "\n"
+                + "Nova nota sobre o {{c1::IBGE}}.;;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT1;IBGE\n")
+        p = sc.preparar_importacao(conn, novo)
+        assert p.substituir == "assuntos"
+        assert (p.excluir_notas, p.novas, p.iguais) == (2, 1, 1)    # as outras 2 de CT1 saem; CT2/CT3/CT12 ficam
+        assert p.excluir_cartoes > 0
+        sc.aplicar_importacao(conn, p)
+        n = dict(conn.execute("SELECT a.codigo, COUNT(*) FROM nota_cartao n JOIN assunto a ON a.id = n.assunto_id "
+                              "GROUP BY a.codigo").fetchall())
+        assert n == {"CT1": 2, "CT2": 2, "CT3": 6, "CT12": 1}
+        assert conn.execute("SELECT COUNT(*) FROM revisao_cartao").fetchone()[0] == 1   # a idêntica manteve
+
+    def test_substituir_tudo_e_valor_invalido(self, conn, cid, arquivo):
+        self._base(conn, arquivo)
+        cab = "\n".join(l for l in arquivo.splitlines() if l.startswith("#"))
+        linha = "Só esta nota fica: {{c1::Censo}}.;;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT9;IBGE\n"
+        p = sc.preparar_importacao(conn, cab + "\n#substituir:tudo\n" + linha)
+        assert (p.excluir_notas, p.novas) == (12, 1)
+        sc.aplicar_importacao(conn, p)
+        assert conn.execute("SELECT COUNT(*) FROM nota_cartao").fetchone()[0] == 1
+        with pytest.raises(ErroFormato):
+            sc.preparar_importacao(conn, cab + "\n#substituir:algumas\n" + linha)
+
+    def test_bloco_do_tutor_com_substituir_na_importacao_unica(self, conn, cid, arquivo):
+        from nivela.services import importacao_multipla as im
+        self._base(conn, arquivo)
+        linha = "Bloco novo: {{c1::Censo}}.;;Concurso IBGE Recenseador::Conhecimentos Técnicos::CT2;IBGE\n"
+        bloco = ("=== CARTOES TUTOR v1 ===\n#separator:semicolon\n#notetype:Cloze\n#columns:Text;Back Extra;Deck;Tags\n"
+                 "#deck column:3\n#tags column:4\n#substituir:assuntos\n" + linha + "=== FIM ===\n")
+        lote = im.previa(conn, bloco)
+        assert "exclui 2 nota(s)" in lote.itens[0].resumo
+        im.gravar(conn, bloco)
+        assert conn.execute("SELECT COUNT(*) FROM nota_cartao").fetchone()[0] == 11
+
+    def test_excluir_em_lote(self, conn, cid, arquivo):
+        self._base(conn, arquivo)
+        ids = [r[0] for r in conn.execute("SELECT id FROM nota_cartao LIMIT 5")]
+        assert sc.excluir_notas(conn, ids + ids[:2]) == 5
+        assert conn.execute("SELECT COUNT(*) FROM nota_cartao").fetchone()[0] == 7
+        assert conn.execute("SELECT COUNT(*) FROM cartao WHERE nota_id NOT IN (SELECT id FROM nota_cartao)"
+                            ).fetchone()[0] == 0

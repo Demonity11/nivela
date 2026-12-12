@@ -208,15 +208,22 @@ class AbaLista(QWidget):
     def __init__(self, tela, parent=None):
         super().__init__(parent)
         self.tela, self.ctx = tela, tela.ctx
+        self.notas = []
         lay = QVBoxLayout(self)
         lay.setContentsMargins(12, 12, 12, 12)
         barra = QHBoxLayout()
         barra.addWidget(botao("+ Novo cartão", "primario", "Ctrl+N", self.novo))
         self.b_editar = botao("Editar", None, None, self.editar)
         self.b_susp = botao("Suspender", None, "Tira da fila sem apagar o histórico", self.suspender)
-        self.b_excluir = botao("Excluir", "perigo", None, self.excluir)
-        for b in (self.b_editar, self.b_susp, self.b_excluir):
+        self.b_excluir = botao("Excluir", "perigo", "Exclui as notas selecionadas (faz um backup antes)",
+                               self.excluir)
+        self.b_todos = botao("Selecionar todos do filtro", None,
+                             "Seleciona todas as notas listadas (Ctrl+A); Ctrl/Shift + clique escolhe várias",
+                             lambda: self.tabela.selectAll())
+        for b in (self.b_editar, self.b_susp, self.b_excluir, self.b_todos):
             barra.addWidget(b)
+        self.l_sel = rotulo("", "suave")
+        barra.addWidget(self.l_sel)
         barra.addStretch(1)
         barra.addWidget(botao("Exportar para o Anki…", None, "Arquivo .txt que o Anki importa sozinho",
                               self.exportar))
@@ -235,7 +242,7 @@ class AbaLista(QWidget):
         self.tabela.setHorizontalHeaderLabels(self.COLS)
         self.tabela.verticalHeader().hide()
         self.tabela.setSelectionBehavior(QAbstractItemView.SelectRows)
-        self.tabela.setSelectionMode(QAbstractItemView.SingleSelection)
+        self.tabela.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.tabela.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.tabela.setAlternatingRowColors(True)
         h = self.tabela.horizontalHeader()
@@ -274,14 +281,23 @@ class AbaLista(QWidget):
                 self.tabela.setItem(i, j, it)
         self._botoes()
 
+    def _selecionadas(self):
+        return [self.notas[i.row()] for i in self.tabela.selectionModel().selectedRows()]
+
     def _sel(self):
-        linhas = self.tabela.selectionModel().selectedRows()
-        return self.notas[linhas[0].row()] if linhas else None
+        """A nota selecionada, se houver exatamente uma (editar e suspender são de uma por vez)."""
+        s = self._selecionadas()
+        return s[0] if len(s) == 1 else None
 
     def _botoes(self):
-        n = self._sel()
-        for b in (self.b_editar, self.b_susp, self.b_excluir):
+        sel = self._selecionadas()
+        n = sel[0] if len(sel) == 1 else None
+        for b in (self.b_editar, self.b_susp):
             b.setEnabled(n is not None)
+        self.b_excluir.setEnabled(bool(sel))
+        self.b_excluir.setText(f"Excluir {len(sel)}" if len(sel) > 1 else "Excluir")
+        self.b_todos.setEnabled(bool(self.notas))
+        self.l_sel.setText(f"{len(sel)} de {len(self.notas)} selecionada(s)" if sel else f"{len(self.notas)} nota(s)")
         if n:
             self.b_susp.setText("Reativar" if n["suspensa"] else "Suspender")
 
@@ -304,11 +320,20 @@ class AbaLista(QWidget):
             self.tela.mudou()
 
     def excluir(self):
-        n = self._sel()
-        if n and confirmar(self, "Excluir cartão", f"Excluir esta nota e seus {n['n_cartoes']} cartão(ões), "
-                                                   "com o histórico de revisão?", "Excluir", True):
-            executar(self, sc.excluir_nota, self.ctx.conn, n["id"])
-            self.tela.mudou()
+        sel = self._selecionadas()
+        if not sel:
+            return
+        cartoes = sum(n["n_cartoes"] for n in sel)
+        texto = (f"Excluir esta nota e seus {cartoes} cartão(ões), com o histórico de revisão?" if len(sel) == 1 else
+                 f"Excluir {len(sel)} notas ({cartoes} cartões), com o histórico de revisão?")
+        if not confirmar(self, "Excluir cartões", texto + "\n\nUm backup é feito antes; dá para voltar em "
+                         "Exportar → Restaurar backup.", "Excluir", True):
+            return
+        from ...services.backup import backup_automatico
+        if executar(self, backup_automatico, self.ctx.conn, self.ctx.pasta_backups, "antes-excluir-cartoes") is None:
+            return
+        executar(self, sc.excluir_notas, self.ctx.conn, [n["id"] for n in sel])
+        self.tela.mudou()
 
     def exportar(self):
         disc, ass = self.filtro.currentData() or (None, None)

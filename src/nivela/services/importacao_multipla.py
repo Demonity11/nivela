@@ -143,7 +143,12 @@ def _resumo_estado(p) -> str:
 
 
 def _resumo_cartoes(p) -> str:
-    partes = [f"{p.novas} nota(s) nova(s) ({p.cartoes_novos} cartões)"]
+    partes = []
+    if p.substituir:
+        alcance = "do concurso inteiro" if p.substituir == "tudo" else "dos assuntos do arquivo"
+        partes.append(f"SUBSTITUI: exclui {p.excluir_notas} nota(s) antiga(s) ({p.excluir_cartoes} cartões, com o "
+                      f"histórico) {alcance}" + (f", mantendo {p.iguais + p.atualizadas} idêntica(s)" if p.iguais + p.atualizadas else ""))
+    partes.append(f"{p.novas} nota(s) nova(s) ({p.cartoes_novos} cartões)")
     if p.atualizadas:
         partes.append(f"{p.atualizadas} atualizada(s)")
     if p.iguais:

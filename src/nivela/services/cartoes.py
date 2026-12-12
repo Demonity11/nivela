@@ -95,8 +95,17 @@ def suspender(conn, nota_id: int, suspensa: bool = True) -> None:
 
 
 def excluir_nota(conn, nota_id: int) -> None:
+    excluir_notas(conn, [nota_id])
+
+
+def excluir_notas(conn, ids) -> int:
+    """Exclui as notas (com os cartões e o histórico de revisão). Devolve quantas foram excluídas."""
+    ids = list(dict.fromkeys(int(i) for i in ids))
     with transacao(conn):
-        conn.execute("DELETE FROM nota_cartao WHERE id=?", (nota_id,))
+        for i in range(0, len(ids), 500):
+            parte = ids[i:i + 500]
+            conn.execute(f"DELETE FROM nota_cartao WHERE id IN ({','.join('?' * len(parte))})", parte)
+    return len(ids)
 
 
 def listar_notas(conn, concurso_id: int, busca: str = "", disciplina_id: int | None = None,
@@ -345,6 +354,10 @@ class PreviaCartoes:
     assuntos_novos: list[str]
     avisos: list[str] = field(default_factory=list)
     _arquivo: object = None
+    substituir: str | None = None       # "assuntos" | "tudo" (cabeçalho #substituir:)
+    excluir_notas: int = 0              # notas que a substituição vai excluir
+    excluir_cartoes: int = 0
+    _excluir_ids: list = field(default_factory=list)
 
 
 def _destino(conn, arq, concurso_padrao):
@@ -383,8 +396,31 @@ def preparar_importacao(conn, texto: str, concurso_padrao: int | None = None) ->
         else:
             iguais += 1
     assuntos_novos = sorted({n.codigo for n in arq.notas if n.codigo and n.codigo not in mapa})
-    return PreviaCartoes(c["id"], c["nome"], novas, atualizadas, iguais, cartoes_novos, dict(por_assunto),
-                         assuntos_novos, list(arq.avisos), arq)
+    previa = PreviaCartoes(c["id"], c["nome"], novas, atualizadas, iguais, cartoes_novos, dict(por_assunto),
+                           assuntos_novos, list(arq.avisos), arq, arq.substituir)
+    if arq.substituir:
+        alvo = _alvo_substituicao(conn, c["id"], arq, vistos)
+        previa._excluir_ids = [r["id"] for r in alvo]
+        previa.excluir_notas = len(alvo)
+        previa.excluir_cartoes = sum(r["n"] for r in alvo)
+    return previa
+
+
+def _alvo_substituicao(conn, concurso_id: int, arq, hashes_do_arquivo: set) -> list:
+    """Notas que a substituição exclui: as do concurso (tudo) ou as dos assuntos citados no arquivo (assuntos).
+
+    Notas idênticas às do arquivo ficam (mesmo texto e assunto): assim não se perde o histórico delas.
+    """
+    sql = ("SELECT n.id, n.hash, (SELECT COUNT(*) FROM cartao c WHERE c.nota_id = n.id) AS n "
+           "FROM nota_cartao n LEFT JOIN assunto a ON a.id = n.assunto_id WHERE n.concurso_id = ?")
+    args: list = [concurso_id]
+    if arq.substituir == "assuntos":
+        codigos = sorted({n.codigo for n in arq.notas if n.codigo})
+        if not codigos:
+            return []
+        sql += f" AND a.codigo IN ({','.join('?' * len(codigos))})"
+        args += codigos
+    return [r for r in conn.execute(sql, args) if r["hash"] not in hashes_do_arquivo]
 
 
 def aplicar_importacao(conn, previa: PreviaCartoes, criar_assuntos: bool = True) -> int:
@@ -393,6 +429,10 @@ def aplicar_importacao(conn, previa: PreviaCartoes, criar_assuntos: bool = True)
     agora = carimbo()
     novas = 0
     with transacao(conn):
+        ids = previa._excluir_ids
+        for i in range(0, len(ids), 500):   # #substituir: tira as notas antigas antes de gravar as novas
+            parte = ids[i:i + 500]
+            conn.execute(f"DELETE FROM nota_cartao WHERE id IN ({','.join('?' * len(parte))})", parte)
         mapa = {k: r["id"] for k, r in rt.mapa_codigos(conn, cid).items()}
         for n in previa._arquivo.notas:
             aid = mapa.get(n.codigo) if n.codigo else None
