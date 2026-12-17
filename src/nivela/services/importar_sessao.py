@@ -1,11 +1,13 @@
 """Importação do arquivo de sessão: prévia → confirmação → aplicação idempotente."""
 from __future__ import annotations
 
+import re
+import unicodedata
 from dataclasses import dataclass, field
 
 from ..db import transacao
 from ..domain import niveis as regras
-from ..formats.sessao import SessaoArquivo, ler_sessao
+from ..formats.sessao import NivelArq, SessaoArquivo, ler_sessao
 from ..repo import concursos as rc
 from ..repo import config as rcfg
 from ..repo import conteudo as rt
@@ -24,6 +26,8 @@ class MudancaNivel:
     sugerido: int
     motivo: str
     divergencias: list[str] = field(default_factory=list)
+    calculado: bool = False          # nível calculado pelo app (formato v2, sem "niveis:" do tutor)
+    usou_app: bool = False           # o aluno escolheu o nível do app em vez do informado pelo tutor
 
     @property
     def direcao(self) -> str:
@@ -71,12 +75,30 @@ def _desempenhos_do_arquivo(s: SessaoArquivo, codigo: str) -> list[regras.Desemp
     return res
 
 
-def preparar(conn, texto: str, concurso_padrao: int | None = None) -> Previa:
-    """Lê, valida e calcula a prévia. Não grava nada."""
+def _slug(t: str) -> str:
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-") or "sessao"
+
+
+def _norm_regra(t: str) -> str:
+    t = unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", " ", t).strip()
+
+
+def preparar(conn, texto: str, concurso_padrao: int | None = None, usar_app: set[str] | None = None) -> Previa:
+    """Lê, valida e calcula a prévia. Não grava nada.
+
+    usar_app: assuntos ("CÓDIGO" ou "id_sessao:CÓDIGO") em que o aluno escolheu o nível calculado pelo app
+    em vez do informado pelo tutor.
+    """
     s = ler_sessao(texto)
     avisos: list[str] = []
 
-    c = rc.por_nome(conn, s.concurso)
+    c = rc.por_nome(conn, s.concurso) if s.concurso else None
+    if c is None and not s.concurso:      # formato v2 sem "concurso:": vai para o concurso ativo
+        c = rc.obter(conn, concurso_padrao) if concurso_padrao else rc.ativo(conn)
+        if c is None:
+            raise ErroRegra("A sessão não diz o concurso e não há concurso ativo. Acrescente 'concurso: <nome>'.")
     if c is None:
         ativo = rc.obter(conn, concurso_padrao) if concurso_padrao else rc.ativo(conn)
         if ativo is not None:
@@ -87,6 +109,10 @@ def preparar(conn, texto: str, concurso_padrao: int | None = None) -> Previa:
             avisos.append(f"O concurso “{s.concurso}” será criado.")
     cid = c["id"] if c else None
     cnome = c["nome"] if c else s.concurso
+    if not s.concurso:
+        s.concurso = cnome
+    if not s.id_sessao:                   # v2: um id por dia; outra sessão no mesmo dia usa "id: ...-2"
+        s.id_sessao = f"{_slug(cnome)}-{iso(s.data)}"
 
     existente = estudo.sessao_por_id_externo(conn, s.id_sessao)
     if existente and cid and existente["concurso_id"] != cid:
@@ -95,6 +121,27 @@ def preparar(conn, texto: str, concurso_padrao: int | None = None) -> Previa:
 
     mapa = rt.mapa_codigos(conn, cid) if cid else {}
     novos = sorted(cod for cod in s.codigos_citados() if cod not in mapa)
+
+    if s.calcular_niveis:                 # v2: o app calcula os níveis de tudo o que a sessão tocou
+        explicitos = {n.assunto for n in s.niveis}
+        tocados = list(dict.fromkeys(
+            [c2 for l in s.lotes for c2 in l.assuntos] + [r.assunto for l in s.lotes for r in l.respostas
+                                                           if r.assunto] + s.lidos))
+        for cod in tocados:
+            if cod in explicitos:
+                continue
+            a = mapa.get(cod)
+            antes_app = estudo.nivel_em(conn, a["id"], iso(s.data), excluir_sessao=sessao_antiga) if a else 0
+            hist = recalculo.desempenhos_do_banco(conn, a["id"], cod, iso(s.data), sessao_antiga) if a else []
+            da_sessao = _desempenhos_do_arquivo(s, cod)
+            lido = cod in s.lidos or bool(a is not None and a["lido"])
+            novo = regras.nivel_sugerido(antes_app, hist + da_sessao, da_sessao, lido)
+            if novo != antes_app:
+                s.niveis.append(NivelArq(cod, None, novo, "calculado pelo app"))
+        calculados = {n.assunto for n in s.niveis} - explicitos
+    else:
+        calculados = set()
+    usar_app = usar_app or set()
 
     mudancas = []
     for n in s.niveis:
@@ -111,10 +158,26 @@ def preparar(conn, texto: str, concurso_padrao: int | None = None) -> Previa:
         div = regras.divergencias(antes_app, n.depois, hist, da_sessao, lido)
         if n.antes is not None and a is not None and n.antes != antes_app:
             div.insert(0, f"o tutor diz que estava no nível {n.antes}; o app tinha {antes_app}")
-        mudancas.append(MudancaNivel(
-            codigo=n.assunto, antes_app=antes_app, antes_tutor=n.antes, depois=n.depois,
-            sugerido=regras.nivel_sugerido(antes_app, hist, da_sessao, lido),
-            motivo=n.motivo or "", divergencias=div))
+        sugerido = regras.nivel_sugerido(antes_app, hist, da_sessao, lido)
+        if s.calcular_niveis and n.assunto not in calculados and n.depois != sugerido:
+            div.append(f"o tutor informou {n.depois}; pelas regras o app calcula {sugerido}")
+        m = MudancaNivel(codigo=n.assunto, antes_app=antes_app, antes_tutor=n.antes, depois=n.depois,
+                         sugerido=sugerido, motivo=n.motivo or "", divergencias=div,
+                         calculado=n.assunto in calculados)
+        if (n.assunto in usar_app or f"{s.id_sessao}:{n.assunto}" in usar_app) and m.sugerido != m.depois:
+            m.depois, m.usou_app = m.sugerido, True
+            m.motivo = f"nível do app (o tutor tinha informado {n.depois})"
+            n.depois, n.motivo = m.depois, m.motivo
+        mudancas.append(m)
+
+    # erros recorrentes: mesma regra (sem acento, maiúsculas ou pontuação) do mesmo assunto em outra sessão
+    if cid is not None and s.erros:
+        anteriores = {(r[0], _norm_regra(r[1])) for r in conn.execute(
+            "SELECT a.codigo, e.regra FROM erro e JOIN assunto a ON a.id = e.assunto_id WHERE e.concurso_id=? "
+            "AND e.excluido_em IS NULL AND (? IS NULL OR e.sessao_id IS NOT ?)", (cid, sessao_antiga, sessao_antiga))}
+        for e in s.erros:
+            if not e.recorrente and (e.assunto, _norm_regra(e.regra)) in anteriores:
+                e.recorrente = True
 
     if s.tipo_dia == "normal" and not s.lotes:
         avisos.append("Dia normal sem nenhum lote de questões.")
@@ -209,6 +272,10 @@ def aplicar(conn, previa: Previa, criar_assuntos: bool = True, substituir: bool 
                 if sig in siglas:
                     estudo.inserir_simulado_disciplina(conn, sim_id, siglas[sig], val.get("acertos"),
                                                        val.get("questoes"), val.get("tempo_min"))
+
+        for cod in s.teorias:
+            conn.execute("INSERT OR IGNORE INTO teoria (concurso_id, codigo, data, sessao_id) VALUES (?,?,?,?)",
+                         (cid, cod, dstr, sid))
 
         for b in s.banco:
             pid = estudo.garantir_prova(conn, cid, b.prova)

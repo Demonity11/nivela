@@ -119,6 +119,10 @@ class SessaoArquivo:
     banco: list[BancoArq] = field(default_factory=list)
     observacoes: str = ""
     json_bruto: str = ""
+    # só no formato compacto (v2): o app calcula os níveis dos assuntos sem "niveis:" explícito
+    calcular_niveis: bool = False
+    teorias: list[str] = field(default_factory=list)          # teorias (PDF) entregues no dia
+    cartoes: list[tuple[str, str, str, str]] = field(default_factory=list)   # (assunto, tags, texto, verso)
 
     def codigos_citados(self) -> set[str]:
         cods = set(self.lidos)
@@ -227,6 +231,10 @@ def _cod(v) -> str:
 
 def ler_sessao(texto: str) -> SessaoArquivo:
     """Lê e valida. Levanta ErroFormato com todas as mensagens encontradas."""
+    m = _RE_BLOCO.search(texto.lstrip("\ufeff"))
+    if m and m.group("v") == "2":
+        from .sessao_v2 import ler_sessao_v2
+        return ler_sessao_v2(m.group("json"))
     corpo, versao_marcador = extrair_json(texto)
     if not corpo:
         raise ErroFormato(["O arquivo está vazio."])

@@ -23,12 +23,13 @@ from kivy.app import App  # noqa: E402
 from kivy.base import ExceptionHandler, ExceptionManager  # noqa: E402
 from kivy.clock import Clock  # noqa: E402
 from kivy.core.window import Window  # noqa: E402
-from kivy.graphics import Color, Rectangle  # noqa: E402
+from kivy.graphics import Color, Line, Rectangle  # noqa: E402
 from kivy.metrics import dp, sp  # noqa: E402
 from kivy.uix.behaviors import ButtonBehavior  # noqa: E402
 from kivy.uix.boxlayout import BoxLayout  # noqa: E402
 from kivy.uix.button import Button  # noqa: E402
 from kivy.uix.checkbox import CheckBox  # noqa: E402
+from kivy.uix.floatlayout import FloatLayout  # noqa: E402
 from kivy.uix.gridlayout import GridLayout  # noqa: E402
 from kivy.uix.label import Label  # noqa: E402
 from kivy.uix.popup import Popup  # noqa: E402
@@ -146,6 +147,64 @@ def kpis(lista, colunas):
             b.add_widget(texto(k.detalhe, 11, SUAVE))
         g.add_widget(b)
     return g
+
+
+class Quadro(Widget):
+    """Quadro de desenho por cima do cartão (S-Pen ou dedo), como o do AnkiDroid.
+
+    Os traços ficam em ``linhas`` (listas de pontos) para sobreviver ao "Mostrar resposta".
+    A rejeição da palma é do próprio Android/tablet: aqui cada toque vira um traço.
+    """
+
+    COR = (1, 0.84, 0.35, 1)
+
+    def __init__(self, linhas, **kw):
+        super().__init__(**kw)
+        self.linhas = linhas
+        self.bind(pos=self._redesenhar, size=self._redesenhar)
+
+    def _redesenhar(self, *_):
+        self.canvas.clear()
+        with self.canvas:
+            Color(*self.COR)
+            for pts in self.linhas:
+                Line(points=self._abs(pts), width=dp(1.6))
+
+    def _abs(self, pts):   # guarda relativo ao quadro (gira a tela sem bagunçar o desenho)
+        return [v * (self.width if i % 2 == 0 else self.height) + (self.x if i % 2 == 0 else self.y)
+                for i, v in enumerate(pts)]
+
+    def _rel(self, x, y):
+        return [(x - self.x) / max(self.width, 1), (y - self.y) / max(self.height, 1)]
+
+    def on_touch_down(self, toque):
+        if not self.collide_point(*toque.pos):
+            return False
+        pts = self._rel(*toque.pos)
+        self.linhas.append(pts)
+        with self.canvas:
+            Color(*self.COR)
+            toque.ud["linha"] = Line(points=self._abs(pts), width=dp(1.6))
+        toque.ud["pts"] = pts
+        toque.grab(self)
+        return True
+
+    def on_touch_move(self, toque):
+        if toque.grab_current is not self or "linha" not in toque.ud:
+            return False
+        toque.ud["pts"] += self._rel(*toque.pos)
+        toque.ud["linha"].points += [toque.x, toque.y]
+        return True
+
+    def on_touch_up(self, toque):
+        if toque.grab_current is self:
+            toque.ungrab(self)
+            return True
+        return False
+
+    def limpar(self):
+        self.linhas.clear()
+        self.canvas.clear()
 
 
 class LinhaToque(ButtonBehavior, BoxLayout):
@@ -500,6 +559,7 @@ class NivelaApp(App):
         self.fila = self.sc.fila_do_dia(self.conn, atual[0])
         self.estudados = 0
         self.estudando = True
+        self.tracos = []
         self.mostrar_cartao()
 
     def _tela_estudo(self, *widgets):
@@ -511,11 +571,30 @@ class NivelaApp(App):
         cab.add_widget(v)
         f = self.fila
         cab.add_widget(texto(f"Novos {f.novos}  ·  Aprendendo {f.aprendendo}  ·  Revisão {f.revisao}", 13, SUAVE))
+        if self.atual is not None:    # quadro de desenho: liga/desliga aqui e fica salvo até desligar
+            ligado = self._desenho_ligado()
+            d = Button(text="Desenho: sim" if ligado else "Desenhar", font_size=sp(13), size_hint=(None, None),
+                       size=(dp(110), dp(44)), background_normal="", background_color=PRIMARIA if ligado else NEUTRO)
+            d.bind(on_release=lambda *_: self._alternar_desenho())
+            cab.add_widget(d)
+            if ligado:
+                lp = Button(text="Limpar", font_size=sp(13), size_hint=(None, None), size=(dp(80), dp(44)),
+                            background_normal="", background_color=NEUTRO)
+                lp.bind(on_release=lambda *_: self.quadro.limpar() if getattr(self, "quadro", None) else None)
+                cab.add_widget(lp)
         self.area.add_widget(cab)
         for w in widgets:
             self.area.add_widget(w)
 
+    def _desenho_ligado(self) -> bool:
+        return self.sy._cfg(self.conn, "sync_cel_desenho", "0") == "1"
+
+    def _alternar_desenho(self):
+        self.sy._gravar(self.conn, sync_cel_desenho="0" if self._desenho_ligado() else "1")
+        self._desenhar_cartao(self.revelado)
+
     def mostrar_cartao(self):
+        self.tracos = []          # cada cartão começa com o quadro limpo
         self.atual = self.sc.proximo(self.fila) if self.fila else None
         if not self.atual:
             c = coluna(14)
@@ -528,6 +607,7 @@ class NivelaApp(App):
         self._desenhar_cartao(revelado=False)
 
     def _desenhar_cartao(self, revelado):
+        self.revelado = revelado
         ca, ce = self.atual, self.ce
         c = coluna(12)
         if ca.codigo or ca.assunto:
@@ -544,7 +624,15 @@ class NivelaApp(App):
                                         (PRIMARIA if nota == 3 else NEUTRO), 60, 14))
         else:
             rodape.add_widget(botao("Mostrar resposta", lambda: self._desenhar_cartao(True), PRIMARIA, 60, 18))
-        self._tela_estudo(rolagem(c), rodape)
+        corpo_cartao = rolagem(c)
+        self.quadro = None
+        if self._desenho_ligado():
+            camada = FloatLayout()
+            camada.add_widget(corpo_cartao)
+            self.quadro = Quadro(self.tracos, size_hint=(1, 1), pos_hint={"x": 0, "y": 0})
+            camada.add_widget(self.quadro)
+            corpo_cartao = camada
+        self._tela_estudo(corpo_cartao, rodape)
 
     def avaliar(self, nota):
         atual = self.ce.concurso_atual(self.conn)

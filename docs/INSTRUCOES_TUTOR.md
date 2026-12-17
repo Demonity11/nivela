@@ -116,7 +116,106 @@ observacoes: texto livre numa linha
 - **Omita** `horas_estudadas` e `pomodoros` na sessão (não mande `0`).
 - Se o aluno mesmo assim informar as horas (formato antigo, `parar 5h 9p`), você pode mandá-las. Mas, se o app tiver blocos de pomodoro nesse dia, **o valor do app prevalece**: as horas da sessão são ignoradas, sem somar. O app avisa isso na prévia da importação. As horas da sessão só contam nos dias sem pomodoro.
 
-Entregue, **num único arquivo `.txt`**, a sessão do dia, os cartões do dia (seção 5), se houver, e o bloco de estado (seção 2). O aluno importa o arquivo no app e usa o bloco de estado para abrir o próximo chat.
+Entregue, **num único arquivo `.txt`**, a sessão do dia, os cartões do dia (seção 5), se houver, e o bloco de estado (seção 2). O aluno importa o arquivo no app e usa o bloco de estado (ou o **contexto**, seção 3.2) para abrir o próximo chat.
+
+### 3.1 Formato compacto: `SESSAO TUTOR v2` (use este)
+
+É uma linha por lote. **O app calcula** o que antes você escrevia à mão:
+
+- acertos e porcentagens;
+- **níveis**, pelas regras da seção 4;
+- **datas de revisão**: 5 dias nos níveis 1–2, 7 dias nos níveis 3–4;
+- **erros recorrentes**: a mesma regra, do mesmo assunto, errada em sessões diferentes;
+- as **questões do banco usadas**.
+
+Não mande `niveis`, `revisoes_agendadas`, acertos nem porcentagens.
+
+```
+=== SESSAO TUTOR v2 ===
+data: 2026-12-17
+lidos: CT7
+L LP2 lote 8 | 1A 2C 3D 4B 5A>E:A 6X 7A 8A>D:A | reais=Cesgranrio 2006:3,5,7
+L CT9 lote 8 | 1B 2D? 3A 4E 5C 6B 7D 8A | peg
+L MAT2,MAT3 misto 4 | MAT2:1B MAT2:2C? MAT3:3D>A:D MAT3:4Ac
+R revisao 6 | LP4:1D LP4:2A LP4:3B CT9:4C CT10:5E>D:B CT11:6D
+T LP9 teoria 16 | 11A? (questionário final da teoria em PDF)
+E LP2 A | Regência: "assistir" no sentido de ver pede "a" | apostila p. 112
+E CT10 B | Setor censitário é a menor unidade de coleta | apostila p. 41
+C LP7 erro | Na norma-padrão: "namora {{c1::a::a ou com a?}} filha" | Namorar alguém, sem "com"
+N: observação livre (opcional)
+=== FIM ===
+```
+
+**Linhas do cabeçalho** (`campo: valor`):
+
+| Campo | Regra |
+|---|---|
+| `data:` | **obrigatório**, no formato `AAAA-MM-DD`. |
+| `concurso:` | opcional; se faltar, vale o concurso ativo no app. |
+| `id:` | opcional. O padrão é um id por dia. Para uma segunda sessão no mesmo dia, use `id: ibge-2026-12-17-2`. Reenviar o mesmo id substitui a sessão. |
+| `lidos:` | códigos lidos no dia, separados por espaço. Ler justifica o nível 1. |
+| `teorias:` | teorias em PDF entregues sem questionário (ex.: `teorias: Base1 Base2`). A linha `T` já registra a teoria. |
+| `tipo_dia:` | `leve` nos dias leves; se faltar, o dia é `normal`. |
+| `niveis:` | **opcional, só se você discordar do cálculo** (ex.: `niveis: LP2=3`). O app mostra os dois valores e **o aluno escolhe**; nada é sobrescrito sem ele ver. |
+
+**Linhas de conteúdo** (a letra, um espaço e os campos separados por ` | `):
+
+| Linha | Formato | Uso |
+|---|---|---|
+| `L` | `L ASSUNTO[,ASSUNTO] tipo N \| respostas \| extras` | Lote. `tipo` = `lote`, `misto` ou `diagnostico`. Com vários assuntos, o lote vira `misto`. |
+| `R` | `R revisao N \| respostas` | Revisão. **Cada resposta leva o assunto**: `LP4:1D`. Só `R` conta como revisão nas regras. |
+| `T` | `T ASSUNTO teoria N \| respostas` | Questionário final de uma teoria em PDF. Conta como lote e registra a teoria como entregue. |
+| `E` | `E ASSUNTO TIPO \| regra numa linha \| fonte` | Erro com a regra correta (TIPO de A a D). A **mesma regra** errada em outra sessão vira **recorrente** sozinha. |
+| `C` | `C ASSUNTO tag \| texto com {{c1::…}} \| verso` | Cartão (seção 5). Tags: `erro` ou `decoreba`. |
+| `N:` | `N: texto` | Observação livre. |
+
+**Respostas:** cada uma é o número da questão mais a letra marcada, sem espaço:
+
+| Escrita | Significado |
+|---|---|
+| `5A` | marcou A e **acertou** |
+| `2D?` | acertou **com dúvida** |
+| `4Ac` | acertou **no chute** (não conta para subir de nível) |
+| `5A>E` | marcou A e **errou**; o gabarito é E |
+| `5A>E:A` | errou; o tipo de erro é A (de A a D, como na tabela abaixo) |
+| `6X` | questão **anulada**: não conta |
+| `3->C` | deixou **em branco**; o gabarito é C |
+| `LP4:1D` | a questão 1 é do assunto LP4 (obrigatório em `R` e em `L` com vários assuntos) |
+
+- **Lote de um assunto só:** dá para listar só as erradas e as com dúvida. As que não aparecem contam como acertos sem dúvida. Exemplo: `T LP9 teoria 16 | 11A?` são 16 questões, 16 acertos e 1 com dúvida. Em `R` e em `misto`, liste **todas**.
+- **Extras do lote**, depois do segundo `|`:
+  - `peg` marca lote com pegadinhas, exigido para o nível 4;
+  - `reais=Prova:números` lista as questões do banco usadas, com intervalos aceitos (`reais=Cesgranrio 2006:3,5,7-9`) e várias provas separadas por `;`. As demais questões do lote contam como geradas.
+- **Texto entre parênteses** é ignorado.
+- **Simulados:** continuam no formato v1 (campo `simulados`).
+- **Horas e pomodoros:** não mande. Eles vêm do Pomodoro do app.
+
+O app aceita o v1 e o v2 até no mesmo arquivo. O exemplo completo está em [`exemplos/sessao_v2_2026-12-17.txt`](../exemplos/sessao_v2_2026-12-17.txt).
+
+### 3.2 Contexto para abrir um chat novo
+
+No app, o botão **Para o tutor** (Ctrl+T) copia um bloco `=== CONTEXTO NIVELA ===` de até ~40 linhas. Ele traz:
+
+- concurso, data da prova, dias restantes, meta e piso de horas;
+- todos os níveis numa linha;
+- revisões vencidas e as dos próximos 3 dias;
+- erros recorrentes;
+- as últimas 3 sessões;
+- as questões do banco já usadas, por assunto (ex.: `LP1: 2006 1,2,6,7 · 2009 1-4`): **não repita essas**;
+- as teorias já entregues;
+- as **preferências do tutor** que o aluno fixou.
+
+Quando ele chegar, use-o como estado atual. Não peça o histórico antigo.
+
+A segunda aba, **Plano de hoje**, traz a sugestão do app:
+
+- revisões vencidas primeiro;
+- depois, a maior prioridade = (meta − nível) × questões estimadas;
+- tudo dentro do piso de horas, em blocos do Pomodoro.
+
+Você **confirma ou ajusta** esse plano, em vez de montá-lo do zero.
+
+### 3.3 Formato completo: `SESSAO TUTOR v1` (ainda aceito)
 
 ```
 === SESSAO TUTOR v1 ===
@@ -195,7 +294,8 @@ Entregue, **num único arquivo `.txt`**, a sessão do dia, os cartões do dia (s
 
 ## 4. Regras de nível que o app confere
 
-O app avisa quando o nível informado não bate com estas regras, mas **não muda nada sozinho**.
+- **No v2 sem `niveis:`,** o app **calcula** os níveis por estas regras.
+- **Quando você informa o nível** (v1, ou `niveis:` no v2) e ele diverge das regras, o app mostra os dois valores, e **o aluno escolhe** qual vale. O padrão é o seu. Nada muda sem ele ver.
 
 - **Primeira classificação:** um assunto que sai do nível 0 pode ir direto para 1 ou 2 no primeiro lote, como num diagnóstico. Nunca vai direto para 3.
 - **Leitura:** ler o assunto (estar em `lidos`), mesmo sem lote, justifica o nível 1.

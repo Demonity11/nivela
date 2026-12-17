@@ -96,7 +96,18 @@ Daí em diante, o ciclo é sempre o mesmo: `plano hoje` → `li CT1` (quando ler
 
 ### 5. Ao fim do dia: `parar` e importar
 
-Mande ao tutor só `parar`. As horas e os pomodoros do dia ficam com o Nivela, que mede tudo pela aba **Pomodoro**. Ele entrega **um `.txt`** com a sessão do dia, os cartões e o bloco de estado.
+Mande ao tutor só `parar`. As horas e os pomodoros do dia ficam com o Nivela, que mede tudo pela aba **Pomodoro**. Ele entrega **um `.txt`** com a sessão do dia no formato compacto **`SESSAO TUTOR v2`**: uma linha por lote, com as respostas no estilo `5A>E:A`. O Nivela **calcula** acertos, níveis, datas de revisão e erros recorrentes. O tutor escreve e lê bem menos, e as respostas por extenso ficam no app.
+
+**Chat novo sem histórico:** o botão **Para o tutor** (Ctrl+T), na barra de cima, abre duas abas.
+
+- **Contexto:** copia um bloco curto, de até ~40 linhas, com tudo o que o tutor precisa:
+  - níveis e revisões;
+  - erros recorrentes e as últimas sessões;
+  - questões do banco já usadas e teorias entregues;
+  - as **Preferências do tutor**, que você escreve uma vez em Configurações → Tutor.
+- **Plano de hoje:** sugere o plano do dia pelas regras (revisões vencidas, depois as maiores prioridades, até o piso de horas) para o tutor só confirmar ou ajustar.
+
+Se o tutor discordar do cálculo e mandar `niveis:`, a prévia da importação mostra os dois valores, e você marca qual vale.
 
 No Nivela, vá em **Importar** (Ctrl+I), clique em **Abrir arquivo(s)** e escolha o `.txt`. Também dá para colar o texto ou arrastar o arquivo. Confira a prévia e clique em **Importar tudo**.
 
@@ -153,6 +164,7 @@ A prévia também mostra os níveis que sobem ou descem, os erros novos e as rev
 | Cartões | Ctrl+5 | Cartões cloze por assunto com revisão espaçada (FSRS): estudar, lista, estatísticas, exportar para o Anki |
 | Pomodoro | Ctrl+6 | Cronômetro de foco que registra o tempo de estudo do dia (Ctrl+Espaço inicia/pausa de qualquer tela) |
 | Importar | Ctrl+I | Qualquer combinação de edital, sessões, cartões e bloco de estado, de um ou vários arquivos |
+| Para o tutor | Ctrl+T | Contexto para abrir uma conversa nova e plano de hoje, prontos para copiar |
 | Exportar | Ctrl+E | Bloco de estado para o chat, backups |
 | Configurações | Ctrl+, | Tema claro/escuro, backups, atualizações, pasta de dados, limite de cartões novos, sincronização |
 

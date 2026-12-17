@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QPlainTextEdit, QSplitter, QTextBrowser, QVBoxLayout,
+from PySide6.QtWidgets import (QCheckBox, QFileDialog, QHBoxLayout, QPlainTextEdit, QSplitter, QTextBrowser, QVBoxLayout,
                                QWidget)
 
 from ...domain.niveis import NOMES_NIVEL
@@ -120,6 +120,7 @@ class PainelImportacao(QWidget):
 
     def limpar(self):
         self.previa = None
+        self._escolhas = {}
         self.previa_html.setHtml("<p style='color:gray'>A prévia aparece aqui depois de analisar.</p>")
         self._limpar_opcoes()
         self.b_importar.setEnabled(False)
@@ -149,6 +150,19 @@ class PainelImportacao(QWidget):
             return
         self.previa, self._texto = lote, texto
         self.previa_html.setHtml(html_lote(lote))
+        self._escolhas = {}
+        for item in lote.itens:          # divergência tutor × regras: o aluno escolhe qual nível vale
+            if item.tipo != "sessao" or item.previa is None:
+                continue
+            for m in item.previa.mudancas:
+                if m.divergencias and not m.calculado and m.sugerido != m.depois:
+                    if not self._escolhas:
+                        self.opcoes.addWidget(rotulo("Divergências: marque onde quer usar o nível calculado pelo "
+                                                     "app (desmarcado = vale o do tutor).", "suave", quebra=True))
+                    cb = QCheckBox(f"{item.previa.rotulo(m.codigo)}: usar o nível do app ({m.sugerido}) em vez "
+                                   f"do tutor ({m.depois})")
+                    self.opcoes.addWidget(cb)
+                    self._escolhas[f"{item.previa.sessao.id_sessao}:{m.codigo}"] = cb
         n = len(lote.itens)
         self.b_importar.setText("Importar" if n == 1 else f"Importar tudo ({n})")
         self.b_importar.setEnabled(not lote.tem_erros and n > 0)
@@ -163,7 +177,8 @@ class PainelImportacao(QWidget):
             return
         conn = self.ctx.conn
         executar(self, backup_automatico, conn, self.ctx.pasta_backups, "importacao")
-        feito = executar(self, im.gravar, conn, self._texto, self.ctx.concurso_id)
+        usar_app = {k for k, cb in getattr(self, "_escolhas", {}).items() if cb.isChecked()}
+        feito = executar(self, im.gravar, conn, self._texto, self.ctx.concurso_id, None, usar_app)
         if feito is None:
             return
         c = rc.por_nome(conn, feito.concurso_nome) if feito.concurso_nome else None
@@ -213,8 +228,8 @@ def html_sessao(p, cab: str = "h3") -> str:
                          f"(regras sugerem {m.sugerido})</td></tr>")
         h.append("</table>")
         if p.tem_divergencias:
-            h.append("<p style='color:gray'>Divergências são só avisos: o nível do tutor é o que vale. "
-                     "Você pode ajustar depois em Edital e conteúdo.</p>")
+            h.append("<p style='color:gray'>Nas divergências, vale o nível do tutor, a menos que você marque, "
+                     "abaixo da prévia, para usar o nível do app. Dá para ajustar depois em Edital e conteúdo.</p>")
     if s.lidos:
         h.append(f"<p><b>Lidos:</b> {escape(' '.join(s.lidos))}</p>")
     if s.erros:

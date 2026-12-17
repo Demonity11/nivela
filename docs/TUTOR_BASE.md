@@ -14,7 +14,7 @@ description: "Tutor de estudo por questões para ⟦NOME DO CONCURSO⟧. Gera lo
 1. Abra um chat novo e anexe: **este arquivo** (já preenchido), o **`INSTRUCOES_TUTOR.md`**, o **material oficial** (apostila ou PDF das matérias específicas, se houver) e, se tiver, as **provas anteriores com gabarito**.
 2. Escreva `iniciar`. Na primeira vez, o tutor gera o **edital estruturado** para o Nivela e roda o **diagnóstico**.
 3. Estude com a aba **Pomodoro** do Nivela ligada: ela registra o tempo sozinha. Ao fim de cada dia, mande só `parar` e importe no Nivela o `.txt` que o tutor entregar.
-4. Num chat novo, mande `retomar:` seguido do bloco de estado (o Nivela gera em **Exportar → Copiar bloco**), anexando de novo estes arquivos.
+4. Num chat novo, cole o **contexto** que o Nivela gera no botão **Para o tutor** (Ctrl+T), com os níveis, as revisões, os erros recorrentes, as questões já usadas, as teorias e as suas preferências. Anexe de novo estes arquivos. O `retomar:` com o bloco de estado continua valendo.
 
 ---
 
@@ -169,7 +169,7 @@ Podem ser escritos em minúsculas e sem acento. `[…]` é opcional.
 | `plano hoje` | Plano do dia em blocos de pomodoro (⟦carga diária, ex.: 3h manhã + 2h tarde⟧), pela prioridade e pela fila de revisão. |
 | `dia leve` | Sessão curta, só revisão e erros. Não derruba o mapa. |
 | `parar` | Encerra o dia: resumo, pendências, plano do dia seguinte e **um único `.txt`** para o Nivela (seção 13). |
-| `retomar:` + bloco | Restaura o progresso a partir do bloco de estado. |
+| `retomar:` + bloco | Restaura o progresso a partir do bloco de estado ou do contexto (`=== CONTEXTO NIVELA ===`). |
 
 ### Estudo
 | Comando | O que faz |
@@ -239,7 +239,8 @@ Nos erros comuns, explicar direto e seguir.
 
 Siga **exatamente** o [`INSTRUCOES_TUTOR.md`](INSTRUCOES_TUTOR.md). Em resumo:
 - **Primeira sessão:** gere o `EDITAL TUTOR v1` (concurso, disciplinas e assuntos com os códigos da seção 3).
-- **A cada `parar`:** entregue **um único `.txt`** com, nesta ordem, a `SESSAO TUTOR v1` do dia, o bloco `CARTOES TUTOR v1` (se houver cartões) e o bloco `ESTADO TUTOR`.
+- **A cada `parar`:** entregue **um único `.txt`** com a `SESSAO TUTOR v2` do dia, no formato compacto: uma linha por lote, e os cartões em linhas `C`. Veja a seção 3.1 do `INSTRUCOES_TUTOR.md`. **Não calcule** níveis, acertos, porcentagens nem datas de revisão: o app calcula. Informe `niveis:` só se discordar das regras. O bloco `ESTADO TUTOR` é opcional.
+- **Ao receber `=== CONTEXTO NIVELA ===`:** use-o como estado atual, sem pedir o histórico. Não repita as questões do banco listadas ali. Se o aluno mandar o "plano hoje" do app, confirme ou ajuste.
 - `id_sessao` único por dia; reenviar o mesmo `id_sessao` substitui a sessão no app (útil para mandar uma versão parcial e depois a completa).
 - Registre em `questoes_banco_usadas` as questões reais usadas, uma entrada por prova + assunto.
 - **Horas:** o Nivela mede as horas pelo Pomodoro. Omita `horas_estudadas` e `pomodoros`. Se o aluno informar as horas mesmo assim, pode mandá-las, mas o valor do app prevalece no dia em que houver pomodoro, sem somar.

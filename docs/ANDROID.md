@@ -42,6 +42,16 @@ Seus dados continuam no aparelho. Se o instalador não abrir, o app abre o downl
 
 **Início**, **Edital** e **Desempenho** são **somente leitura**: as edições são feitas no PC. O app reabre na última aba usada. No celular, as abas ficam numa barra embaixo. No tablet deitado, ou em telas largas, viram uma barra lateral, e o conteúdo fica centralizado.
 
+## Desenho no cartão (S-Pen ou dedo)
+
+Como no AnkiDroid, dá para rabiscar por cima do cartão enquanto estuda.
+
+- **Desenhar**, no topo da tela de estudo, liga o quadro. Ele **continua ligado** nos próximos cartões e nas próximas aberturas do app, até você tocar de novo para desligar.
+- **Limpar** apaga o que você desenhou.
+- Cada cartão novo começa limpo. O desenho continua ao tocar em **Mostrar resposta**.
+- Com o desenho ligado, o cartão não rola. Desligue para ler um texto longo.
+- **Rejeição da palma:** quem cuida disso é o próprio Android, como no Galaxy Tab com a S-Pen. Se a palma riscar, use **Limpar**.
+
 ## Telas
 
 As capturas são geradas pelo workflow **Capturas de tela**, que roda o app de verdade com os dados de `exemplos/`.

@@ -99,7 +99,26 @@ def separar(texto: str) -> list[tuple[str, str]]:
                 blocos.append(("sessao", corpo))
             elif "disciplinas" in dados or "concurso" in dados:
                 blocos.append(("edital", corpo))
-    return blocos
+    return _cartoes_da_sessao_v2(blocos)
+
+
+def _cartoes_da_sessao_v2(blocos: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Sessão v2 traz cartões em linhas "C ..."; viram um bloco CARTOES TUTOR v1 (importado depois)."""
+    from ..formats.anki import NotaArq, gerar
+    extras = []
+    for tipo, trecho in blocos:
+        if tipo != "sessao" or not re.search(r"SESS[AÃ]O\s+TUTOR\s+v2", trecho, re.I):
+            continue
+        try:
+            s = ler_sessao(trecho)
+        except ErroFormato:
+            continue          # o erro aparece no item da sessão
+        if s.cartoes:
+            pre = f"Concurso {s.concurso}::" if s.concurso else ""
+            notas = [NotaArq(texto=t, verso=v, baralho=pre + cod, tags=(tags.split() + [cod])) for cod, tags, t, v
+                     in s.cartoes]
+            extras.append(("cartoes", "=== CARTOES TUTOR v1 ===\n" + gerar(notas) + "=== FIM ==="))
+    return blocos + extras
 
 
 def _pct(a, q) -> str:
@@ -159,7 +178,7 @@ def _resumo_cartoes(p) -> str:
     return ", ".join(partes)
 
 
-def _rodar(conn, blocos, concurso_padrao, gravar: bool, hoje) -> Lote:
+def _rodar(conn, blocos, concurso_padrao, gravar: bool, hoje, usar_app=None) -> Lote:
     lote = Lote([])
     lidos: list[tuple[str, str, tuple]] = []   # (tipo, trecho, chave de ordem)
     for tipo, trecho in blocos:
@@ -195,7 +214,7 @@ def _rodar(conn, blocos, concurso_padrao, gravar: bool, hoje) -> Lote:
                 lote.itens.append(Item("edital", rot, p, resumo=_resumo_edital(p)))
                 destino = sed.aplicar(conn, p)
             elif tipo == "sessao":
-                p = si.preparar(conn, trecho, concurso_padrao)
+                p = si.preparar(conn, trecho, concurso_padrao, usar_app)
                 rot = f"Sessão {p.sessao.data.strftime('%d/%m')} ({p.sessao.id_sessao})"
                 lote.itens.append(Item("sessao", rot, p, resumo=_resumo_sessao(p)))
                 si.aplicar(conn, p, criar_assuntos=True, substituir=p.ja_importada)
@@ -226,7 +245,7 @@ def previa(conn, texto: str, concurso_padrao: int | None = None, hoje=None) -> L
     blocos = separar(texto)
     if not blocos:
         raise ErroFormato(["Não encontrei nenhum bloco do tutor. Os blocos começam com "
-                           "=== EDITAL TUTOR v1 ===, === SESSAO TUTOR v1 ===, === CARTOES TUTOR v1 === ou "
+                           "=== EDITAL TUTOR v1 ===, === SESSAO TUTOR v1 === (ou v2), === CARTOES TUTOR v1 === ou "
                            "=== ESTADO TUTOR … === e terminam com === FIM ===. Um .txt exportado para o Anki "
                            "também é aceito."])
     resultado: list[Lote] = []
@@ -239,7 +258,7 @@ def previa(conn, texto: str, concurso_padrao: int | None = None, hoje=None) -> L
     return resultado[0]
 
 
-def gravar(conn, texto: str, concurso_padrao: int | None = None, hoje=None) -> Lote:
-    """Grava tudo numa transação só."""
+def gravar(conn, texto: str, concurso_padrao: int | None = None, hoje=None, usar_app: set | None = None) -> Lote:
+    """Grava tudo numa transação só. usar_app: {"id_sessao:CÓDIGO"} onde vale o nível do app (divergências)."""
     with transacao(conn):
-        return _rodar(conn, separar(texto), concurso_padrao, True, hoje or _hoje())
+        return _rodar(conn, separar(texto), concurso_padrao, True, hoje or _hoje(), usar_app)

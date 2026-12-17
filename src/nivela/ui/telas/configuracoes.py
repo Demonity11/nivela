@@ -7,7 +7,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QHBoxLayout,
-                               QFrame, QLineEdit, QScrollArea, QSpinBox, QVBoxLayout, QWidget)
+                               QFrame, QLineEdit, QPlainTextEdit, QScrollArea, QSpinBox, QVBoxLayout, QWidget)
 
 from ... import REPOSITORIO, __version__, paths
 from ...db import transacao
@@ -129,6 +129,18 @@ class TelaConfiguracoes(TelaBase):
         card_s.corpo.addLayout(linha_s2)
         lay.addWidget(card_s)
 
+        card_t = Card("Tutor")
+        card_t.corpo.addWidget(rotulo("Preferências do tutor: o que você sempre quer que ele siga. Vão no fim do "
+                                      "“Contexto para o tutor” (botão Para o tutor, Ctrl+T).", "suave", quebra=True))
+        self.pref_tutor = QPlainTextEdit()
+        self.pref_tutor.setPlaceholderText("Ex.: questões reais do banco primeiro; alternativas com tamanho "
+                                           "equilibrado; cartões atômicos, uma lacuna só.")
+        self.pref_tutor.setFixedHeight(110)
+        self.pref_tutor.textChanged.connect(
+            lambda: self._gravar("tutor_preferencias", self.pref_tutor.toPlainText().strip() or None))
+        card_t.corpo.addWidget(self.pref_tutor)
+        lay.addWidget(card_t)
+
         card3 = Card("Atualizações")
         self.auto = QCheckBox("Procurar versão nova ao abrir o app")
         self.auto.setToolTip("Consulta o GitHub em segundo plano. Sem internet, o app segue normalmente.")
@@ -158,6 +170,9 @@ class TelaConfiguracoes(TelaBase):
         self.pasta.setText(str(paths.pasta_dados()))
         self.auto.setChecked(rcfg.ler(conn, "atualizar_ao_abrir") != "0")
         self._carregar_sync()
+        self.pref_tutor.blockSignals(True)
+        self.pref_tutor.setPlainText(rcfg.ler(conn, "tutor_preferencias") or "")
+        self.pref_tutor.blockSignals(False)
         self._carregando = False
 
     def _carregar_sync(self):

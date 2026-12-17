@@ -86,6 +86,9 @@ class JanelaPrincipal(QMainWindow):
         self.b_sync = botao("⟳  Sincronizar", None, "Envia e recebe as avaliações dos cartões e os seus dados "
                             "(Ctrl+Shift+S)", lambda: self.sincronizador.iniciar(True))
         lt.addWidget(self.b_sync)
+        self.b_tutor = botao("Para o tutor", None, "Contexto para uma conversa nova e plano de hoje (Ctrl+T)",
+                             self.para_o_tutor)
+        lt.addWidget(self.b_tutor)
         lt.addWidget(botao("Importar sessão", "primario", "Ctrl+I", self.importar_sessao))
         direita.addWidget(topo)
 
@@ -119,6 +122,7 @@ class JanelaPrincipal(QMainWindow):
         ctx.dados_mudaram.connect(self._estado_sync)
         atalho = QShortcut(QKeySequence("Ctrl+Shift+S"), self)
         atalho.activated.connect(lambda: self.sincronizador.iniciar(True))
+        QShortcut(QKeySequence("Ctrl+T"), self).activated.connect(self.para_o_tutor)
         atalho_pomo = QShortcut(QKeySequence("Ctrl+Space"), self)   # inicia/pausa o pomodoro de qualquer tela
         atalho_pomo.activated.connect(self.telas["pomodoro"].iniciar_ou_pausar)
         ctx.verificar_atualizacao = self.verificador.verificar
@@ -167,6 +171,12 @@ class JanelaPrincipal(QMainWindow):
         ultima = sy.estado(self.ctx.conn)["ultima"]
         self.b_sync.setToolTip(f"Última sincronização: {ultima[:16].replace('T', ' ') if ultima else 'nunca'}\n"
                                "Envia e recebe as avaliações dos cartões e os seus dados (Ctrl+Shift+S)")
+
+    def para_o_tutor(self):
+        if not self.ctx.concurso_id:
+            return
+        from .tutor import DialogoTutor
+        DialogoTutor(self.ctx, self).exec()
 
     def closeEvent(self, ev):
         try:

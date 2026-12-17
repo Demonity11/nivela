@@ -9,6 +9,23 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Instrutor base** em `docs/TUTOR_BASE.md`: modelo de tutor por questões, com os trechos de cada concurso marcados com `⟦…⟧` para personalizar, critérios para gerar poucos cartões e a integração com o Nivela.
 - `AGENTS.md` aponta o instrutor base para quem for montar um tutor.
 
+## v0.13.0 — 2026-12-17
+
+### Menos texto para o tutor escrever e ler
+- **`SESSAO TUTOR v2`**, um formato compacto:
+  - uma linha por lote (`L LP2 lote 8 | 1A 2C 5A>E:A 6X | reais=Cesgranrio 2006:3`), revisão com o assunto em cada resposta (`R revisao 6 | LP4:1D …`), teoria (`T`), erros (`E`), cartões (`C`) e observação (`N:`);
+  - **o app calcula** acertos, porcentagens, **níveis** pelas regras do tutor, datas de revisão, **erros recorrentes** (a mesma regra em sessões diferentes) e as questões do banco usadas;
+  - o v1 continua aceito, inclusive no mesmo arquivo que o v2.
+- **Divergência de nível:** se o tutor informar um nível diferente do calculado (v1 ou `niveis:` no v2), a prévia mostra os dois, e você marca onde vale o do app. Antes, valia sempre o do tutor, só com um aviso.
+- **Botão Para o tutor (Ctrl+T)**, com duas abas:
+  - **Contexto:** bloco de até ~40 linhas para abrir uma conversa nova, com prova, meta, piso, níveis, revisões vencidas e dos próximos 3 dias, erros recorrentes, últimas 3 sessões, questões do banco já usadas, teorias entregues e as **Preferências do tutor** (novas, em Configurações).
+  - **Plano de hoje:** revisões vencidas primeiro, depois a maior prioridade, em blocos do Pomodoro até o piso de horas.
+- Teorias (PDF) entregues passam a ser registradas (migração 005).
+- `docs/INSTRUCOES_TUTOR.md` (seções 3.1 a 3.3 e 4), `TUTOR_BASE.md` e README atualizados; exemplo em `exemplos/sessao_v2_2026-12-17.txt`.
+
+### Android
+- **Desenho no cartão** com S-Pen ou dedo, como no AnkiDroid: o botão **Desenhar** fica no estudo e continua ligado até você desligar, e **Limpar** apaga o desenho.
+
 ## v0.12.1 — 2026-12-12
 
 ### Novidades
