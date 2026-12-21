@@ -66,6 +66,7 @@ def test_le_o_exemplo_do_formato():
     assert (l["CT10"].questoes, l["CT10"].acertos) == (5, 5)          # não listadas = acertos
     assert s.teorias == ["CT10"] and s.banco[0].numeros == [21, 22, 23, 24, 25]
     assert s.cartoes and s.erros[0].tipo == "B" and s.calcular_niveis
+    assert (s.simulados[0].tipo, s.simulados[0].nota_total, s.simulados[0].questoes) == ("curto", 24, 30)
 
 
 def test_v2_da_os_mesmos_niveis_que_o_v1(conn):

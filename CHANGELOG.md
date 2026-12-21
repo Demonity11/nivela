@@ -9,6 +9,24 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 - **Instrutor base** em `docs/TUTOR_BASE.md`: modelo de tutor por questões, com os trechos de cada concurso marcados com `⟦…⟧` para personalizar, critérios para gerar poucos cartões e a integração com o Nivela.
 - `AGENTS.md` aponta o instrutor base para quem for montar um tutor.
 
+## v0.14.0 — 2026-12-21
+
+### Novidades
+- **Agenda de simulados** (aba **Simulados**, Ctrl+7): a agenda mora no app e não se perde ao trocar de chat.
+  - Cada simulado tem data, hora, tipo (**curto** 30q/2h, **completo** 60q/4h ou **personalizado**) e observação. Dá para criar, editar ou remarcar, cancelar, marcar como feito e excluir.
+  - A situação é calculada: agendado, feito, **atrasado** (a data passou sem resultado) ou cancelado.
+  - **Sugerir agenda:** monta as fases do plano até a prova, para você ajustar e desmarcar antes de salvar.
+    - Fase 2: 1 curto por semana, sábado 13:00.
+    - Fase 3: completo no sábado 13:00 + curto na quarta.
+- **Início:** card **Próximo simulado** e alerta vermelho quando há simulado atrasado.
+- **Plano de hoje:** no dia do simulado, ele é o bloco principal, com a duração do tipo.
+- **Contexto do tutor:** linhas *Simulados agendados*, *Simulados atrasados* e *Últimos simulados*, sempre dentro de ~40 linhas.
+- **Resultado:** nova linha `S` na `SESSAO TUTOR v2` (`S curto | total=24/30 LP=6/8 MAT=7/7 CT=11/15 | tempo=95`); o campo `simulados` do v1 também vale.
+  - O app marca como feito o agendado do mesmo tipo com a data mais próxima, até 7 dias; sem nenhum, o simulado fica avulso, e a prévia avisa qual dos dois aconteceu.
+  - Reimportar a sessão desfaz a ligação sozinho.
+- **Android:** o Início mostra o próximo simulado e os atrasados.
+- Migração 006 (`simulado_agendado`; total de questões e tempo no resultado). Documentação: README (seção Simulados), `INSTRUCOES_TUTOR.md` (linha `S` e linhas do contexto), `TUTOR_BASE.md` e o exemplo v2.
+
 ## v0.13.0 — 2026-12-17
 
 ### Menos texto para o tutor escrever e ler

@@ -181,6 +181,14 @@ def preparar(conn, texto: str, concurso_padrao: int | None = None, usar_app: set
 
     if s.tipo_dia == "normal" and not s.lotes:
         avisos.append("Dia normal sem nenhum lote de questões.")
+    if cid is not None and s.simulados:
+        from . import simulados as sag
+        for sim in s.simulados:
+            tipo = sag.tipo_do_resultado(sim.tipo, sim.questoes)
+            r = sag.candidato(conn, cid, sim.data, tipo)
+            avisos.append(f"Simulado {tipo} de {iso(sim.data)}: " + (
+                f"marca como feito o agendado para {r['data']}." if r is not None
+                else "nenhum agendado parecido; fica registrado como avulso."))
     if cid is not None and s.horas_estudadas is not None:
         from ..repo import pomodoro as rp
         m = rp.minutos_por_dia(conn, cid).get(s.data.isoformat() if hasattr(s.data, "isoformat") else str(s.data))
@@ -266,8 +274,12 @@ def aplicar(conn, previa: Previa, criar_assuntos: bool = True, substituir: bool 
                 afetados.add(a)
 
         siglas = {d["sigla"].upper(): d["id"] for d in rt.disciplinas(conn, cid)}
+        from . import simulados as sag
         for sim in s.simulados:
-            sim_id = estudo.inserir_simulado(conn, cid, sid, iso(sim.data), sim.tipo, sim.nota_total, "sessao")
+            tipo = sag.tipo_do_resultado(sim.tipo, sim.questoes)
+            sim_id = estudo.inserir_simulado(conn, cid, sid, iso(sim.data), tipo, sim.nota_total, "sessao",
+                                             sim.questoes, sim.tempo_min)
+            sag.ligar(conn, cid, sim_id, sim.data, tipo)
             for sig, val in sim.disciplinas.items():
                 if sig in siglas:
                     estudo.inserir_simulado_disciplina(conn, sim_id, siglas[sig], val.get("acertos"),

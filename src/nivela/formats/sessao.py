@@ -91,6 +91,8 @@ class SimuladoArq:
     tipo: str
     nota_total: float | None
     disciplinas: dict[str, dict]  # sigla -> {acertos, questoes, tempo_min}
+    questoes: int | None = None   # total de questões (v2: total=24/30)
+    tempo_min: float | None = None
 
 
 @dataclass
@@ -393,6 +395,8 @@ def ler_sessao(texto: str) -> SessaoArquivo:
             tipo=str(d.get("tipo") or "completo"),
             nota_total=v.numero(d, "nota_total", p),
             disciplinas=norm,
+            questoes=d.get("questoes") if isinstance(d.get("questoes"), int) else None,
+            tempo_min=v.numero(d, "tempo_min", p),
         ))
 
     for i, item in enumerate(v.lista(dados, "questoes_banco_usadas", "")):

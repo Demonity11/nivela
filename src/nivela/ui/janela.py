@@ -21,6 +21,7 @@ from .telas.exportar import TelaExportar
 from .telas.importar import TelaImportar
 from .telas.inicio import TelaInicio
 from .telas.pomodoro import TelaPomodoro
+from .telas.simulados import TelaSimulados
 
 # (chave, rótulo, atalho)
 SECOES = [
@@ -30,6 +31,7 @@ SECOES = [
     ("desempenho", "📊  Desempenho", "Ctrl+4"),
     ("cartoes", "🃏  Cartões", "Ctrl+5"),
     ("pomodoro", "🍅  Pomodoro", "Ctrl+6"),
+    ("simulados", "📝  Simulados", "Ctrl+7"),
     ("importar", "⬇️  Importar", "Ctrl+I"),
     ("exportar", "⬆️  Exportar", "Ctrl+E"),
     ("config", "⚙️  Configurações", "Ctrl+,"),
@@ -95,7 +97,7 @@ class JanelaPrincipal(QMainWindow):
         self.pilha = QStackedWidget()
         self.telas = {
             "inicio": TelaInicio(ctx), "concursos": TelaConcursos(ctx), "conteudo": TelaConteudo(ctx),
-            "desempenho": TelaDesempenho(ctx), "cartoes": TelaCartoes(ctx), "pomodoro": TelaPomodoro(ctx),
+            "desempenho": TelaDesempenho(ctx), "cartoes": TelaCartoes(ctx), "pomodoro": TelaPomodoro(ctx), "simulados": TelaSimulados(ctx),
             "importar": TelaImportar(ctx), "exportar": TelaExportar(ctx), "config": TelaConfiguracoes(ctx),
         }
         for chave, *_ in SECOES:

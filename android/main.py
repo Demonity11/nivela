@@ -394,6 +394,14 @@ class NivelaApp(App):
         c.add_widget(kpis(d.kpis, 4 if Window.width >= dp(700) else 2))
         if d.aviso:
             c.add_widget(texto(f"[color=#F59E0B]{d.aviso}[/color]", 14))
+        if d.simulados_atrasados:
+            c.add_widget(texto("[color=#F87171][b]Simulado atrasado:[/b] " + ", ".join(d.simulados_atrasados)
+                               + ". Remarque ou registre no PC.[/color]", 15))
+        sim = bloco()
+        sim.add_widget(titulo_secao("Próximo simulado"))
+        sim.add_widget(texto(d.simulado or "Nenhum agendado (agende no PC, aba Simulados).", 14,
+                             (1, 1, 1, 1) if d.simulado else SUAVE))
+        c.add_widget(sim)
 
         cart = bloco()
         cart.add_widget(texto(d.cartoes, 15))

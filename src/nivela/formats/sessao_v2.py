@@ -22,7 +22,7 @@ import re
 from datetime import date
 
 from .sessao import (TIPOS_ERRO, BancoArq, ErroArq, ErroFormato, LoteArq, NivelArq, RespostaArq, RevisaoArq,
-                     SessaoArquivo)
+                     SessaoArquivo, SimuladoArq)
 
 _RE_RESP = re.compile(r"^(?:(?P<cod>[A-Za-z][A-Za-z0-9]*):)?(?P<n>\d+)(?P<r>[A-Ea-eXx\-])(?P<conf>[?cC])?"
                       r"(?:>(?P<gab>[A-Ea-e]))?(?::(?P<tipo>[A-Da-d]))?$")
@@ -143,6 +143,51 @@ def _linha_lote(letra: str, cab: str, resto: list[str], n_linha: int, erros: lis
     return lote, banco, letra == "T"
 
 
+_RE_NOTA = re.compile(r"^(?P<k>[A-Za-z][A-Za-z0-9]*)=(?P<a>\d+(?:[.,]\d+)?)(?:/(?P<q>\d+))?$")
+
+
+def _linha_simulado(resto: str, n_linha: int, erros: list[str]):
+    """S curto 2026-12-22 | total=24/30 LP=6/8 MAT=7/7 CT=11/15 | tempo=95"""
+    onde = f"linha {n_linha}"
+    partes = [p.strip() for p in resto.split("|")]
+    tipo, data = "completo", None
+    for t in partes[0].split():
+        if t.lower() in ("completo", "curto", "personalizado"):
+            tipo = t.lower()
+        elif re.fullmatch(r"\d{4}-\d{2}-\d{2}", t):
+            data = _data(t, onde, erros)
+        else:
+            erros.append(f"{onde}: {t!r} (use: S curto|completo|personalizado [AAAA-MM-DD] | total=24/30 LP=6/8 …)")
+    total, questoes, disc, tempo = None, None, {}, None
+    for p in partes[1:]:
+        for tok in p.split():
+            if tok.lower().startswith("tempo="):
+                try:
+                    tempo = float(tok[6:].lower().rstrip("min").replace(",", "."))
+                except ValueError:
+                    erros.append(f"{onde}: {tok!r} (tempo em minutos, ex.: tempo=95)")
+                continue
+            m = _RE_NOTA.match(tok)
+            if not m:
+                erros.append(f"{onde}: {tok!r} não entendido (ex.: total=24/30, LP=6/8, tempo=95)")
+                continue
+            a = float(m.group("a").replace(",", "."))
+            q = int(m.group("q")) if m.group("q") else None
+            if m.group("k").lower() == "total":
+                total, questoes = a, q
+            else:
+                disc[m.group("k").upper()] = {"acertos": a, "questoes": q}
+    if total is None and disc:
+        total = sum(v["acertos"] for v in disc.values())
+        if all(v["questoes"] for v in disc.values()):
+            questoes = sum(v["questoes"] for v in disc.values())
+    if total is None:
+        erros.append(f"{onde}: falta o resultado (total=24/30 ou as disciplinas LP=6/8 …)")
+        return None
+    return SimuladoArq(data=data, tipo=tipo, nota_total=total, disciplinas=disc, questoes=questoes,
+                       tempo_min=tempo)
+
+
 def ler_sessao_v2(corpo: str) -> SessaoArquivo:
     erros: list[str] = []
     cab: dict[str, str] = {}
@@ -184,6 +229,11 @@ def ler_sessao_v2(corpo: str) -> SessaoArquivo:
                 continue
             s.cartoes.append((tok[0].upper(), " ".join(tok[1:]), partes[1], " | ".join(partes[2:])))
             continue
+        if len(linha) > 1 and linha[1] == " " and letra == "S":
+            sim = _linha_simulado(linha[2:], n_linha, erros)
+            if sim:
+                s.simulados.append(sim)
+            continue
         if letra == "N" and linha[1:2] in (":", " "):
             obs.append(linha[2:].strip())
             continue
@@ -191,7 +241,7 @@ def ler_sessao_v2(corpo: str) -> SessaoArquivo:
             k, v = linha.split(":", 1)
             cab[k.strip().lower()] = v.strip()
             continue
-        erros.append(f"linha {n_linha}: não entendi {linha[:60]!r} (linhas começam com L, R, T, E, C, N: ou campo:)")
+        erros.append(f"linha {n_linha}: não entendi {linha[:60]!r} (linhas começam com L, R, T, S, E, C, N: ou campo:)")
 
     if "data" not in cab:
         erros.append("falta a linha 'data: AAAA-MM-DD'")
@@ -220,6 +270,9 @@ def ler_sessao_v2(corpo: str) -> SessaoArquivo:
         except ValueError:
             erros.append(f"horas: {cab['horas']!r}")
     s.observacoes = "\n".join(obs)
+    for sim in s.simulados:          # sem data na linha S: vale a data da sessão
+        if sim.data is None:
+            sim.data = s.data
     if erros:
         raise ErroFormato(erros[:30])
     return s

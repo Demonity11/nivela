@@ -139,6 +139,7 @@ L CT9 lote 8 | 1B 2D? 3A 4E 5C 6B 7D 8A | peg
 L MAT2,MAT3 misto 4 | MAT2:1B MAT2:2C? MAT3:3D>A:D MAT3:4Ac
 R revisao 6 | LP4:1D LP4:2A LP4:3B CT9:4C CT10:5E>D:B CT11:6D
 T LP9 teoria 16 | 11A? (questionário final da teoria em PDF)
+S curto 2026-12-17 | total=24/30 LP=6/8 MAT=7/7 CT=11/15 | tempo=95
 E LP2 A | Regência: "assistir" no sentido de ver pede "a" | apostila p. 112
 E CT10 B | Setor censitário é a menor unidade de coleta | apostila p. 41
 C LP7 erro | Na norma-padrão: "namora {{c1::a::a ou com a?}} filha" | Namorar alguém, sem "com"
@@ -165,6 +166,7 @@ N: observação livre (opcional)
 | `L` | `L ASSUNTO[,ASSUNTO] tipo N \| respostas \| extras` | Lote. `tipo` = `lote`, `misto` ou `diagnostico`. Com vários assuntos, o lote vira `misto`. |
 | `R` | `R revisao N \| respostas` | Revisão. **Cada resposta leva o assunto**: `LP4:1D`. Só `R` conta como revisão nas regras. |
 | `T` | `T ASSUNTO teoria N \| respostas` | Questionário final de uma teoria em PDF. Conta como lote e registra a teoria como entregue. |
+| `S` | `S tipo [AAAA-MM-DD] \| total=acertos/questões SIGLA=acertos/questões … \| tempo=minutos` | Resultado de **simulado**. `tipo` = `curto` (30q/2h), `completo` (60q/4h) ou `personalizado`. A data é opcional (sem ela, vale a da sessão), e `tempo` também. Sem `total=`, o app soma as disciplinas. O app marca como **feito** o simulado agendado do mesmo tipo mais próximo (até 7 dias); se não houver agendado, o resultado fica registrado como **avulso**. |
 | `E` | `E ASSUNTO TIPO \| regra numa linha \| fonte` | Erro com a regra correta (TIPO de A a D). A **mesma regra** errada em outra sessão vira **recorrente** sozinha. |
 | `C` | `C ASSUNTO tag \| texto com {{c1::…}} \| verso` | Cartão (seção 5). Tags: `erro` ou `decoreba`. |
 | `N:` | `N: texto` | Observação livre. |
@@ -187,7 +189,7 @@ N: observação livre (opcional)
   - `peg` marca lote com pegadinhas, exigido para o nível 4;
   - `reais=Prova:números` lista as questões do banco usadas, com intervalos aceitos (`reais=Cesgranrio 2006:3,5,7-9`) e várias provas separadas por `;`. As demais questões do lote contam como geradas.
 - **Texto entre parênteses** é ignorado.
-- **Simulados:** continuam no formato v1 (campo `simulados`).
+- **Simulados:** use a linha `S`. O v1 continua aceitando o campo `simulados`, que também é ligado à agenda.
 - **Horas e pomodoros:** não mande. Eles vêm do Pomodoro do app.
 
 O app aceita o v1 e o v2 até no mesmo arquivo. O exemplo completo está em [`exemplos/sessao_v2_2026-12-17.txt`](../exemplos/sessao_v2_2026-12-17.txt).
@@ -203,7 +205,22 @@ No app, o botão **Para o tutor** (Ctrl+T) copia um bloco `=== CONTEXTO NIVELA =
 - as últimas 3 sessões;
 - as questões do banco já usadas, por assunto (ex.: `LP1: 2006 1,2,6,7 · 2009 1-4`): **não repita essas**;
 - as teorias já entregues;
+- os **simulados** agendados, atrasados e os últimos resultados (formato abaixo);
 - as **preferências do tutor** que o aluno fixou.
+
+As linhas de simulados vêm assim:
+
+```
+Simulados agendados: 2026-12-26 curto 13:00 · 2027-01-02 curto 13:00 · 2027-01-09 curto 13:00 · 2027-01-16 curto 13:00
+Simulados atrasados: 2026-12-19 curto (não feito)
+Últimos simulados:
+- 2026-12-22 curto total=24/30 LP=6/8 MAT=7/7 CT=11/15
+```
+
+- **Agendados:** mostram os próximos 4. A agenda **mora no app**, e o aluno marca os simulados na aba **Simulados**.
+- **Atrasados:** a linha diz `nenhum` quando não há.
+- **Se houver atrasado:** proponha fazer ou remarcar o simulado.
+- **No dia de um simulado:** o "plano hoje" já o traz como bloco principal.
 
 Quando ele chegar, use-o como estado atual. Não peça o histórico antigo.
 

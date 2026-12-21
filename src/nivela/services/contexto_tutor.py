@@ -95,6 +95,8 @@ def contexto(conn, concurso_id: int, hoje: date) -> str:
     if erros:
         L.append("Erros recorrentes:")
         L += [f"- {r[0] or '?'}: {r[1]}" for r in erros]
+    from . import simulados as sag
+    L += sag.linhas_contexto(conn, concurso_id, hoje)
     sess = _sessoes(conn, concurso_id)
     if sess:
         L.append("Últimas sessões:")
@@ -122,7 +124,7 @@ def contexto(conn, concurso_id: int, hoje: date) -> str:
 
 @dataclass
 class ItemPlano:
-    tipo: str            # "revisão" ou "estudo"
+    tipo: str            # "simulado", "revisão" ou "estudo"
     codigo: str
     nome: str
     motivo: str
@@ -138,9 +140,16 @@ def plano_do_dia(conn, concurso_id: int, hoje: date, piso_horas: float | None = 
     piso = piso_horas if piso_horas is not None else (rcfg.ler_float(conn, "horas_planejadas") or 4.0)
     foco = rcfg.ler_int(conn, "pomodoro_foco") or 25
     pausa = rcfg.ler_int(conn, "pomodoro_pausa") or 5
-    blocos = max(1, int(piso * 60 // (foco + pausa)))
-    mapa = painel.mapa_de_niveis(conn, concurso_id)
+    from . import simulados as sag
     itens: list[ItemPlano] = []
+    minutos_livres = piso * 60
+    for s in sag.do_dia(conn, concurso_id, hoje):      # no dia do simulado, ele é o bloco principal
+        hora = f", às {s.hora}" if s.hora else ""
+        itens.append(ItemPlano("simulado", s.tipo, f"{s.questoes} questões",
+                               f"{s.duracao_min // 60}h{s.duracao_min % 60:02d}{hora}", s.duracao_min))
+        minutos_livres -= s.duracao_min
+    blocos = len(itens) + max(0, int(minutos_livres // (foco + pausa)))
+    mapa = painel.mapa_de_niveis(conn, concurso_id)
     for r in painel.fila_de_revisao(mapa, hoje):
         if len(itens) >= blocos:
             break
@@ -155,8 +164,8 @@ def plano_do_dia(conn, concurso_id: int, hoje: date, piso_horas: float | None = 
         itens.append(ItemPlano("estudo", p.codigo, p.nome or "",
                                f"nível {p.nivel}/{p.meta}, prioridade {p.valor:.1f}".replace(".", ","), foco))
     total = sum(i.minutos for i in itens)
-    linhas = [f"plano hoje ({br(hoje.isoformat())}, piso {piso:g} h = {blocos} blocos de {foco} min):"]
-    linhas += [f"{n}. {'Revisão' if i.tipo == 'revisão' else 'Estudar'} {i.codigo} {i.nome} ({i.motivo})"
-               for n, i in enumerate(itens, 1)]
+    linhas = [f"plano hoje ({br(hoje.isoformat())}, piso {piso:g} h):"]
+    rot = {"simulado": "SIMULADO", "revisão": "Revisão", "estudo": "Estudar"}
+    linhas += [f"{n}. {rot[i.tipo]} {i.codigo} {i.nome} ({i.motivo})" for n, i in enumerate(itens, 1)]
     linhas.append(f"Total: {total // 60}h{total % 60:02d} de foco. Confirme ou ajuste.")
     return itens, "\n".join(linhas)

@@ -56,13 +56,26 @@ class TelaInicio(TelaBase):
         self.aviso_nomes.corpo.addLayout(linha_av)
         lay.addWidget(self.aviso_nomes)
 
+        # simulado atrasado: alerta em destaque; próximo simulado: card
+        self.alerta_sim = Card()
+        self.alerta_sim.setStyleSheet("Card { border: 2px solid #DC2626; }")
+        linha_sim = QHBoxLayout()
+        self.txt_alerta_sim = rotulo("", None, quebra=True)
+        self.txt_alerta_sim.setStyleSheet("color: #DC2626; font-weight: 600;")
+        linha_sim.addWidget(self.txt_alerta_sim, 1)
+        linha_sim.addWidget(botao("Remarcar ou marcar feito", "primario", None,
+                                  lambda: ctx.navegar.emit("simulados")))
+        self.alerta_sim.corpo.addLayout(linha_sim)
+        lay.addWidget(self.alerta_sim)
+
         kpis = QGridLayout()
         kpis.setSpacing(12)
         self.k_prog = CartaoKpi("Progresso geral", "Média ponderada (pelas questões estimadas) de nível ÷ meta.")
         self.k_rev = CartaoKpi("Revisões para hoje", "Assuntos com revisão vencida, incluindo os atrasados.")
         self.k_horas = CartaoKpi("Horas nesta semana", "Soma das horas estudadas desde segunda-feira.")
         self.k_seq = CartaoKpi("Sequência", "Dias seguidos com estudo. Dia leve conta.")
-        for i, k in enumerate((self.k_prog, self.k_rev, self.k_horas, self.k_seq)):
+        self.k_sim = CartaoKpi("Próximo simulado", "Agendado na aba Simulados (Ctrl+7).")
+        for i, k in enumerate((self.k_prog, self.k_rev, self.k_horas, self.k_seq, self.k_sim)):
             kpis.addWidget(k, 0, i)
         lay.addLayout(kpis)
 
@@ -106,6 +119,24 @@ class TelaInicio(TelaBase):
             if item.widget():
                 item.widget().deleteLater()
 
+    def _simulados(self, hoje):
+        from ...services import simulados as sag
+        cid = self.ctx.concurso_id
+        atras = sag.atrasados(self.ctx.conn, cid, hoje)
+        self.alerta_sim.setVisible(bool(atras))
+        if atras:
+            self.txt_alerta_sim.setText("⚠ Simulado atrasado: " + ", ".join(
+                f"{a.tipo} de {a.data:%d/%m}" for a in atras) + ". Faça e importe o resultado, remarque ou "
+                "cancele.")
+        p = sag.proximo(self.ctx.conn, cid, hoje)
+        if p is None:
+            self.k_sim.definir("nenhum", "Agende em Simulados (Ctrl+7)")
+        else:
+            dias = (p.data - hoje).days
+            quando = "hoje" if dias == 0 else ("amanhã" if dias == 1 else f"em {dias} dias")
+            self.k_sim.definir(f"{p.data:%d/%m}" + (f" {p.hora}" if p.hora else ""),
+                               f"{p.tipo} ({p.questoes} q) · {quando}")
+
     def atualizar(self):
         cid = self.ctx.concurso_id
         if cid is None:
@@ -141,6 +172,7 @@ class TelaInicio(TelaBase):
         sem_nome = sum(1 for a in todos if not a.nome)
         sem_questoes = [disc.sigla for disc in d.mapa if not disc.n_questoes]
         self.aviso_nomes.setVisible(bool(todos) and (sem_nome * 2 >= len(todos) or bool(sem_questoes)))
+        self._simulados(d.hoje if hasattr(d, "hoje") else hoje())
         partes = []
         if sem_nome:
             partes.append(f"{sem_nome} de {len(todos)} assuntos estão sem nome")

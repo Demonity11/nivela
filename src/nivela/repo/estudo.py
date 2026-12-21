@@ -161,10 +161,11 @@ def erros_recorrentes(conn, concurso_id: int) -> list[sqlite3.Row]:
 
 
 def inserir_simulado(conn, concurso_id: int, sessao_id: int | None, data: str, tipo: str,
-                     nota_total: float | None, origem: str) -> int:
+                     nota_total: float | None, origem: str, questoes: int | None = None,
+                     tempo_min: float | None = None) -> int:
     cur = conn.execute(
-        "INSERT INTO simulado (concurso_id, sessao_id, data, tipo, nota_total, origem) VALUES (?,?,?,?,?,?)",
-        (concurso_id, sessao_id, data, tipo, nota_total, origem))
+        "INSERT INTO simulado (concurso_id, sessao_id, data, tipo, nota_total, origem, questoes, tempo_min) "
+        "VALUES (?,?,?,?,?,?,?,?)", (concurso_id, sessao_id, data, tipo, nota_total, origem, questoes, tempo_min))
     return cur.lastrowid
 
 

@@ -4,6 +4,7 @@ L CT6 lote 8 | 1A 2B 3A>C:B 4D 5E 6C? 7A>B:A 8D | reais=Cesgranrio 2006:21,22,23
 L CT9 lote 8 | 1B 2D? 3A 4E 5C 6B 7D 8A | peg
 R revisao 6 | CT1:1D CT2:2A CT3:3B>A:C CT1:4C CT2:5E CT3:6D
 T CT10 teoria 5 | 4A? (questionário final da teoria em PDF)
+S curto | total=24/30 LP=6/8 MAT=7/7 CT=11/15 | tempo=95
 E CT6 B | Regra do exemplo em uma linha | apostila p. 60
 C CT6 erro | O IBGE foi fundado em {{c1::1936}}. | Apostila p. 4
 N: sessão de exemplo do formato compacto

@@ -34,7 +34,7 @@ Seus dados continuam no aparelho. Se o instalador não abrir, o app abre o downl
 
 | Aba | O que mostra |
 |---|---|
-| **Início** | Como no PC: prova em X dias, fase e meta; progresso, revisões, horas na semana e sequência. Também mostra o **mapa de níveis** (toque num assunto para ver os detalhes), a fila de revisão, os cartões de hoje, o próximo assunto a estudar e as divergências. |
+| **Início** | Como no PC: prova em X dias, fase e meta; progresso, revisões, horas na semana e sequência. Também mostra o **mapa de níveis** (toque num assunto para ver os detalhes), a fila de revisão, os cartões de hoje, o próximo assunto a estudar e as divergências. Também traz o **próximo simulado** e um alerta quando há **simulado atrasado** (a agenda é feita no PC). |
 | **Edital** | Disciplinas e assuntos com nível (no quadradinho colorido), meta, prioridade (* amarelo), questões estimadas, páginas e leitura. Tem filtro por código ou nome; toque na disciplina para abrir. |
 | **Desempenho** | Questões, acerto e acerto firme, por período (tudo, 7 ou 30 dias). Tem as mesmas visões do PC: por disciplina (com volume × peso na prova e erros A–D), por assunto (com filtro por disciplina), por semana e revisão/origem. |
 | **Cartões** | Estudo offline, com o mesmo FSRS do PC, e as estatísticas dos cartões. |

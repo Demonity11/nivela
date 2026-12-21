@@ -164,6 +164,7 @@ A prévia também mostra os níveis que sobem ou descem, os erros novos e as rev
 | Cartões | Ctrl+5 | Cartões cloze por assunto com revisão espaçada (FSRS): estudar, lista, estatísticas, exportar para o Anki |
 | Pomodoro | Ctrl+6 | Cronômetro de foco que registra o tempo de estudo do dia (Ctrl+Espaço inicia/pausa de qualquer tela) |
 | Importar | Ctrl+I | Qualquer combinação de edital, sessões, cartões e bloco de estado, de um ou vários arquivos |
+| Simulados | Ctrl+7 | Agenda de simulados (curto, completo ou personalizado), sugestão pelas fases e resultados |
 | Para o tutor | Ctrl+T | Contexto para abrir uma conversa nova e plano de hoje, prontos para copiar |
 | Exportar | Ctrl+E | Bloco de estado para o chat, backups |
 | Configurações | Ctrl+, | Tema claro/escuro, backups, atualizações, pasta de dados, limite de cartões novos, sincronização |
@@ -205,6 +206,32 @@ O agendamento usa o **FSRS-4.5** com os parâmetros padrão e retenção desejad
 **Trocar cartões antigos pela importação:** se o bloco `CARTOES TUTOR v1` vier com o cabeçalho **`#substituir:assuntos`**, as notas antigas dos assuntos presentes no arquivo são excluídas antes de importar. Com **`#substituir:tudo`**, saem as notas do concurso inteiro. A prévia mostra quantas serão excluídas, e o app faz um backup antes. Notas idênticas às do arquivo ficam, com o histórico de revisão. Detalhes na seção 5 de [`docs/INSTRUCOES_TUTOR.md`](docs/INSTRUCOES_TUTOR.md).
 
 O instrutor base orienta o tutor a ser **seletivo**: no máximo 5 cartões por dia, só para erros que se repetem, números e nomes que não se deduzem e distinções que confundem. Ajuste isso na seção 8 do seu instrutor.
+
+## Simulados
+
+A agenda de simulados **mora no app**: assim ela não se perde quando você troca de chat. Fica na aba **Simulados** (Ctrl+7).
+
+- **Cadastro:**
+  - cada simulado tem data, hora (opcional), tipo e uma observação;
+  - os tipos são **curto** (30 questões, 2 h), **completo** (60 questões, 4 h) ou **personalizado** (você escolhe o nº de questões e a duração);
+  - dá para criar, editar ou remarcar, cancelar ou reativar, marcar como feito sem o resultado, e excluir.
+- **Situação** (calculada pelo app):
+  - **agendado**;
+  - **feito**, com o resultado importado ou marcado à mão;
+  - **atrasado**: a data passou e não veio resultado;
+  - **cancelado**.
+- **Sugerir agenda:** preenche os simulados pelas fases do plano até a data da prova. Você ajusta datas e dias, desmarca o que não quiser e só então salva. Dias que já têm simulado são pulados, e o dia da prova nunca recebe um.
+
+  | Fase | Período | Simulados |
+  |---|---|---|
+  | 2 | até 2 semanas antes da prova | 1 **curto** por semana, sábado 13:00 |
+  | 3 | da prova − 13 dias até a prova − 2 | 1 **completo** no sábado 13:00 + 1 **curto** na quarta |
+- **Onde aparece:**
+  - **Início:** card **Próximo simulado**, com dias que faltam, e um **alerta vermelho** quando há simulado atrasado;
+  - **Plano de hoje:** no dia do simulado, ele vira o bloco principal, com a duração do tipo;
+  - **Contexto do tutor:** as linhas *Simulados agendados*, *Simulados atrasados* e *Últimos simulados*;
+  - **celular:** o Início mostra o próximo simulado e os atrasados, só para leitura.
+- **Resultado:** o tutor manda o resultado na sessão do dia, na linha `S curto | total=24/30 LP=6/8 MAT=7/7 CT=11/15 | tempo=95`. O app marca como feito o agendado do **mesmo tipo** com a data **mais próxima**, até 7 dias de diferença. Sem nenhum agendado parecido, o simulado fica registrado como **avulso**. A prévia da importação diz qual dos dois aconteceu.
 
 ## Pomodoro
 

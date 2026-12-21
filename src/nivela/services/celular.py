@@ -228,6 +228,8 @@ class Inicio:
     cartoes: str
     proximos: list[str]
     divergencias: list[str]
+    simulado: str = ""                                          # próximo simulado (markup)
+    simulados_atrasados: list[str] = field(default_factory=list)
 
 
 def _detalhe_assunto(a, meta: int) -> str:
@@ -298,7 +300,18 @@ def inicio(conn, concurso_id: int, hoje: date) -> Inicio:
                 for n, p in enumerate(d.proximos, 1)]
     div = [f"{br(h['data'])} · [b]{e(h['codigo'])}[/b] {e(h['nome'] or '')} · nível {h['antes']} para {h['depois']}: "
            f"{e(h['divergencia'])}" for h in d.divergencias]
-    return Inicio(e(c["nome"]), e(" · ".join(partes)), kpis, aviso, mapa, fila, cartoes, proximos, div)
+    from . import simulados as sag
+    prox = sag.proximo(conn, concurso_id, hoje)
+    simulado = ""
+    if prox:
+        dias = (prox.data - hoje).days
+        quando = "hoje" if dias == 0 else ("amanhã" if dias == 1 else f"em {dias} dias")
+        simulado = (f"[b]{prox.data:%d/%m}[/b]" + (f" às {e(prox.hora)}" if prox.hora else "")
+                    + f" · {e(prox.tipo)} ({prox.questoes} questões, {prox.duracao_min // 60}h"
+                    + (f"{prox.duracao_min % 60:02d}" if prox.duracao_min % 60 else "") + f") · {quando}")
+    atras = [f"{a.tipo} de {a.data:%d/%m} (não feito)" for a in sag.atrasados(conn, concurso_id, hoje)]
+    return Inicio(e(c["nome"]), e(" · ".join(partes)), kpis, aviso, mapa, fila, cartoes, proximos, div,
+                  simulado, atras)
 
 
 @dataclass
